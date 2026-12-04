@@ -1,13 +1,52 @@
-# Data sources
-
-Placeholder. For each series this document will give the publisher, series name and
-identifier, official URL and download route, unit and quote convention, observation
-timestamp, publication cadence, coverage, holiday behaviour, licence terms and known
-data-quality traps.
-
-Series: Brent crude (EIA via FRED DCOILBRENTEU); USD/INR (RBI reference rate, then
-FBIL reference rate); Nifty 50 and Nifty 500 price and total-return indices (NSE
-Indices); controls: CBOE VIX (FRED VIXCLS), broad US dollar index (FRED DTWEXBGS),
-USD/INR noon buying rate (FRED DEXINUS, validation only).
+# Data sources and acquisition contract
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+
+The sources below identify the actual observation used, its native clock and the route back to its original bytes. The acquisition snapshot is dated 4 December 2026 IST. “Latest” below means the last non-missing date observed in the downloaded file. A query end date or a release date can be later. The analytic cutoff is the last date shared by Brent, the Indian FX benchmark and both equity TRIs. For this vintage the common endpoint is **27 November 2026**. The two US controls and the US FX validation quote do not set it. [D-031]
+
+| Series | Publisher and native series | Dates verified in originals | Unit and role |
+|---|---|---|---|
+| brent_usd | EIA Europe Brent Spot Price FOB, RBRTE | 20 May 1987–1 Dec 2026 | USD/barrel, daily spot close |
+| usdinr_rbi | RBI Reference Rate Archive, USD | 1 Jan 2015–9 Jul 2018 for the RBI fixing. A separate archive row exists on 24 Jul 2018. | INR/USD, first benchmark administrator |
+| usdinr_fbil | FBIL Reference Rates, INR / 1 USD | 10 Jul 2018–27 Nov 2026 | INR/USD, subsequent administrator |
+| n50_pri and n500_pri | NSE Indices, NIFTY 50 and NIFTY 500 Historical Index Data | 1 Jan 2015–3 Dec 2026, both | Price index points, OHLC and context |
+| n50_tri and n500_tri | NSE Indices, NIFTY 50 and NIFTY 500 Total Returns Index | 1 Jan 2015–3 Dec 2026, both | Total-return index points, canonical equity returns |
+| usdinr_fred | Federal Reserve Board H.10, RXI_N.B.IN (DEXINUS alias) | 2 Jan 1973–23 Nov 2026 | INR/USD, New York noon validation |
+| usd_broad | Federal Reserve Board H.10, JRXWTFB_N.B (DTWEXBGS alias) | 2 Jan 2006–27 Nov 2026 | Nominal trade-weighted index, January 2006 monthly average = 100 |
+| vix | Cboe Volatility Index, VIX | 2 Jan 1990–3 Dec 2026 | US closing volatility index points, local descriptive control |
+
+The daily Indian index and FX files cover the study start with 2015 warm-up. On a new retrieval re-read native endpoints. Day-level figures beyond the last shared date may appear in native context only. Source roles, header signatures, row examples, precision, calendar rules and machine selectors are in `config/sources.yaml`; `data/raw/manifest.csv` records hashes, counts of valid observations, and relative paths. The H.10 archive has two manifest entries per file. A factsheet manifest entry represents one dated document. [D-005] [D-027] [D-028] [D-031]
+
+## Brent
+
+Use the **Download Data (XLS File)** link on EIA's daily history. In the BIFF workbook, sheet **Data 1**, verify B2 equals RBRTE. Row 3 names Date and Europe Brent Spot Price FOB (Dollars per Barrel). Row 4 begins with Excel serial 31917. Convert serials using the workbook date system. Accept only positive numeric closing prices. Skip missing cells and the EIA absence tokens listed in the registry. The series is daily and the public release is normally weekly. EIA names Refinitiv as the supplier and describes daily closes for physical North Sea delivery. An exact London assessment minute was not established. EIA's release calendar and the spot assessment are different clocks. The FRED mirror is metadata-only for this build. [R-025] [R-026] [D-027] [EIA history](https://www.eia.gov/dnav/pet/hist/RBRTEd.htm) · [XLS download](https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls) · [EIA source methodology](https://www.eia.gov/analysis/handbook/pdf/STEO_Crude_Oil_Price.pdf)
+
+## Indian reference rate
+
+RBI's earlier poll used a randomly chosen five-minute interval within 11:30–12:30 IST and publication around 13:30. RBI's April 2016 notice specifies a revised transaction-weighted fixing with a random fifteen-minute window and polling fallback. The effective date is recorded in the research ledger as publisher metadata. FBIL took over on 10 July 2018. Its methodology uses eligible USD/INR spot trades, with threshold and fallback provisions. FBIL's usual publication moved from around 13:30 to around 13:00 on 6 January 2025. Use the actual timestamp in the row when supplied. [R-028] [R-029] [RBI poll](https://rbi.org.in/SCRIPTS/BS_PressReleaseDisplay.aspx?prid=31801) · [RBI methodology notice](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=36787) · [RBI handover notice](https://rbi.org.in/Scripts/BS_DisplayReferenceRate.aspx) · [FBIL methodology](https://www.fbil.org.in/uploads/FBIL_REFERENCE_RATE_FINAL_fa318d5727.pdf) · [FBIL timing notice](https://www.fbil.org.in/uploads/Press_Release_Revised_Time_of_Publication_of_FBIL_Reference_Rate_39972819e0.pdf)
+
+* **RBI**. The six supplied .xls files contain HTML. Parse the first table's header **Date** and **USD (INR / 1 USD)**. Rows are newest first. Dates are DD/MM/YYYY. Amounts are decimal text, including trailing zeros. No merged header or Excel worksheet is present in these files. Preserve the original HTML row number. [Archive and Excel route](https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx)
+* **FBIL**. The nine supplied .xls files contain OOXML ZIP bytes. Read the **Reference Rates** sheet, skip the two title rows and read row 3 as **Date, Time, Currency Pairs, Rate, Comments**. Remove whitespace from **Currency Pairs** and select **INR/1USD**. Twelve USD observations in 2021 use the compact label **INR/1 USD**. Dates are DD Mon YYYY and rates are numeric; a rendered value may omit a trailing zero. Ignore other quotation units, including JPY per hundred. Time records publication. [FBIL reference-rate and historic-data controls](https://www.fbil.org.in/)
+* **Splice audit**. In the supplied RBI exports the last administrator-era row is 9 July 2018. The later RBI query returned a fixing on 24 July 2018. Its four-decimal rate matches the FBIL file on that date. This is the only distinct common date in the supplied archives. The human search log reports no rows for its 2019–2022 queries. That evidence rejects a completely empty July 2018–March 2022 interval but cannot establish that every date outside the queried ranges is missing. Select RBI through 9 July and FBIL from 10 July. Deduplicate repeated observations only after comparing values. Keep both row references at overlap. P02 repeats the decimal comparison on every retrieved overlap and reports differences and missing dates separately. [D-028]
+
+## Indian equity indices and opening prints
+
+The historical reports selector has a price panel and a separate gross total-return panel. All 48 supplied annual CSVs use quoted strings, a comma delimiter, one header row and **DD Mon YYYY** dates. The price header is **Index Name, Date, Open, High, Low, Close**. The TRI header is **IndexName, Date, Total Returns Index, Net Total Return Index**. Use the gross TRI column. Both families are newest first. Check the series label and date endpoints before stacking; retain the physical source row before sort. The original sample row locators and filename globs appear in the registry. No date-format change was observed across these vintages. [R-030] [Historical reports and CSV controls](https://www.niftyindices.com/reports/historical-data)
+
+The NSE cash pre-open is a call auction. Constituent orders can establish an equilibrium price; fallback and first-trade rules apply when there is no equilibrium. NSE disseminates indicative index levels during pre-open. The published PRI open is an index level assembled from constituent prices, and a cash index has no executable opening order. Test the quality of the reported open before using it in a gap split. For each native index date, **open_valid** requires a unique, internally consistent OHLC record, finite positive prices and low ≤ min(open, close) ≤ max(open, close) ≤ high. A missing previous native close makes the overnight return ineligible. Compare the published open with the immediately previous **native** close at source precision and retain an equality flag. Equality can be genuine; retain it in the primary split and repeat the result excluding those flags. Exclude a day from a gap analysis if the preceding aligned date is not its immediately previous native session. Never substitute a TRI open, or exclude otherwise valid close-to-close returns because an open fails. No historical era was excluded on inference alone. [D-029] [NSE pre-open rules](https://www.nseindia.com/static/products-services/equity-market-pre-open)
+
+## US controls and validation
+
+Download the Board's complete H.10 ZIP. The preformatted CSV panels describe only recent observations. Parse **H10_data.xml**, use namespace-aware Series and Obs elements, select the exact daily SERIES_NAME and FREQ=9. Parse TIME_PERIOD as ISO dates. OBS_STATUS=A denotes a valid observation. ND with −9999 is missing. Never include this sentinel in coverage or returns. The broad-index XML UNIT label refers to an older base; the current Board technical note specifies January 2006 average = 100. INR is the noon buying rate in New York. H.10 generally releases weekly after the observation dates. Its INR coverage can end before the broad index in the same release. [R-027] [Board release](https://www.federalreserve.gov/releases/h10/) · [Download program](https://www.federalreserve.gov/datadownload/Choose.aspx?rel=H10) · [H.10 ZIP](https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip) · [Index rebasing](https://www.federalreserve.gov/releases/h10/h10_technical_qa.htm)
+
+Cboe supplies daily DATE,OPEN,HIGH,LOW,CLOSE in a CSV with US-style MM/DD/YYYY dates, decimal points and one header row. Use CLOSE. The date belongs to the US session and may fall on a different IST civil date. Check the published vintage by hash. A local row locator provides the raw example without redistributing a VIX observation. [R-032] [History](https://www.cboe.com/tradable-products/vix/vix-historical-data) · [Daily CSV](https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv)
+
+## Calendars and distribution
+
+Use `config/holidays/` to classify a missing native date. A matching UK, US or Mumbai holiday is an explanation to check, not a rule that deletes an observation. NSE special sessions include the Saturday budget sessions, Sunday budget session in 2026 and annual Muhurat sessions. The supplied Indian FX originals have no weekend observations. A weekday Muhurat date must be checked directly against the fixing file. US Federal Reserve holidays differ from Cboe trading sessions. Unknown absences retain their own class. See the calendar notes and the terms table in LICENSING.md. [D-030] [R-031]
+
+`docs/event_anchor_list.csv` is a seed list. Dates are candidates for subsequent verification before dashboard display. A monthly FPI period-end is a monthly observation, not an announcement time.
+
+Original-publisher licensing is series-specific. H.10 may ship with attribution. The Brent workbook, Cboe CSV and hand-downloaded Indian originals stay local. VIX and its changes are excluded from the model and distributed tables. The publisher links and terms for each audience are in [Licensing](../LICENSING.md). A case-specific permission can change that treatment. [D-027]
+
+The NSE and Mumbai files distinguish named holidays, verified special sessions and weekday absences whose cause could not be established. Gazette reproductions are identified by their host in the row URL. US_FED is a banking calendar. Use Cboe's regular-session schedule for VIX; Good Friday and federal banking holidays can differ. US_OPTIONS_RTH records exchange regular-session holidays under the exchange rules, including the two one-off mourning closures. Some regular-session holidays nonetheless have a native VIX observation. Preserve the actual observation. UK_EW refers to England and Wales. The relevant calendar can explain a missing quote only after checking the publisher's native record. [Cboe session calendar](https://www.cboe.com/about/hours/us-options/)

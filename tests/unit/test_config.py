@@ -30,6 +30,7 @@ def test_real_study_yaml_loads() -> None:
     assert {"brent_usd", "usdinr", "brent_inr", "n50_tri", "n500_tri", "vix"} <= set(cfg.series)
     assert cfg.series["usdinr"].sign.startswith("+ return = rupee weakens")
     assert cfg.series["usdinr_fred"].role == "validation"
+    assert "vix" not in cfg.series_ids("control")  # D-027
 
 
 def test_config_is_frozen() -> None:

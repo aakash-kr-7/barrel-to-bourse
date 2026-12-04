@@ -63,20 +63,20 @@ downside_model: {placeholder: true} # P04 fills it
 series:
   brent_usd:
     unit: USD/bbl
-    source: "EIA Europe Brent spot (RBRTE) via FRED DCOILBRENTEU"
-    timestamp: "London close (EIA daily spot assessment)"
+    source: "EIA Europe Brent spot (RBRTE), direct history workbook [D-027]"
+    timestamp: "European trading-day closing spot price; exact London assessment clock unverified"
     sign: "+ return = crude price rises"
     role: core
   usdinr:
     unit: INR per USD
-    source: "RBI reference rate to 2018-07-09, FBIL reference rate from 2018-07-10 [D-008]"
-    timestamp: "~12:00 IST; FBIL random 15-minute window 11:30-12:30 IST, published ~13:00 IST"
+    source: "RBI reference rate to 2018-07-09, FBIL reference rate from 2018-07-10 [D-028]"
+    timestamp: "Mumbai morning fixing; see sources.yaml for RBI eras and FBIL publication change"
     sign: "+ return = rupee weakens"
     role: core
   brent_inr:
     unit: INR/bbl
     source: "derived: brent_usd x usdinr on common dates"
-    timestamp: "mixed: brent_usd London close x usdinr ~12:00 IST"
+    timestamp: "mixed: Brent daily close x Mumbai morning fixing"
     sign: "+ return = rupee-priced crude rises; log identity r_inr = r_usd + r_fx [D-011]"
     role: derived
   n50_tri:
@@ -106,19 +106,19 @@ series:
   controls:
     vix:
       unit: index points
-      source: "FRED VIXCLS (CBOE Volatility Index)"
-      timestamp: "US close (16:00 New York)"
+      source: "Cboe VIX history, local descriptive control only [D-027]"
+      timestamp: "US closing VIX index; use the session-specific end of dissemination"
       sign: "+ return = implied volatility rises"
-      role: control
+      role: local_descriptive
     usd_broad:
       unit: index (Jan 2006 = 100)
-      source: "FRED DTWEXBGS (Nominal Broad U.S. Dollar Index)"
+      source: "Federal Reserve Board H.10 JRXWTFB_N.B [D-027]"
       timestamp: "daily, Federal Reserve H.10 basis"
       sign: "+ return = dollar strengthens"
       role: control
     usdinr_fred:
       unit: INR per USD
-      source: "FRED DEXINUS (H.10 noon buying rate)"
+      source: "Federal Reserve Board H.10 RXI_N.B.IN [D-027]"
       timestamp: "12:00 New York"
       sign: "+ return = rupee weakens"
-      role: validation    # validation only, never an analytical input [D-008]
+      role: validation    # validation only, never an analytical input [D-028]

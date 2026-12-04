@@ -41,7 +41,7 @@ SUPERSEDES_RE = re.compile(r"\bsupersedes\s+(D-\d{3})", re.IGNORECASE)
 R_REF_RE = re.compile(r"\bR-\d{3}\b")
 CR_DEF_RE = re.compile(r"^(?:#{2,4}\s+|\s*[-*]\s+\*\*)(CR-P(\d{2})-(\d{2}))\b", re.MULTILINE)
 PASS_LOG_RE = re.compile(r"^(P\d{2})_[A-Za-z0-9_\-]+\.md$")
-PASS_INDEX_ROW_RE = re.compile(r"^\|\s*(P\d{2})\s*\|", re.MULTILINE)
+PASS_INDEX_ROW_RE = re.compile(r"^\|[ \t]*(P\d{2})[ \t]*\|(.*)$", re.MULTILINE)
 EXIT_GATE_RE = re.compile(r"^#{1,6}\s.*exit\s+gate", re.IGNORECASE | re.MULTILINE)
 FACT_TOKEN_RE = re.compile(r"\b[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}\b")
 
@@ -216,7 +216,10 @@ def verify_ledgers(
         if not index.exists():
             errors.append("pass_logs/PASS_INDEX.md missing")
         else:
-            for pid in PASS_INDEX_ROW_RE.findall(index.read_text(encoding="utf-8")):
+            for pid, row in PASS_INDEX_ROW_RE.findall(index.read_text(encoding="utf-8")):
+                cells = [cell.strip() for cell in row.strip().rstrip("|").split("|")]
+                if len(cells) == 7 and cells[3].lower() == "planned":
+                    continue
                 if pid not in logs:
                     errors.append(f"PASS_INDEX row {pid} has no matching pass log")
     return report

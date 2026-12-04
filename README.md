@@ -50,6 +50,4 @@ dashboard build additionally needs Node.js 20 or later.
 
 ## Data licensing
 
-Brent (EIA via FRED) and the FRED control series are public domain. NSE Indices,
-RBI and FBIL data are subject to their publishers' terms; those raw files are not
-stored in this repository. See `LICENSING.md`.
+The Federal Reserve Board H.10 archive is distributed with attribution. Brent, VIX and the hand-downloaded Indian source files stay local. The manifest identifies the original files for reconstruction. [Data terms](LICENSING.md)

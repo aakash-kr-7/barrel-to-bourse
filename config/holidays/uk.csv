@@ -1,0 +1,98 @@
+date,calendar,name,source_url
+2015-01-01,UK_EW,New Year's Day,https://www.brighton-hove.gov.uk/sites/brighton-hove.gov.uk/files/School%20Term%20Dates%202014-15%20REVISED.pdf
+2015-04-03,UK_EW,Good Friday,https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2015-04-06,UK_EW,Easter Monday,https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2015-05-04,UK_EW,May Day,https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2015-05-25,UK_EW,Spring Bank Holiday,https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2015-08-31,UK_EW,Late Summer Bank Holiday,https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2015-12-25,UK_EW,Christmas Day,https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2015-12-28,UK_EW,Boxing Day (observed),https://www.northwarks.gov.uk/download/meetings/id/1611/Download%2520the%2520Agenda%252C%2520Reports%2520and%2520Appendices
+2016-01-01,UK_EW,New Year,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-03-25,UK_EW,Good Friday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-03-28,UK_EW,Easter Monday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-05-02,UK_EW,Early May,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-05-30,UK_EW,Spring,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-08-29,UK_EW,Summer,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-12-26,UK_EW,Boxing Day,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2016-12-27,UK_EW,Christmas,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-01-02,UK_EW,New Year,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-04-14,UK_EW,Good Friday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-04-17,UK_EW,Easter Monday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-05-01,UK_EW,Early May,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-05-29,UK_EW,Spring,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-08-28,UK_EW,Late August,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-12-25,UK_EW,Christmas,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2017-12-26,UK_EW,Boxing Day,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-01-01,UK_EW,New Year,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-03-30,UK_EW,Good Friday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-04-02,UK_EW,Easter Monday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-05-07,UK_EW,Early May,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-05-28,UK_EW,Spring,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-08-27,UK_EW,Late August,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-12-25,UK_EW,Christmas,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2018-12-26,UK_EW,Boxing Day,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-01-01,UK_EW,New Year,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-04-19,UK_EW,Good Friday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-04-22,UK_EW,Easter Monday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-05-06,UK_EW,Early May,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-05-27,UK_EW,Spring,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-08-26,UK_EW,Late August,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-12-25,UK_EW,Christmas,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2019-12-26,UK_EW,Boxing Day,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-01-01,UK_EW,New Year,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-04-10,UK_EW,Good Friday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-04-13,UK_EW,Easter Monday,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-05-08,UK_EW,Early May Ve,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-05-25,UK_EW,Spring,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-08-31,UK_EW,Late August,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-12-25,UK_EW,Christmas,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2020-12-28,UK_EW,Boxing Day,https://raw.githubusercontent.com/alphagov/frontend/674079bfb20205315775ba04ed78e3264bb80c47/lib/data/bank-holidays.json
+2021-01-01,UK_EW,New Year’s Day,https://www.gov.uk/bank-holidays.json
+2021-04-02,UK_EW,Good Friday,https://www.gov.uk/bank-holidays.json
+2021-04-05,UK_EW,Easter Monday,https://www.gov.uk/bank-holidays.json
+2021-05-03,UK_EW,Early May bank holiday,https://www.gov.uk/bank-holidays.json
+2021-05-31,UK_EW,Spring bank holiday,https://www.gov.uk/bank-holidays.json
+2021-08-30,UK_EW,Summer bank holiday,https://www.gov.uk/bank-holidays.json
+2021-12-27,UK_EW,Christmas Day,https://www.gov.uk/bank-holidays.json
+2021-12-28,UK_EW,Boxing Day,https://www.gov.uk/bank-holidays.json
+2022-01-03,UK_EW,New Year’s Day,https://www.gov.uk/bank-holidays.json
+2022-04-15,UK_EW,Good Friday,https://www.gov.uk/bank-holidays.json
+2022-04-18,UK_EW,Easter Monday,https://www.gov.uk/bank-holidays.json
+2022-05-02,UK_EW,Early May bank holiday,https://www.gov.uk/bank-holidays.json
+2022-06-02,UK_EW,Spring bank holiday,https://www.gov.uk/bank-holidays.json
+2022-06-03,UK_EW,Platinum Jubilee bank holiday,https://www.gov.uk/bank-holidays.json
+2022-08-29,UK_EW,Summer bank holiday,https://www.gov.uk/bank-holidays.json
+2022-09-19,UK_EW,Bank Holiday for the State Funeral of Queen Elizabeth II,https://www.gov.uk/bank-holidays.json
+2022-12-26,UK_EW,Boxing Day,https://www.gov.uk/bank-holidays.json
+2022-12-27,UK_EW,Christmas Day,https://www.gov.uk/bank-holidays.json
+2023-01-02,UK_EW,New Year’s Day,https://www.gov.uk/bank-holidays.json
+2023-04-07,UK_EW,Good Friday,https://www.gov.uk/bank-holidays.json
+2023-04-10,UK_EW,Easter Monday,https://www.gov.uk/bank-holidays.json
+2023-05-01,UK_EW,Early May bank holiday,https://www.gov.uk/bank-holidays.json
+2023-05-08,UK_EW,Bank holiday for the coronation of King Charles III,https://www.gov.uk/bank-holidays.json
+2023-05-29,UK_EW,Spring bank holiday,https://www.gov.uk/bank-holidays.json
+2023-08-28,UK_EW,Summer bank holiday,https://www.gov.uk/bank-holidays.json
+2023-12-25,UK_EW,Christmas Day,https://www.gov.uk/bank-holidays.json
+2023-12-26,UK_EW,Boxing Day,https://www.gov.uk/bank-holidays.json
+2024-01-01,UK_EW,New Year’s Day,https://www.gov.uk/bank-holidays.json
+2024-03-29,UK_EW,Good Friday,https://www.gov.uk/bank-holidays.json
+2024-04-01,UK_EW,Easter Monday,https://www.gov.uk/bank-holidays.json
+2024-05-06,UK_EW,Early May bank holiday,https://www.gov.uk/bank-holidays.json
+2024-05-27,UK_EW,Spring bank holiday,https://www.gov.uk/bank-holidays.json
+2024-08-26,UK_EW,Summer bank holiday,https://www.gov.uk/bank-holidays.json
+2024-12-25,UK_EW,Christmas Day,https://www.gov.uk/bank-holidays.json
+2024-12-26,UK_EW,Boxing Day,https://www.gov.uk/bank-holidays.json
+2025-01-01,UK_EW,New Year’s Day,https://www.gov.uk/bank-holidays.json
+2025-04-18,UK_EW,Good Friday,https://www.gov.uk/bank-holidays.json
+2025-04-21,UK_EW,Easter Monday,https://www.gov.uk/bank-holidays.json
+2025-05-05,UK_EW,Early May bank holiday,https://www.gov.uk/bank-holidays.json
+2025-05-26,UK_EW,Spring bank holiday,https://www.gov.uk/bank-holidays.json
+2025-08-25,UK_EW,Summer bank holiday,https://www.gov.uk/bank-holidays.json
+2025-12-25,UK_EW,Christmas Day,https://www.gov.uk/bank-holidays.json
+2025-12-26,UK_EW,Boxing Day,https://www.gov.uk/bank-holidays.json
+2026-01-01,UK_EW,New Year’s Day,https://www.gov.uk/bank-holidays.json
+2026-04-03,UK_EW,Good Friday,https://www.gov.uk/bank-holidays.json
+2026-04-06,UK_EW,Easter Monday,https://www.gov.uk/bank-holidays.json
+2026-05-04,UK_EW,Early May bank holiday,https://www.gov.uk/bank-holidays.json
+2026-05-25,UK_EW,Spring bank holiday,https://www.gov.uk/bank-holidays.json
+2026-08-31,UK_EW,Summer bank holiday,https://www.gov.uk/bank-holidays.json

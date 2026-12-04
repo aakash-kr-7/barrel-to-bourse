@@ -76,6 +76,13 @@ def test_good_fixture_passes(tmp_path: Path) -> None:
     assert rep.counts == {"D": 2, "R": 2, "AIERR": 1, "pass_logs": 1}
 
 
+@pytest.mark.parametrize(("status", "ok"), [("planned", True), ("closed", False)])
+def test_index_requires_log_after_planning(tmp_path: Path, status: str, ok: bool) -> None:
+    row = f"| P01 | Astra | — | — | {status} | — | — | source verification |\n"
+    control = _tree(tmp_path, **{"pass_logs/PASS_INDEX.md": INDEX_OK + row})
+    assert verify_ledgers(control, tmp_path / "facts.json").ok is ok
+
+
 def test_absent_ledgers_skip(tmp_path: Path) -> None:
     bc = tmp_path / "bc"
     bc.mkdir()

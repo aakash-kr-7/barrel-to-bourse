@@ -124,3 +124,13 @@ Desktop.ini
 /dist/
 .dmypy.json
 .pre-commit-cache/
+
+# Acquisition locks
+.manifest.lock
+.fetch.lock
+
+# Publisher-restricted research inputs and local-only feature outputs
+/data/raw/controls/local/
+/data/raw/brent/RBRTEd_*.xls
+/data/interim/local/
+/data/final/local/

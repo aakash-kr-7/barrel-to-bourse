@@ -42,10 +42,35 @@ def _pending(pass_id: str) -> None:
 # ---------------------------------------------------------------------------------
 
 
-@app.command()
 def data() -> None:
     """Rebuild the raw manifest, parse, validate and stitch every series."""
     _pending("P02")
+
+
+data_app = typer.Typer(help="Raw data acquisition and provenance.")
+app.add_typer(data_app, name="data")
+
+
+@data_app.callback(invoke_without_command=True)
+def data_main(ctx: typer.Context) -> None:
+    if ctx.invoked_subcommand is None:
+        data()
+
+
+@data_app.command("fetch-public")
+def fetch_public_cmd() -> None:
+    """Fetch original-publisher snapshots for local research."""
+    from crn.ingest.fetch_public import fetch_public
+
+    for path in fetch_public():
+        console.print(path.name)
+
+
+@data_app.command("manifest")
+def manifest_cmd() -> None:
+    from crn.ingest.fetch_public import verify_manifest
+
+    console.print(f"Verified {verify_manifest()} series snapshots")
 
 
 @app.command()

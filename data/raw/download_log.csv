@@ -1,1 +1,66 @@
 file_name,url,downloaded_at_ist,browser,notes
+nifty/nifty50_pri_2015.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2015 to 31 Dec 2015
+nifty/nifty50_pri_2016.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,247 rows; 01 Jan 2016 to 30 Dec 2016
+nifty/nifty50_pri_2017.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 02 Jan 2017 to 29 Dec 2017
+nifty/nifty50_pri_2018.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 01 Jan 2018 to 31 Dec 2018
+nifty/nifty50_pri_2019.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,245 rows; 01 Jan 2019 to 31 Dec 2019
+nifty/nifty50_pri_2020.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,252 rows; 01 Jan 2020 to 31 Dec 2020
+nifty/nifty50_pri_2021.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2021 to 31 Dec 2021
+nifty/nifty50_pri_2022.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 03 Jan 2022 to 30 Dec 2022
+nifty/nifty50_pri_2023.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 02 Jan 2023 to 29 Dec 2023
+nifty/nifty50_pri_2024.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2024 to 31 Dec 2024
+nifty/nifty50_pri_2025.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2025 to 31 Dec 2025
+nifty/nifty50_pri_2026.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,228 rows; 01 Jan 2026 to 03 Dec 2026
+nifty/nifty50_tri_2015.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2015 to 31 Dec 2015
+nifty/nifty50_tri_2016.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,247 rows; 01 Jan 2016 to 30 Dec 2016
+nifty/nifty50_tri_2017.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 02 Jan 2017 to 29 Dec 2017
+nifty/nifty50_tri_2018.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 01 Jan 2018 to 31 Dec 2018
+nifty/nifty50_tri_2019.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,245 rows; 01 Jan 2019 to 31 Dec 2019
+nifty/nifty50_tri_2020.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,252 rows; 01 Jan 2020 to 31 Dec 2020
+nifty/nifty50_tri_2021.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2021 to 31 Dec 2021
+nifty/nifty50_tri_2022.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 03 Jan 2022 to 30 Dec 2022
+nifty/nifty50_tri_2023.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 02 Jan 2023 to 29 Dec 2023
+nifty/nifty50_tri_2024.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2024 to 31 Dec 2024
+nifty/nifty50_tri_2025.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2025 to 31 Dec 2025
+nifty/nifty50_tri_2026.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,228 rows; 01 Jan 2026 to 03 Dec 2026
+nifty/nifty500_pri_2015.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2015 to 31 Dec 2015
+nifty/nifty500_pri_2016.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,247 rows; 01 Jan 2016 to 30 Dec 2016
+nifty/nifty500_pri_2017.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 02 Jan 2017 to 29 Dec 2017
+nifty/nifty500_pri_2018.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 01 Jan 2018 to 31 Dec 2018
+nifty/nifty500_pri_2019.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,245 rows; 01 Jan 2019 to 31 Dec 2019
+nifty/nifty500_pri_2020.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,252 rows; 01 Jan 2020 to 31 Dec 2020
+nifty/nifty500_pri_2021.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2021 to 31 Dec 2021
+nifty/nifty500_pri_2022.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 03 Jan 2022 to 30 Dec 2022
+nifty/nifty500_pri_2023.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 02 Jan 2023 to 29 Dec 2023
+nifty/nifty500_pri_2024.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2024 to 31 Dec 2024
+nifty/nifty500_pri_2025.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2025 to 31 Dec 2025
+nifty/nifty500_pri_2026.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,228 rows; 01 Jan 2026 to 03 Dec 2026
+nifty/nifty500_tri_2015.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2015 to 31 Dec 2015
+nifty/nifty500_tri_2016.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,247 rows; 01 Jan 2016 to 30 Dec 2016
+nifty/nifty500_tri_2017.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 02 Jan 2017 to 29 Dec 2017
+nifty/nifty500_tri_2018.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 01 Jan 2018 to 31 Dec 2018
+nifty/nifty500_tri_2019.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,245 rows; 01 Jan 2019 to 31 Dec 2019
+nifty/nifty500_tri_2020.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,252 rows; 01 Jan 2020 to 31 Dec 2020
+nifty/nifty500_tri_2021.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 01 Jan 2021 to 31 Dec 2021
+nifty/nifty500_tri_2022.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,248 rows; 03 Jan 2022 to 30 Dec 2022
+nifty/nifty500_tri_2023.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,246 rows; 02 Jan 2023 to 29 Dec 2023
+nifty/nifty500_tri_2024.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2024 to 31 Dec 2024
+nifty/nifty500_tri_2025.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,249 rows; 01 Jan 2025 to 31 Dec 2025
+nifty/nifty500_tri_2026.csv,https://www.niftyindices.com/reports/historical-data,2026-12-04T15:00:00+05:30,Chrome,228 rows; 01 Jan 2026 to 03 Dec 2026
+nifty/factsheets/ind_nifty50_2026-11-30.pdf,https://www.niftyindices.com/Factsheet/ind_nifty50.pdf,2026-12-04T14:43:00+05:30,Chrome,"Date: November 30, 2026; 2 pages"
+nifty/factsheets/ind_nifty_500_2026-11-30.pdf,https://www.niftyindices.com/Factsheet/ind_nifty_500.pdf,2026-12-04T14:43:22+05:30,Chrome,"Date: November 30, 2026; 2 pages"
+fx/rbi/rbi_refrate_20150101_20151231.xls,https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx,2026-12-04T15:57:55+05:30,Chrome,241 USD rows; 01/01/2015 to 31/12/2015
+fx/rbi/rbi_refrate_20160101_20161231.xls,https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx,2026-12-04T15:57:55+05:30,Chrome,241 USD rows; 01/01/2016 to 30/12/2016
+fx/rbi/rbi_refrate_20170101_20171231.xls,https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx,2026-12-04T15:57:55+05:30,Chrome,242 USD rows; 02/01/2017 to 29/12/2017
+fx/rbi/rbi_refrate_20180101_20180709.xls,https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx,2026-12-04T15:57:55+05:30,Chrome,127 USD rows; 01/01/2018 to 09/07/2018
+fx/rbi/rbi_refrate_20180601_20180831.xls,https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx,2026-12-04T15:57:55+05:30,Chrome,28 USD rows; 01/06/2018 to 24/07/2018 (includes 24/07/2018=69.0530 post-Jul-9)
+fx/fbil/fbil_usdinr_20180710_20181231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,113 dates; 10 Jul 2018 to 31 Dec 2018
+fx/fbil/fbil_usdinr_20190101_20191231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,242 dates; 01 Jan 2019 to 31 Dec 2019
+fx/fbil/fbil_usdinr_20200101_20201231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,245 dates; 01 Jan 2020 to 31 Dec 2020
+fx/fbil/fbil_usdinr_20210101_20211231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,241 dates; 01 Jan 2021 to 31 Dec 2021
+fx/fbil/fbil_usdinr_20220101_20221231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,243 dates; 03 Jan 2022 to 30 Dec 2022
+fx/fbil/fbil_usdinr_20230101_20231231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,242 dates; 02 Jan 2023 to 29 Dec 2023
+fx/fbil/fbil_usdinr_20240101_20241231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,240 dates; 01 Jan 2024 to 31 Dec 2024
+fx/fbil/fbil_usdinr_20250101_20251231.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,243 dates; 01 Jan 2025 to 31 Dec 2025
+fx/fbil/fbil_usdinr_20260101_20261204.xls,https://www.fbil.org.in/#/home,2026-12-04T16:45:00+05:30,Chrome,218 dates; 01 Jan 2026 to 27 Nov 2026
+fx/rbi/rbi_refrate_20180710_20181231.xls,https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx,2026-12-04T16:56:56+05:30,Chrome,1 USD row; 24/07/2018=69.0530 (ranges 2019-2022 returned No Reference Rate Found)

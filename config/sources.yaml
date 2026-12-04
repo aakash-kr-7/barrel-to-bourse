@@ -1,0 +1,367 @@
+as_of_ist: '2026-12-04'
+date_policy: Native last valid observation; core cutoff = last date present in all core native series. Controls
+  never shorten the core sample. D-031.
+series:
+  brent_usd:
+    name: Europe Brent Spot Price FOB
+    publisher: EIA (historical input purchased from Refinitiv)
+    series_page: https://www.eia.gov/dnav/pet/hist/RBRTEd.htm
+    download_route: https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls
+    raw_glob: brent/RBRTEd_*.xls
+    unit: USD per barrel
+    observation_clock: Daily closing spot price; London assessment clock unverified
+    latest_verified: '2026-12-01'
+    role: core
+    licence: Local workbook; EIA's third-party protection exception. No raw distribution without applicable permission.
+    parse:
+      container: Excel BIFF XLS
+      sheet: Data 1
+      header_row: 3
+      columns:
+      - Date
+      - Europe Brent Spot Price FOB (Dollars per Barrel)
+      date: Excel serial with workbook datemode
+      number: numeric decimal
+      identity: B2 = RBRTE
+      missing:
+      - ''
+      - NA
+      - '-'
+      - --
+      - W
+      sample_raw_row:
+        source_file: brent/RBRTEd_20261204T085325791884Z.xls
+        row: 4
+        sha256: 248f7d27a77de3e8fcfe72053c7b2206351c2396ac86f09d4591aacfb1df9bee
+    native_id: RBRTE
+    first_verified: '1987-05-20'
+    cadence: Daily observations, weekly release
+    federal_mirror: https://fred.stlouisfed.org/series/DCOILBRENTEU
+  usdinr_fred:
+    name: Indian rupees per US dollar
+    publisher: Board of Governors of the Federal Reserve System
+    series_page: https://www.federalreserve.gov/releases/h10/
+    download_route: https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip
+    raw_glob: controls/H10_*.zip
+    unit: INR per USD
+    observation_clock: New York noon buying rate
+    latest_verified: '2026-11-23'
+    role: validation only
+    licence: Board public information, with attribution
+    parse:
+      container: ZIP / H10_data.xml / namespace-aware SDMX
+      sheet: null
+      header_row: null
+      selector: Series[@SERIES_NAME='RXI_N.B.IN'][@FREQ='9']/Obs
+      columns:
+      - TIME_PERIOD
+      - OBS_STATUS
+      - OBS_VALUE
+      date: '%Y-%m-%d'
+      number: decimal point
+      missing:
+      - OBS_STATUS=ND; OBS_VALUE=-9999
+      sample_raw_row: <frb:Obs OBS_STATUS="A" OBS_VALUE="8.0200" TIME_PERIOD="1973-01-02"/>
+    native_id: RXI_N.B.IN
+    first_verified: '1973-01-02'
+    cadence: Daily observations; weekly H.10 release
+    sign: USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+    fred_alias: DEXINUS
+  usd_broad:
+    name: Nominal Broad Dollar Index
+    publisher: Board of Governors of the Federal Reserve System
+    series_page: https://www.federalreserve.gov/releases/h10/
+    download_route: https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip
+    raw_glob: controls/H10_*.zip
+    unit: Index, January 2006 monthly average = 100
+    observation_clock: Daily Board trade-weighted index; no separately verified fixing time
+    latest_verified: '2026-11-27'
+    role: control
+    licence: Board public information, with attribution
+    parse:
+      container: ZIP / H10_data.xml / namespace-aware SDMX
+      sheet: null
+      header_row: null
+      selector: Series[@SERIES_NAME='JRXWTFB_N.B'][@FREQ='9']/Obs
+      columns:
+      - TIME_PERIOD
+      - OBS_STATUS
+      - OBS_VALUE
+      date: '%Y-%m-%d'
+      number: decimal point
+      missing:
+      - OBS_STATUS=ND; OBS_VALUE=-9999
+      sample_raw_row: <frb:Obs OBS_STATUS="A" OBS_VALUE="101.4155" TIME_PERIOD="2006-01-02"/>
+    native_id: JRXWTFB_N.B
+    first_verified: '2006-01-02'
+    cadence: Daily observations; weekly H.10 release
+    sign: Positive return means broad USD appreciation.
+    fred_alias: DTWEXBGS
+  vix:
+    name: Cboe Volatility Index
+    publisher: Cboe
+    series_page: https://www.cboe.com/tradable-products/vix/vix-historical-data
+    download_route: https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+    raw_glob: controls/local/VIX_*.csv
+    unit: VIX index points
+    observation_clock: US closing index value, session schedule governs
+    latest_verified: '2026-12-03'
+    role: local descriptive control only; excluded from downside model
+    licence: One personal, non-commercial research copy. Raw and derived changes excluded from all distributed data.
+    parse:
+      container: CSV
+      sheet: null
+      header_row: 1
+      columns:
+      - DATE
+      - OPEN
+      - HIGH
+      - LOW
+      - CLOSE
+      select: CLOSE
+      date: '%m/%d/%Y'
+      number: decimal point
+      missing:
+      - ''
+      - NA
+      sample_raw_row:
+        source_file: controls/local/VIX_20261204T085328366086Z.csv
+        row: 2
+        sha256: f43a8d68b6facbbf0ec6e1748b12d2b79def186d1af6480e5e93108ae7fa7488
+    native_id: VIX
+    first_verified: '1990-01-02'
+    cadence: Daily
+    fred_alias: VIXCLS
+  usdinr_rbi:
+    name: USD/INR Reference Rate
+    publisher: Reserve Bank of India
+    series_page: https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx
+    download_route: https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx
+    raw_glob: fx/rbi/rbi_refrate_*
+    unit: INR per USD
+    observation_clock: Random five-minute poll within 11:30–12:30 IST initially; transaction VWAP in random 15 minutes
+      from 2016-05-02, polling fallback; published around 13:30
+    latest_verified: '2018-07-24'
+    role: canonical within assigned era
+    licence: Credit RBI on its own unmodified material; keep local per owner. Archive may contain FBIL-owned rates.
+    parse:
+      container: HTML table inside .xls; do not use BIFF reader
+      header_row: 1
+      columns:
+      - Date
+      - USD (INR / 1 USD)
+      date: '%d/%m/%Y'
+      number: Decimal text, four decimal places
+      sheet: null
+      missing:
+      - blank (reject as missing); no other marker established
+      sample_raw_row: <td>31/12/2015</td><td>66.3260</td>
+      verification: Inspected every supplied H1 file in this family. Descending source dates. Sort only after recording
+        physical source rows.
+    coverage_requested: 2015-01-01 to 2018-07-09 canonical; request all years
+    sign: USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+    native_id: USD/INR Reference Rate
+    cadence: Mumbai FX business days
+    first_verified: '2015-01-01'
+  usdinr_fbil:
+    name: USD/INR Reference Rate
+    publisher: Financial Benchmarks India Pvt Ltd
+    series_page: https://www.fbil.org.in/
+    download_route: https://www.fbil.org.in/
+    raw_glob: fx/fbil/fbil_usdinr_*
+    unit: INR per USD
+    observation_clock: Random 15 minutes within 11:30–12:30 IST. Around 13:30 publication before 2025-01-06, around
+      13:00 subsequently
+    latest_verified: '2026-11-27'
+    role: canonical within assigned era
+    licence: FBIL licence terms apply. Verify permitted use and redistribution separately.
+    parse:
+      container: OOXML ZIP inside .xls; openpyxl from BytesIO
+      header_row: 3
+      columns:
+      - Date
+      - Time
+      - Currency Pairs
+      - Rate
+      - Comments
+      date: '%d %b %Y for all supplied years'
+      number: Dot decimal; retain source precision.
+      sheet: Reference Rates
+      missing:
+      - blank (reject as missing); no other marker established
+      sample_raw_row:
+        source_file: fx/fbil/fbil_usdinr_20180710_20181231.xls
+        row: 4
+        sha256: bec39161c2c06814c8f5b461783ce0e10e534db88cefce668d8dbf45f916c014
+      verification: Inspected every supplied H1 file in this family. Descending source dates. Sort only after recording
+        physical source rows.
+      select: Remove whitespace from Currency Pairs and match INR/1USD. Both forms occur; 12 compact-label rows
+        in 2021. Time records publication.
+    coverage_requested: 2018-07-10 onward
+    sign: USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+    native_id: USD/INR Reference Rate
+    cadence: Mumbai FX business days
+    first_verified: '2018-07-10'
+  n50_pri:
+    name: NIFTY 50 PRI
+    publisher: NSE Indices Limited
+    series_page: https://www.niftyindices.com/reports/historical-data
+    download_route: https://www.niftyindices.com/reports/historical-data
+    raw_glob: nifty/nifty50_pri_*.csv
+    unit: Index points
+    observation_clock: Indian session close (normally 15:30 IST); PRI open is separate
+    latest_verified: '2026-12-03'
+    role: OHLC and context
+    licence: Manual access under applicable rights; external use and distribution require licence.
+    parse:
+      container: Quoted CSV, comma delimiter, UTF-8 compatible
+      sheet: null
+      header_row: 1
+      columns:
+      - Index Name
+      - Date
+      - Open
+      - High
+      - Low
+      - Close
+      date: '%d %b %Y for all supplied years'
+      number: Dot decimal; retain source precision.
+      missing:
+      - blank (reject as missing); no other marker established
+      sample_raw_row:
+        source_file: nifty/nifty50_pri_2015.csv
+        row: 2
+        sha256: 7eae337ade3ecddcec2c02844fdc3be8230a74bfb9b4081ee43dc34f55021905
+      verification: Inspected every supplied H1 file in this family. Descending source dates. Sort only after recording
+        physical source rows.
+    native_id: NIFTY 50 / Historical Index Data
+    coverage_requested: 2015-01-01 through latest eligible session
+    cadence: Daily trading sessions including notified specials
+    first_verified: '2015-01-01'
+  n50_tri:
+    name: NIFTY 50 TRI
+    publisher: NSE Indices Limited
+    series_page: https://www.niftyindices.com/reports/historical-data
+    download_route: https://www.niftyindices.com/reports/historical-data
+    raw_glob: nifty/nifty50_tri_*.csv
+    unit: Index points
+    observation_clock: Indian session close (normally 15:30 IST); PRI open is separate
+    latest_verified: '2026-12-03'
+    role: canonical equity returns
+    licence: Manual access under applicable rights; external use and distribution require licence.
+    parse:
+      container: Quoted CSV, comma delimiter, UTF-8 compatible
+      sheet: null
+      header_row: 1
+      columns:
+      - IndexName
+      - Date
+      - Total Returns Index
+      - Net Total Return Index
+      date: '%d %b %Y for all supplied years'
+      number: Dot decimal; retain source precision.
+      missing:
+      - blank (reject as missing); no other marker established
+      sample_raw_row:
+        source_file: nifty/nifty50_tri_2015.csv
+        row: 2
+        sha256: 62846eef73ee57957f8f8ed46e7082f90b8a2b103b327312afb381e1420e38a8
+      verification: Inspected every supplied H1 file in this family. Descending source dates. Sort only after recording
+        physical source rows.
+    native_id: NIFTY 50 / Total returns Index Values
+    coverage_requested: 2015-01-01 through latest eligible session
+    cadence: Daily trading sessions including notified specials
+    first_verified: '2015-01-01'
+  n500_pri:
+    name: NIFTY 500 PRI
+    publisher: NSE Indices Limited
+    series_page: https://www.niftyindices.com/reports/historical-data
+    download_route: https://www.niftyindices.com/reports/historical-data
+    raw_glob: nifty/nifty500_pri_*.csv
+    unit: Index points
+    observation_clock: Indian session close (normally 15:30 IST); PRI open is separate
+    latest_verified: '2026-12-03'
+    role: OHLC and context
+    licence: Manual access under applicable rights; external use and distribution require licence.
+    parse:
+      container: Quoted CSV, comma delimiter, UTF-8 compatible
+      sheet: null
+      header_row: 1
+      columns:
+      - Index Name
+      - Date
+      - Open
+      - High
+      - Low
+      - Close
+      date: '%d %b %Y for all supplied years'
+      number: Dot decimal; retain source precision.
+      missing:
+      - blank (reject as missing); no other marker established
+      sample_raw_row:
+        source_file: nifty/nifty500_pri_2015.csv
+        row: 2
+        sha256: eeabeca5b50aa6c607153af62d0c30c115251bbd81257171693b8e3e5fc643e1
+      verification: Inspected every supplied H1 file in this family. Descending source dates. Sort only after recording
+        physical source rows.
+    native_id: NIFTY 500 / Historical Index Data
+    coverage_requested: 2015-01-01 through latest eligible session
+    cadence: Daily trading sessions including notified specials
+    first_verified: '2015-01-01'
+  n500_tri:
+    name: NIFTY 500 TRI
+    publisher: NSE Indices Limited
+    series_page: https://www.niftyindices.com/reports/historical-data
+    download_route: https://www.niftyindices.com/reports/historical-data
+    raw_glob: nifty/nifty500_tri_*.csv
+    unit: Index points
+    observation_clock: Indian session close (normally 15:30 IST); PRI open is separate
+    latest_verified: '2026-12-03'
+    role: canonical equity returns
+    licence: Manual access under applicable rights; external use and distribution require licence.
+    parse:
+      container: Quoted CSV, comma delimiter, UTF-8 compatible
+      sheet: null
+      header_row: 1
+      columns:
+      - IndexName
+      - Date
+      - Total Returns Index
+      - Net Total Return Index
+      date: '%d %b %Y for all supplied years'
+      number: Dot decimal; retain source precision.
+      missing:
+      - blank (reject as missing); no other marker established
+      sample_raw_row:
+        source_file: nifty/nifty500_tri_2015.csv
+        row: 2
+        sha256: acd48bc8d438650733e969ad38d2fa22022ab0d6d79269e6ed6f85c54e109760
+      verification: Inspected every supplied H1 file in this family. Descending source dates. Sort only after recording
+        physical source rows.
+    native_id: NIFTY 500 / Total returns Index Values
+    coverage_requested: 2015-01-01 through latest eligible session
+    cadence: Daily trading sessions including notified specials
+    first_verified: '2015-01-01'
+stitch:
+  id: usdinr
+  unit: INR per USD
+  sign: USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+  primary_through:
+    '2018-07-09': usdinr_rbi
+  primary_from:
+    '2018-07-10': usdinr_fbil
+  overlap: Outer-compare both on native dates first. For matching dates compare decimal values at common published
+    precision. Keep both provenance triples, report mismatches, never average or silently substitute. D-028.
+validation:
+  all: Require unique date and finite positive levels for these named series, verify series identity and units;
+    flag outliers for review, never clip observations. Source bounds beyond positivity not established.
+  nifty_pri: low <= min(open,close) <= max(open,close) <= high; missing/invalid open affects only open-dependent
+    analysis. D-029.
+  open_valid:
+    required: unique native OHLC; all finite and positive; low <= min(open,close) <= max(open,close) <= high
+    previous_close: previous native session must match previous aligned session for gap analysis
+    equal_previous_close: flag at published precision; include in primary, exclude in sensitivity
+    invalid_open: exclude only open-dependent analysis
+event_anchor_list:
+  status: Seed list; not shown in the dashboard until P08 verifies it.
+  path: docs/event_anchor_list.csv

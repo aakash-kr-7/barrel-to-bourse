@@ -1,6 +1,6 @@
 # =============================================================================
 # config/package.yaml: what the private evaluator package (built by
-# `crn package`, finalised in P17) contains. This file, not git, decides the
+# `crn package`, built for release) contains. This file, not git, decides the
 # evaluator zip [D-021]. The package is built from the working tree, so it may
 # include git-ignored files (licensed raw data, build_control/ records) on
 # purpose, and it must exclude private material even where git tracks it.
@@ -23,7 +23,7 @@ include:
   - src/**
   - tests/**
   - notebooks/**
-  - data/raw/**            # licensed raw data ships ONLY here, never in git [D-019]
+  - data/raw/**            # source-specific exclusions below [D-027]
   - data/interim/**
   - data/final/**
   - build/facts/**
@@ -37,6 +37,16 @@ include:
   - build_control/**       # governance records reach evaluators through the package
 
 exclude:
+  # Rights attach to the series and persist in files derived from it [D-027].
+  - data/raw/controls/local/**
+  - data/raw/brent/RBRTEd_*.xls
+  - data/raw/nifty/**
+  - data/raw/fx/fbil/**
+  - data/raw/fx/rbi/**     # may contain third-party FBIL values
+  - data/interim/local/**
+  - data/final/local/**
+  - data/raw/.manifest.lock
+  - data/raw/.fetch.lock
   # Private learning material: never leaves this machine.
   - reference/private/**
   - "**/Crude_Rupee_Nifty_Study_Guide*"
