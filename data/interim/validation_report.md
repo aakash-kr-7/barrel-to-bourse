@@ -62,7 +62,7 @@ USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 |---|---|---|---|---|---|---|---|---|
 | 2018-07-24 | 69.0530 | 69.0530 | 0.0000 | True | fx/rbi/rbi_refrate_20180601_20180831.xls | 2 | fx/fbil/fbil_usdinr_20180710_20181231.xls | 412 |
 
-(b) Fixing minus DEXINUS (H.10 noon rate) around the handover. Reference spread distribution (500 surrounding common dates excluding the two handover dates): mean +0.0054, SD 0.1685. Last RBI fixing z = -0.05; first FBIL fixing z = +0.17.
+(b) Fixing minus DEXINUS (H.10 noon rate) around the handover. Reference spread distribution (500 surrounding common dates, handover dates excluded): mean +0.0054, SD 0.1685. Last RBI fixing z = -0.05; first FBIL fixing z = +0.17.
 
 | date | administrator | value_fix | value_ny | diff |
 |---|---|---|---|---|
@@ -93,7 +93,7 @@ USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
 ## 7. Cross-source checks
 
-### Brent
+### Brent and repeat retrievals of publisher files
 
 - brent_usd: 2 retrievals (brent/RBRTEd_20261204T085325791884Z.xls, brent/RBRTEd_20261204T085443055055Z.xls); byte-identical: True; dates compared: 9142; value mismatches: 0.
 - usdinr_fred: 2 retrievals (controls/H10_20261204T085327974570Z.zip, controls/H10_20261204T085445604293Z.zip); byte-identical: True; dates compared: 13507; value mismatches: 0.

@@ -1,0 +1,5 @@
+series,n_rows_ffill,n_rows_inner,zero_returns_ffill,artificial_zero_returns,zero_returns_inner
+brent_usd,2773,2524,88,66,20
+usdinr,2773,2524,196,196,0
+n50_tri,2773,2524,132,132,0
+n500_tri,2773,2524,133,132,1

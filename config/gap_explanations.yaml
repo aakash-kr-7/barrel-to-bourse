@@ -1,0 +1,121 @@
+# =============================================================================
+# config/gap_explanations.yaml: an explanation for every SOURCE_GAP [D-043].
+#
+# `crn align` classifies each absence mechanically from config/holidays/. An
+# absence that no calendar explains is a SOURCE_GAP. Every SOURCE_GAP must be
+# matched by a rule or a dated entry below, or the build fails and the gap
+# becomes a blocker in HANDOFF.
+#
+# status:
+#   publisher_record - the publisher's own file marks the date as no-data;
+#   corroborated     - a second, independent record shows the same closure;
+#   candidate        - the cause is plausible but rests on one indication or on
+#                      general knowledge; P03 reviews it (REVIEW-P03).
+# An explanation never fills a value: the date simply has no observation.
+# =============================================================================
+
+rules:
+  - id: h10_nd
+    series: [usdinr_fred, usd_broad]
+    when: publisher_missing_marker
+    status: publisher_record
+    explanation: >-
+      The Board's H.10 archive carries an Obs with OBS_STATUS=ND (no data) for this
+      date (data/interim/missing_markers.csv gives the XML line).
+  - id: fx_nse_same_day
+    series: [usdinr]
+    when: nse_holiday_same_day
+    status: corroborated
+    explanation: >-
+      NSE was closed the same day under a notified holiday (config/holidays/nse.csv,
+      NSE circular), so the Mumbai market observed a holiday; the FX fixing was not
+      published. The Mumbai bank-holiday list in config/holidays/mumbai.csv lacks the date.
+
+dates:
+  - date: 2015-11-11
+    series: [usdinr]
+    status: corroborated
+    explanation: >-
+      Diwali (Laxmi Pujan). NSE held only the evening Muhurat session (NSE_SPECIAL in
+      config/holidays/nse.csv); XBOM lists no regular session. No fixing was published.
+  - date: 2015-12-24
+    series: [usdinr]
+    status: candidate
+    explanation: >-
+      Milad-un-Nabi, a Maharashtra public holiday that year (python-holidays India/MH
+      calendar); NSE stayed open. Not in config/holidays/mumbai.csv.
+  - date: 2017-02-21
+    series: [usdinr]
+    status: candidate
+    explanation: >-
+      Mumbai municipal (BMC) election day, declared a local public holiday; NSE stayed
+      open. Cause from general knowledge; P03 to verify against a Maharashtra notice.
+  - date: 2018-04-02
+    series: [usdinr]
+    status: candidate
+    explanation: >-
+      No RBI fixing; NSE open; UK Easter Monday the same day. Cause not established from
+      our sources (annual closing of bank accounts is a candidate). P03 to verify.
+  - date: 2022-02-07
+    series: [usdinr]
+    status: candidate
+    explanation: >-
+      Maharashtra declared a public holiday (state mourning) on this date; NSE stayed open.
+      Cause from general knowledge; P03 to verify against the state notification.
+  - date: 2024-09-18
+    series: [usdinr]
+    status: candidate
+    explanation: >-
+      Maharashtra moved the Id-e-Milad holiday for Mumbai to this date; NSE stayed open.
+      Cause from general knowledge; P03 to verify.
+  - date: 2025-09-08
+    series: [usdinr]
+    status: candidate
+    explanation: >-
+      Maharashtra moved the Id-e-Milad holiday for Mumbai to this date; NSE stayed open.
+      Cause from general knowledge; P03 to verify.
+  - date: 2019-04-29
+    series: [usdinr, n50_tri, n500_tri, n50_pri, n500_pri]
+    status: corroborated
+    explanation: >-
+      Lok Sabha polling day in Mumbai. Closure corroborated: no NSE session, no Mumbai
+      fixing, and exchange_calendars XBOM lists a holiday. Election cause is a candidate
+      from general knowledge.
+  - date: 2019-10-21
+    series: [usdinr, n50_tri, n500_tri, n50_pri, n500_pri]
+    status: corroborated
+    explanation: >-
+      Maharashtra assembly polling day. Closure corroborated: no NSE session, no Mumbai
+      fixing, and XBOM lists a holiday. Election cause is a candidate.
+  - date: 2024-05-20
+    series: [usdinr, n50_tri, n500_tri, n50_pri, n500_pri]
+    status: corroborated
+    explanation: >-
+      Lok Sabha polling day in Mumbai. Closure corroborated: no NSE session, no Mumbai
+      fixing, and XBOM lists a holiday. Election cause is a candidate.
+  - date: 2024-11-20
+    series: [usdinr, n50_tri, n500_tri, n50_pri, n500_pri]
+    status: corroborated
+    explanation: >-
+      Maharashtra assembly polling day. Closure corroborated: no NSE session, no Mumbai
+      fixing, and XBOM lists a holiday. Election cause is a candidate.
+  - date: 2022-04-14
+    series: [n50_tri, n500_tri, n50_pri, n500_pri]
+    status: corroborated
+    explanation: >-
+      Dr Ambedkar Jayanti and Mahavir Jayanti: config/holidays/mumbai.csv lists the date
+      as a Mumbai holiday and XBOM lists an exchange holiday; nse.csv lacks the NSE entry.
+  - date: 2018-12-24
+    series: [brent_usd]
+    status: candidate
+    explanation: >-
+      EIA publishes no Brent spot value for Christmas Eve 2018 (a Monday); no UK or US
+      holiday applies. Candidate: no assessment on a shortened pre-holiday session.
+      P03 to verify; other years' 24 December values are present.
+  - date: 2018-12-31
+    series: [brent_usd]
+    status: candidate
+    explanation: >-
+      EIA publishes no Brent spot value for New Year's Eve 2018 (a Monday); no UK or US
+      holiday applies. Candidate: no assessment on a shortened pre-holiday session.
+      P03 to verify.

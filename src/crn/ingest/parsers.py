@@ -57,6 +57,8 @@ class Parsed:
     n_missing: int = 0
     n_rows_read: int = 0
     notes: list[str] = field(default_factory=list)
+    # (date, source_row, token) for each documented publisher missing marker
+    missing: list[tuple[dt.date, int, str]] = field(default_factory=list)
 
 
 def _reject_frame(rows: list[dict[str, Any]]) -> pd.DataFrame:
@@ -358,6 +360,7 @@ def parse_eia_xls(series: str, payload: bytes, source_file: str, sha: str) -> Pa
     if sheet.row_values(1)[:2] != ["Sourcekey", "RBRTE"] or sheet.cell_value(2, 0) != "Date":
         raise ParseError(f"{source_file}: unexpected EIA workbook schema (B2 must be RBRTE)")
     recs, rejects = [], []
+    missing: list[tuple[dt.date, int, str]] = []
     n_missing = 0
     for i in range(3, sheet.nrows):
         d, v = sheet.row_values(i)[:2]
@@ -366,6 +369,7 @@ def parse_eia_xls(series: str, payload: bytes, source_file: str, sha: str) -> Pa
         day = xlrd.xldate_as_datetime(d, book.datemode).date()
         if isinstance(v, str) and v.strip() in EIA_MISSING:
             n_missing += 1
+            missing.append((day, i + 1, v.strip() or "blank"))
             continue
         val = parse_number(v)
         if val is None:
@@ -390,6 +394,7 @@ def parse_eia_xls(series: str, payload: bytes, source_file: str, sha: str) -> Pa
         _reject_frame(rejects),
         n_missing,
         sheet.nrows - 3,
+        missing=missing,
     )
 
 
@@ -442,6 +447,7 @@ def parse_h10(series: str, payload: bytes, source_file: str, sha: str) -> Parsed
         xml = z.read("H10_data.xml")
     member = f"{source_file}!H10_data.xml"
     recs, rejects = [], []
+    missing: list[tuple[dt.date, int, str]] = []
     n_missing = 0
     obs = _h10_obs(xml, H10_SERIES[series])
     for line, a in obs:
@@ -449,6 +455,7 @@ def parse_h10(series: str, payload: bytes, source_file: str, sha: str) -> Parsed
         status = a.get("OBS_STATUS")
         if status == "ND":
             n_missing += 1
+            missing.append((day, line, "ND"))
             continue
         v = parse_number(a.get("OBS_VALUE"))
         if status != "A" or v is None or v == -9999:
@@ -471,6 +478,7 @@ def parse_h10(series: str, payload: bytes, source_file: str, sha: str) -> Parsed
         _reject_frame(rejects),
         n_missing,
         len(obs),
+        missing=missing,
     )
 
 

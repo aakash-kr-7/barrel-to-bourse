@@ -63,6 +63,7 @@ class DataBuild:
     series: dict[str, pd.DataFrame] = field(default_factory=dict)
     stats: dict[str, SeriesStats] = field(default_factory=dict)
     rejects: pd.DataFrame = field(default_factory=pd.DataFrame)
+    missing: pd.DataFrame = field(default_factory=pd.DataFrame)
     count_checks: list[dict[str, Any]] = field(default_factory=list)
     manifest_rows: int = 0
     manifest_added: list[str] = field(default_factory=list)
@@ -111,6 +112,7 @@ def build_data(
     out.manifest_rows = len(man.rows)
     out.manifest_added = man.added
     rejects: list[pd.DataFrame] = []
+    missing: list[dict[str, Any]] = []
 
     for sid in RAW_SERIES:
         canonical, others = _select_files(man.rows, sid)
@@ -146,6 +148,20 @@ def build_data(
                 continue
             st.rows_read += p.n_rows_read
             st.missing_tokens += p.n_missing
+            missing.extend(
+                dict(
+                    series=sid,
+                    date=pd.Timestamp(d),
+                    token=tok,
+                    source_file=(
+                        f"{r['source_file']}!H10_data.xml" if tok == "ND" else r["source_file"]
+                    ),
+                    source_row=row,
+                    source_sha256=r["sha256"],
+                )
+                for d, row, tok in p.missing
+                if start <= d <= snapshot
+            )
             frames.append(p.frame)
             if len(p.rejects):
                 rejects.append(p.rejects)
@@ -182,6 +198,10 @@ def build_data(
     if problems:
         raise DataBuildError("crn data failed:\n  " + "\n  ".join(problems))
 
+    out.missing = pd.DataFrame(
+        missing,
+        columns=["series", "date", "token", "source_file", "source_row", "source_sha256"],
+    )
     out.rejects = (
         pd.concat(rejects, ignore_index=True)
         if rejects
@@ -281,6 +301,11 @@ def write_interim(build: DataBuild, interim_dir: Path | None = None) -> list[Pat
         out = out[lead + [c for c in out.columns if c not in lead]]
         out.to_parquet(p, index=False)
         written.append(p)
+    miss = (interim_dir or paths.INTERIM_DIR) / "missing_markers.csv"
+    m = build.missing.sort_values(["series", "date"]).copy()
+    m["date"] = m["date"].dt.strftime("%Y-%m-%d")
+    m.to_csv(miss, index=False, lineterminator="\n")
+    written.append(miss)
     rej = (interim_dir or paths.INTERIM_DIR) / "rejected_rows.csv"
     build.rejects.sort_values(["series", "source_file", "source_row"]).to_csv(
         rej, index=False, lineterminator="\n"

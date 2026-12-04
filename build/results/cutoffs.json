@@ -1,0 +1,26 @@
+{
+  "analytical_cutoff": "2026-11-27",
+  "binding_series": [
+    "usdinr"
+  ],
+  "core_series": [
+    "brent_usd",
+    "usdinr",
+    "n50_tri",
+    "n500_tri"
+  ],
+  "generated_by": "crn align (P02); do not hand-edit",
+  "native_latest": {
+    "brent_usd": "2026-12-01",
+    "n500_pri": "2026-12-03",
+    "n500_tri": "2026-12-03",
+    "n50_pri": "2026-12-03",
+    "n50_tri": "2026-12-03",
+    "usd_broad": "2026-11-27",
+    "usdinr": "2026-11-27",
+    "usdinr_fred": "2026-11-23",
+    "vix": "2026-12-03"
+  },
+  "rule": "analytical_cutoff = min native latest date over the four core series [D-031]",
+  "snapshot_date": "2026-12-04"
+}

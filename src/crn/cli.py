@@ -99,7 +99,26 @@ def manifest_cmd() -> None:
 @app.command()
 def align() -> None:
     """Align series on common trading dates, audit the calendar, build returns."""
-    _pending("P03")
+    import warnings
+
+    from crn.align.pipeline import AlignError, run_align
+
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)  # openpyxl page-header notices
+            b = run_align()
+    except AlignError as e:
+        console.print(f"[red]align failed[/red]: {e}", highlight=False)
+        raise typer.Exit(1) from e
+    tot = b.audit.loc[b.audit["year"] == "total"].iloc[0]
+    console.print(
+        f"align: cutoff {b.cutoff} ({', '.join(b.cutoffs['binding_series'])}); "
+        f"{len(b.daily)} aligned rows, {int(b.daily['in_sample'].sum())} in sample; "
+        f"union {int(tot['union_rows'])} = aligned {int(tot['aligned_rows'])} + excluded "
+        f"{int(tot['excluded_rows'])}; {len(b.union.gaps)} SOURCE_GAPs explained; "
+        f"identity max |residual| {b.identity_max:.1e}; {len(b.outliers.log)} outlier-log rows; "
+        f"{len(b.written)} files written"
+    )
 
 
 @app.command()
@@ -238,8 +257,26 @@ def verify_ledgers_cmd() -> None:
 
 @verify_app.command("identity")
 def verify_identity() -> None:
-    """Brent-INR log identity r_inr = r_usd + r_fx to 1e-12 on the aligned table."""
-    _pending("P03")
+    """Brent-INR log identity r_brent_inr = r_brent_usd + r_usdinr to 1e-10 on every row."""
+    import pandas as pd
+
+    from crn.align.panel import IDENTITY_TOL, IdentityError, check_identity
+
+    path = paths.FINAL_DIR / "dataset_daily.parquet"
+    if not path.exists():
+        console.print(
+            f"[red]identity: {path.relative_to(paths.ROOT).as_posix()} missing; "
+            "run `crn align`[/red]"
+        )
+        raise typer.Exit(1)
+    df = pd.read_parquet(path)
+    try:
+        worst = check_identity(df)
+    except IdentityError as e:
+        console.print(f"[red]identity FAILED[/red]: {e}", highlight=False)
+        raise typer.Exit(1) from e
+    n = int(df["r_brent_inr"].notna().sum())
+    console.print(f"identity: {n} rows, max |residual| {worst:.2e} <= {IDENTITY_TOL:g}")
 
 
 @verify_app.command("parity")

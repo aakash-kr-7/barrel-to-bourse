@@ -1,0 +1,14 @@
+year,union_rows,aligned_rows,aligned_in_sample,excluded_special_session,excluded_weekend,excluded_nse_holiday,excluded_fbil_not_published,excluded_uk_holiday,excluded_us_holiday,excluded_source_gap,excluded_after_latest,excluded_rows,reconciles
+2015,365,237,0,2,103,14,4,3,1,1,0,128,True
+2016,366,236,178,1,104,15,5,4,1,0,0,130,True
+2017,365,240,240,1,105,12,4,2,0,1,0,125,True
+2018,365,234,234,1,104,15,4,5,0,2,0,131,True
+2019,365,240,240,1,103,15,2,2,0,2,0,125,True
+2020,366,241,241,2,102,12,5,4,0,0,0,125,True
+2021,365,234,234,1,104,13,6,7,0,0,0,131,True
+2022,365,236,236,1,105,11,4,7,0,1,0,129,True
+2023,365,236,236,1,104,15,3,6,0,0,0,129,True
+2024,366,235,235,4,101,14,4,5,0,3,0,131,True
+2025,365,237,237,2,103,13,3,6,0,1,0,128,True
+2026,337,213,213,2,94,15,4,5,0,0,4,124,True
+total,4355,2819,2524,19,1232,164,48,56,2,11,4,1536,True

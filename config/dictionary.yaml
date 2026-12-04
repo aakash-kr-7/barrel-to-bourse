@@ -1,0 +1,757 @@
+# =============================================================================
+# config/dictionary.yaml: the single spec for the data dictionary [B9].
+#
+# `crn align` expands this file into data/final/data_dictionary.csv and
+# docs/data_dictionary.md. A test asserts that every column of every final file
+# has exactly one entry and that every entry names a real column.
+#
+# How a column finds its definition (first match wins):
+#   1. files.<file>.overrides.<column>
+#   2. series.<id>        -> the level column <id>
+#      r_<id>             -> its log return (template by the file's kind)
+#      src_<id>           -> its provenance pointer
+#   3. calendar_series    -> <id>_present, <id>_absence (raw union calendar)
+#   4. reason_codes       -> excluded_<code> (calendar audit summary)
+#   5. columns.<column>   (by_kind.<kind> refines a shared column)
+# Text placeholders filled by code: {publisher} {series_id} {raw} {unit}
+# {timestamp} {sign} {name} {code}.
+#
+# USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+# =============================================================================
+
+fields: [file, field, description, unit, frequency, publisher, series_id,
+         raw_file_pattern, derivation, timestamp, sign_convention, missing_policy, decisions]
+
+fx_sign: "USD/INR is INR per 1 USD; a positive return means the rupee weakens."
+
+# --- level series ------------------------------------------------------------
+series:
+  brent_usd:
+    name: Brent crude, Europe spot price FOB
+    unit: USD per barrel
+    publisher: U.S. Energy Information Administration (EIA)
+    series_id: RBRTE
+    raw: data/raw/brent/RBRTEd_*.xls
+    timestamp: European trading-day closing spot price; exact London assessment clock unverified
+    sign: "+ return = crude price rises"
+    decisions: D-003, D-027, D-035, D-038
+  usdinr:
+    name: USD/INR reference rate (RBI to 2018-07-09, FBIL from 2018-07-10)
+    unit: INR per USD
+    publisher: Reserve Bank of India (to 2018-07-09); Financial Benchmarks India Pvt Ltd (from 2018-07-10)
+    series_id: USD/INR Reference Rate
+    raw: data/raw/fx/rbi/rbi_refrate_*; data/raw/fx/fbil/fbil_usdinr_*
+    timestamp: Mumbai morning fixing (RBI and FBIL computation windows within 11:30-12:30 IST)
+    sign: "USD/INR is INR per 1 USD; a positive return means the rupee weakens."
+    decisions: D-003, D-028, D-035, D-037
+  brent_inr:
+    name: Brent crude in rupees (derived)
+    unit: INR per barrel
+    publisher: derived in this project from EIA and RBI/FBIL inputs
+    series_id: brent_usd x usdinr
+    raw: (derived) data/raw/brent/RBRTEd_*.xls; data/raw/fx/rbi/*; data/raw/fx/fbil/*
+    timestamp: "mixed: Brent daily close x Mumbai morning fixing of the same date"
+    sign: "+ return = rupee-priced crude rises; r_brent_inr = r_brent_usd + r_usdinr exactly"
+    decisions: D-003, D-011
+  n50_tri:
+    name: NIFTY 50 Total Returns Index (gross)
+    unit: index points
+    publisher: NSE Indices Limited
+    series_id: NIFTY 50 / Total returns Index Values
+    raw: data/raw/nifty/nifty50_tri_*.csv
+    timestamp: Indian session close (normally 15:30 IST)
+    sign: "+ return = index rises"
+    decisions: D-003, D-005, D-036
+  n500_tri:
+    name: NIFTY 500 Total Returns Index (gross)
+    unit: index points
+    publisher: NSE Indices Limited
+    series_id: NIFTY 500 / Total returns Index Values
+    raw: data/raw/nifty/nifty500_tri_*.csv
+    timestamp: Indian session close (normally 15:30 IST)
+    sign: "+ return = index rises"
+    decisions: D-003, D-005, D-036
+  n50_pri:
+    name: NIFTY 50 price index, close
+    unit: index points
+    publisher: NSE Indices Limited
+    series_id: NIFTY 50 / Historical Index Data
+    raw: data/raw/nifty/nifty50_pri_*.csv
+    timestamp: Indian session close (normally 15:30 IST)
+    sign: "+ return = index rises"
+    decisions: D-003, D-005
+  n500_pri:
+    name: NIFTY 500 price index, close
+    unit: index points
+    publisher: NSE Indices Limited
+    series_id: NIFTY 500 / Historical Index Data
+    raw: data/raw/nifty/nifty500_pri_*.csv
+    timestamp: Indian session close (normally 15:30 IST)
+    sign: "+ return = index rises"
+    decisions: D-003, D-005
+  usd_broad:
+    name: Nominal Broad Dollar Index (control)
+    unit: index, January 2006 monthly average = 100
+    publisher: Board of Governors of the Federal Reserve System (H.10)
+    series_id: JRXWTFB_N.B
+    raw: data/raw/controls/H10_*.zip (H10_data.xml)
+    timestamp: Daily Board index, US business days; no separately verified fixing time
+    sign: "+ return = dollar strengthens"
+    decisions: D-027, D-046
+  vix:
+    name: Cboe Volatility Index (local descriptive control)
+    unit: index points
+    publisher: Cboe Global Markets
+    series_id: VIX
+    raw: data/raw/controls/local/VIX_*.csv
+    timestamp: US closing index value; session schedule governs
+    sign: "+ return = implied volatility rises"
+    decisions: D-027, D-046
+
+# Templates for series-derived columns, by file kind.
+series_templates:
+  level:
+    daily:
+      description: "{name}: native level on the aligned date"
+      derivation: "Native observation on this date, parsed from the raw row in src_{id}"
+      missing: "Never missing on an aligned row (core and Nifty PRI); controls NaN where their market was closed"
+    native_nse:
+      description: "{name}: native level on the NSE session"
+      derivation: "Native observation on this NSE session, parsed from the raw row in src_{id}"
+      missing: "Never missing on an NSE session row"
+    period:
+      description: "{name}: level on period_end_date (the last aligned date of the period)"
+      derivation: "Aligned daily level on period_end_date; never a period average [D-004]"
+      missing: "Core never missing; usd_broad NaN if the H.10 index has no value on period_end_date"
+    vix_local:
+      description: "{name}: native level on the aligned date"
+      derivation: "Native Cboe close on this aligned date; NaN (vix_missing = True) when Cboe has no close"
+      missing: "NaN and flagged, never filled [D-046]"
+  return:
+    daily:
+      description: "Daily log return of {id} x 100 between consecutive aligned rows"
+      derivation: "100 * ln({id}_t / {id}_prev), prev = previous aligned row (gap_days apart)"
+      missing: "NaN on the first row; NaN if either level is NaN (controls)"
+    native_nse:
+      description: "Daily log return of {id} x 100 between consecutive NSE sessions"
+      derivation: "100 * ln({id}_t / {id}_prev), prev = previous native NSE session"
+      missing: "NaN on the first row"
+    period:
+      description: "Period log return of {id} x 100 from base_date to period_end_date"
+      derivation: "100 * ln(level on period_end_date / level on base_date) [D-004]"
+      missing: "NaN only if a level is NaN (usd_broad)"
+    vix_local:
+      description: "Daily log return of VIX x 100 between consecutive aligned rows"
+      derivation: "100 * ln(vix_t / vix_prev) on consecutive aligned rows; NaN if either is missing"
+      missing: "NaN where either VIX level is missing; never filled"
+  source:
+    description: "Provenance of {id}: raw file path (relative to data/raw) and 1-based source row, as file#row"
+    derivation: "source_file + '#' + source_row from the interim table; the file's SHA-256 is in data/raw/manifest.csv"
+    missing: "Empty string where the control has no observation on the date"
+    unit: text
+
+# --- raw union calendar presence/absence columns ------------------------------
+calendar_series: [brent_usd, usdinr, n50_tri, n500_tri, n50_pri, n500_pri, usd_broad,
+                  usdinr_fred, vix]
+calendar_templates:
+  present:
+    description: "True if {id} has a native observation on this calendar date"
+    unit: boolean
+    derivation: "date in the set of native dates of the interim table for {id}"
+  absence:
+    description: "Reason {id} is absent (empty when present): WEEKEND, NSE_HOLIDAY, FBIL_NOT_PUBLISHED, UK_HOLIDAY, US_HOLIDAY, SOURCE_GAP or AFTER_LATEST"
+    unit: code
+    derivation: "Mechanical: after the series' latest date -> AFTER_LATEST; Sat/Sun -> WEEKEND; else the first matching calendar in config/holidays/ for this series; else SOURCE_GAP (explained in source_gap_explanations.csv)"
+
+reason_codes: [SPECIAL_SESSION, WEEKEND, NSE_HOLIDAY, FBIL_NOT_PUBLISHED, UK_HOLIDAY,
+               US_HOLIDAY, SOURCE_GAP, AFTER_LATEST]
+reason_template:
+  description: "Dates in the year excluded from the aligned panel with row reason {code}"
+  unit: count of dates
+  derivation: "count of raw_union_calendar rows with exclusion_reason = {code}"
+
+# --- files ---------------------------------------------------------------------
+files:
+  data/final/dataset_daily.csv: &daily
+    title: Aligned daily panel (CSV)
+    kind: daily
+    frequency: daily, common trading dates of brent_usd, usdinr, n50_tri and n500_tri
+    columns: [date, in_sample, gap_days, brent_usd, usdinr, brent_inr, n50_tri, n500_tri,
+              n50_pri, n500_pri, n50_open, n500_open, usd_broad, usd_broad_missing,
+              r_brent_usd, r_usdinr, r_brent_inr, r_n50_tri, r_n500_tri, r_n50_pri,
+              r_n500_pri, r_usd_broad, n50_open_valid, n50_gap_valid,
+              n50_open_eq_prev_close, r_n50_overnight, r_n50_intraday, n500_open_valid,
+              n500_gap_valid, n500_open_eq_prev_close, r_n500_overnight, r_n500_intraday,
+              usdinr_administrator, src_brent_usd, src_usdinr, src_n50_tri, src_n500_tri,
+              src_n50_pri, src_n500_pri, src_usd_broad]
+  data/final/dataset_daily.parquet:
+    <<: *daily
+    title: Aligned daily panel (Parquet, same columns as the CSV)
+  data/final/dataset_daily_native_nse.parquet:
+    title: Nifty on its own NSE calendar
+    kind: native_nse
+    frequency: daily, every native NSE session (including special sessions)
+    columns: [date, in_sample, in_aligned_panel, gap_days, n50_tri, n50_pri, n50_open,
+              n50_high, n50_low, n500_tri, n500_pri, n500_open, n500_high, n500_low,
+              r_n50_tri, r_n50_pri, r_n500_tri, r_n500_pri, n50_open_valid,
+              n50_open_eq_prev_close, r_n50_overnight, r_n50_intraday, n500_open_valid,
+              n500_open_eq_prev_close, r_n500_overnight, r_n500_intraday, src_n50_tri,
+              src_n50_pri, src_n500_tri, src_n500_pri]
+  data/final/dataset_weekly.csv: &period
+    title: Weekly end-of-period levels and returns
+    kind: period
+    frequency: weekly, ISO week (Mon-Sun), last aligned date of the week
+    columns: [period, period_start, period_end_calendar, period_end_date, base_date,
+              n_daily_obs, period_complete, in_sample, brent_usd, usdinr, brent_inr,
+              n50_tri, n500_tri, n50_pri, n500_pri, usd_broad, r_brent_usd, r_usdinr,
+              r_brent_inr, r_n50_tri, r_n500_tri, r_n50_pri, r_n500_pri, r_usd_broad]
+  data/final/dataset_monthly.csv:
+    <<: *period
+    title: Monthly end-of-period levels and returns
+    frequency: monthly, calendar month, last aligned date of the month
+  data/final/dataset_annual_fy.csv:
+    <<: *period
+    title: Indian financial-year end-of-period levels and returns (FY17..FY26, complete)
+    frequency: annual, April-March financial year, last aligned date of the FY
+  data/final/dataset_annual_fy_ytd.csv:
+    <<: *period
+    title: Current financial year to date (FY27, incomplete; for KPIs only)
+    frequency: annual, April-March financial year to date
+  data/final/dataset_annual_cy.csv:
+    <<: *period
+    title: Calendar-year end-of-period levels and returns (2017..2025, complete)
+    frequency: annual, calendar year, last aligned date of the year
+  data/final/dataset_annual_cy_ytd.csv:
+    <<: *period
+    title: Current calendar year to date (2026, incomplete; for KPIs only)
+    frequency: annual, calendar year to date
+  data/final/raw_union_calendar.csv:
+    title: Raw union calendar with presence flags and absence reasons
+    kind: calendar
+    frequency: daily, every calendar date from download_start to the latest native date
+    columns: [date, weekday, brent_usd_present, brent_usd_absence, usdinr_present,
+              usdinr_absence, n50_tri_present, n50_tri_absence, n500_tri_present,
+              n500_tri_absence, n50_pri_present, n50_pri_absence, n500_pri_present,
+              n500_pri_absence, usd_broad_present, usd_broad_absence, usdinr_fred_present,
+              usdinr_fred_absence, vix_present, vix_absence, aligned, exclusion_reason,
+              calendar_entries, source_gap_explanations]
+  data/final/calendar_audit_summary.csv:
+    title: Calendar audit summary by year
+    kind: audit
+    frequency: annual (calendar year) plus a total row
+    columns: [year, union_rows, aligned_rows, aligned_in_sample, excluded_special_session,
+              excluded_weekend, excluded_nse_holiday, excluded_fbil_not_published,
+              excluded_uk_holiday, excluded_us_holiday, excluded_source_gap,
+              excluded_after_latest, excluded_rows, reconciles]
+  data/final/calendar_xbom_differences.csv:
+    title: Native NSE sessions vs exchange_calendars XBOM sessions
+    kind: xbom
+    frequency: event (one row per differing date)
+    columns: [date, side, explanation]
+  data/final/source_gap_explanations.csv:
+    title: Every SOURCE_GAP absence with its explanation
+    kind: gaps
+    frequency: event (one row per date x series)
+    columns: [date, series, explanation_id, status, explanation]
+  data/final/outlier_log.csv:
+    title: Outlier and stale-run audit
+    kind: outliers
+    frequency: event (one row per flag)
+    columns: [date, series, return_pct, z, rule, level_prev, level, prev_date, gap_days,
+              source_prev, source, raw_row_check, second_source, second_source_detail,
+              event_anchor, run_start, run_length, status, action]
+  data/final/local/dataset_daily_vix.csv:
+    title: VIX on the aligned dates (local only, never distributed)
+    kind: vix_local
+    frequency: daily, aligned common trading dates
+    columns: [date, in_sample, vix, vix_missing, r_vix, src_vix]
+  build/results/kpi_levels.parquet:
+    title: KPI support table
+    kind: kpi
+    frequency: snapshot (one row per series)
+    columns: [series, latest_date, latest_level, cy2026_base_date, cy2026_base_level,
+              ytd_cy2026_pct, fy27_base_date, fy27_base_level, ytd_fy27_pct]
+  data/final/data_dictionary.csv:
+    title: This data dictionary
+    kind: dictionary
+    frequency: one row per file x column
+    columns: [file, field, description, unit, frequency, publisher, series_id,
+              raw_file_pattern, derivation, timestamp, sign_convention, missing_policy,
+              decisions]
+  xlsx:sources:
+    title: Excel sheet 'sources' (from config/sources.yaml)
+    kind: sheet_sources
+    frequency: one row per raw series
+    columns: [series_id, name, publisher, native_id, series_page, download_route, raw_glob,
+              unit, observation_clock, cadence, role, licence]
+  xlsx:manifest:
+    title: Excel sheet 'manifest' (copy of data/raw/manifest.csv)
+    kind: sheet_manifest
+    frequency: one row per raw file
+    columns: [series_id, publisher, url, retrieved_at_utc, sha256, bytes, first_date,
+              last_date, n_rows, licence_note, source_file, downloaded_at]
+
+# --- every other column ----------------------------------------------------------
+# Keys: description, unit, derivation, missing, decisions, timestamp, sign,
+# publisher (default: "derived (this project)"). by_kind.<kind> overrides.
+columns:
+  date:
+    description: Calendar date of the observation (IST trade date for Indian series)
+    unit: ISO date
+    derivation: Native observation date as published; no time-zone shift [D-003]
+    missing: never missing
+    decisions: D-003
+    by_kind:
+      calendar: {description: "Calendar date (every day from download_start to the latest native date)"}
+      xbom: {description: "Date on which NSE and XBOM sessions differ"}
+      gaps: {description: "Date of the SOURCE_GAP absence"}
+      outliers: {description: "Date of the flagged return (end of the return), or the last date of a stale run"}
+  in_sample:
+    description: "True if analysis_start (2016-04-01) <= date <= analytical cutoff (build/results/cutoffs.json)"
+    unit: boolean
+    derivation: "date >= sample.analysis_start and date <= analytical_cutoff"
+    missing: never missing
+    decisions: D-018, D-031
+    by_kind:
+      period:
+        description: "True if the period is complete by the cutoff and period_end_date <= cutoff"
+        derivation: "period_complete and period_end_date <= analytical_cutoff"
+  gap_days:
+    description: Calendar days since the previous row (a return can span a holiday)
+    unit: days
+    derivation: "date - previous row's date, in days"
+    missing: "Empty on the first row"
+    decisions: D-002, D-003
+    by_kind:
+      outliers:
+        description: "Calendar days spanned by the flagged return (empty for stale runs)"
+        derivation: "gap_days of the aligned row"
+        missing: "Empty for stale-run rows"
+  n50_open: &open
+    description: "NIFTY 50 price index opening value (09:15 IST, after the pre-open call auction)"
+    unit: index points
+    publisher: NSE Indices Limited
+    series_id: NIFTY 50 / Historical Index Data
+    raw: data/raw/nifty/nifty50_pri_*.csv
+    timestamp: "09:15 IST open"
+    derivation: "Open column of the PRI raw row in src_n50_pri"
+    missing: "Never missing on an aligned row; validity in n50_open_valid"
+    decisions: D-029, D-042
+  n500_open:
+    <<: *open
+    description: "NIFTY 500 price index opening value (09:15 IST, after the pre-open call auction)"
+    series_id: NIFTY 500 / Historical Index Data
+    raw: data/raw/nifty/nifty500_pri_*.csv
+    derivation: "Open column of the PRI raw row in src_n500_pri"
+    missing: "Never missing on a session row; validity in n500_open_valid"
+  n50_high: &high
+    description: "NIFTY 50 price index session high"
+    unit: index points
+    publisher: NSE Indices Limited
+    series_id: NIFTY 50 / Historical Index Data
+    raw: data/raw/nifty/nifty50_pri_*.csv
+    timestamp: Indian session
+    derivation: "High column of the PRI raw row"
+    missing: never missing
+    decisions: D-029
+  n50_low:
+    <<: *high
+    description: "NIFTY 50 price index session low"
+    derivation: "Low column of the PRI raw row"
+  n500_high:
+    <<: *high
+    description: "NIFTY 500 price index session high"
+    series_id: NIFTY 500 / Historical Index Data
+    raw: data/raw/nifty/nifty500_pri_*.csv
+  n500_low:
+    <<: *high
+    description: "NIFTY 500 price index session low"
+    series_id: NIFTY 500 / Historical Index Data
+    raw: data/raw/nifty/nifty500_pri_*.csv
+    derivation: "Low column of the PRI raw row"
+  usd_broad_missing:
+    description: "True where the H.10 broad dollar index has no value on the aligned date (US holiday or publisher ND)"
+    unit: boolean
+    derivation: "usd_broad is NaN"
+    missing: never missing
+    decisions: D-046
+  n50_open_valid: &open_valid
+    description: "True if the day's PRI OHLC passes the consistency rule: finite, positive, low <= min(open, close) <= max(open, close) <= high"
+    unit: boolean
+    derivation: "OHLC check on the native PRI row (ohlc_ok from crn data)"
+    missing: never missing
+    decisions: D-029, D-042
+  n500_open_valid: *open_valid
+  n50_gap_valid: &gap_valid
+    description: "True if open_valid and the previous aligned row is the immediately previous native NSE session with a valid close (overnight return defined)"
+    unit: boolean
+    derivation: "open_valid and previous aligned date == previous native NSE session and that close > 0"
+    missing: never missing
+    decisions: D-029, D-042
+  n500_gap_valid: *gap_valid
+  n50_open_eq_prev_close: &eqprev
+    description: "True if the open equals the previous native close at published precision (2 dp); kept in the primary split, dropped in a sensitivity"
+    unit: boolean
+    derivation: "round(open_t, 2) == round(close_prev_native, 2)"
+    missing: never missing
+    decisions: D-029, D-042
+  n500_open_eq_prev_close: *eqprev
+  r_n50_overnight: &overnight
+    description: "Overnight log return x 100: previous native PRI close to today's open"
+    unit: log return x 100
+    derivation: "100 * ln(open_t / pri_close_prev_native)"
+    missing: "NaN where gap_valid is False (aligned panel) or open_valid is False (native panel)"
+    decisions: D-029, D-042
+    sign: "+ = index opened above the previous close"
+  r_n500_overnight: *overnight
+  r_n50_intraday: &intraday
+    description: "Intraday log return x 100: today's open to today's PRI close"
+    unit: log return x 100
+    derivation: "100 * ln(pri_close_t / open_t)"
+    missing: "NaN where open_valid is False"
+    decisions: D-029, D-042
+    sign: "+ = index closed above its open"
+  r_n500_intraday: *intraday
+  usdinr_administrator:
+    description: "Benchmark administrator of the USD/INR fixing on this date: RBI (to 2018-07-09) or FBIL (from 2018-07-10)"
+    unit: code
+    derivation: "From the stitch in crn data (config/sources.yaml stitch block)"
+    missing: never missing
+    decisions: D-028, D-037
+  in_aligned_panel:
+    description: "True if this NSE session is also an aligned common date in dataset_daily"
+    unit: boolean
+    derivation: "date in dataset_daily.date"
+    missing: never missing
+    decisions: D-003
+  vix_missing:
+    description: "True where Cboe has no VIX close on the aligned date (US holiday)"
+    unit: boolean
+    derivation: "vix is NaN"
+    missing: never missing
+    decisions: D-046
+  period:
+    description: "Period label: ISO week YYYY-Www, month YYYY-MM, financial year FYyy (April-March, FY17 = Apr 2016-Mar 2017) or calendar year YYYY"
+    unit: label
+    derivation: "From the period containing period_end_date"
+    missing: never missing
+    decisions: D-004, D-040
+  period_start:
+    description: "First calendar day of the period"
+    unit: ISO date
+    derivation: "Monday of the ISO week / first of the month / 1 April / 1 January"
+    missing: never missing
+    decisions: D-040
+  period_end_calendar:
+    description: "Last calendar day of the period"
+    unit: ISO date
+    derivation: "Sunday of the ISO week / last day of the month / 31 March / 31 December"
+    missing: never missing
+    decisions: D-040
+  period_end_date:
+    description: "Last aligned common date in the period (the date whose levels the row reports)"
+    unit: ISO date
+    derivation: "max(date) of aligned daily rows in the period"
+    missing: never missing
+    decisions: D-004, D-040
+  base_date:
+    description: "period_end_date of the previous period (the return's starting level); the first row's base is the seed level on or before 2016-03-31"
+    unit: ISO date
+    derivation: "previous row's period_end_date"
+    missing: never missing
+    decisions: D-004, D-018, D-040
+  n_daily_obs:
+    description: "Number of aligned daily rows in the period"
+    unit: count
+    derivation: "count of aligned dates in the period"
+    missing: never missing
+    decisions: D-040
+  period_complete:
+    description: "True if the period's calendar end (weekly: its Friday) is on or before the analytical cutoff"
+    unit: boolean
+    derivation: "period_end_calendar (weekly: period_start + 4 days) <= analytical_cutoff"
+    missing: never missing
+    decisions: D-040
+  weekday:
+    description: "Day of week (Mon..Sun)"
+    unit: label
+    derivation: "date.strftime('%a')"
+    missing: never missing
+  aligned:
+    description: "True if all four core series (brent_usd, usdinr, n50_tri, n500_tri) are present: the date is an aligned row"
+    unit: boolean
+    derivation: "brent_usd_present and usdinr_present and n50_tri_present and n500_tri_present"
+    missing: never missing
+    decisions: D-003
+  exclusion_reason:
+    description: "Why a non-aligned date is excluded (empty when aligned): first of SPECIAL_SESSION, WEEKEND, NSE_HOLIDAY, FBIL_NOT_PUBLISHED, UK_HOLIDAY, US_HOLIDAY, SOURCE_GAP, AFTER_LATEST among the absent core series"
+    unit: code
+    derivation: "SPECIAL_SESSION if an NSE special session traded while another core series was absent; else the highest-priority absence code of the absent core series"
+    missing: "Empty when aligned"
+    decisions: D-030, D-043
+  calendar_entries:
+    description: "Every config/holidays/ entry for the date, as CALENDAR: name; ..."
+    unit: text
+    derivation: "Join of config/holidays/*.csv rows on date"
+    missing: "Empty when no calendar lists the date"
+    decisions: D-030
+  source_gap_explanations:
+    description: "SOURCE_GAP series on this date and the explanation id that covers each (series [id]; ...)"
+    unit: text
+    derivation: "From source_gap_explanations.csv"
+    missing: "Empty when no series has a SOURCE_GAP on the date"
+    decisions: D-043
+  year:
+    description: "Calendar year, or 'total' for the sum row"
+    unit: label
+    derivation: "date.year"
+    missing: never missing
+  union_rows:
+    description: "Calendar dates in the raw union calendar for the year"
+    unit: count of dates
+    derivation: "count of raw_union_calendar rows"
+    missing: never missing
+    decisions: D-043
+  aligned_rows:
+    description: "Aligned common dates in the year (whole download window)"
+    unit: count of dates
+    derivation: "count of rows with aligned = True"
+    missing: never missing
+    decisions: D-003
+  aligned_in_sample:
+    description: "Aligned dates in the year inside analysis_start..analytical cutoff"
+    unit: count of dates
+    derivation: "count of aligned rows with analysis_start <= date <= cutoff"
+    missing: never missing
+    decisions: D-018, D-031
+  excluded_rows:
+    description: "Non-aligned dates in the year"
+    unit: count of dates
+    derivation: "count of rows with aligned = False; equals the sum of the excluded_* columns"
+    missing: never missing
+    decisions: D-043
+  reconciles:
+    description: "True if union_rows = aligned_rows + excluded_rows (the build fails otherwise)"
+    unit: boolean
+    derivation: "union_rows == aligned_rows + excluded_rows"
+    missing: never missing
+    decisions: D-043
+  side:
+    description: "Which calendar has the session: 'NSE session, XBOM closed' or 'XBOM session, NSE closed'"
+    unit: label
+    derivation: "Set difference of native NSE dates and exchange_calendars XBOM sessions"
+    missing: never missing
+    decisions: D-043
+    publisher: "exchange_calendars XBOM (R-043) vs NSE Indices native dates"
+  explanation:
+    description: "Why the difference or the gap exists"
+    unit: text
+    derivation: "From config/holidays/nse.csv (XBOM check) or config/gap_explanations.yaml (gaps)"
+    missing: never missing (the build fails on an unexplained entry)
+    decisions: D-043
+  series:
+    description: "Series id (see the series entries in this dictionary)"
+    unit: label
+    derivation: "Series id used throughout the project"
+    missing: never missing
+  explanation_id:
+    description: "Rule id (h10_nd, fx_nse_same_day) or date:YYYY-MM-DD of the matching config/gap_explanations.yaml entry"
+    unit: label
+    derivation: "First matching dated entry, else first matching rule"
+    missing: never missing
+    decisions: D-043
+  status:
+    description: "Evidence status"
+    unit: code
+    derivation: ""
+    missing: never missing
+    by_kind:
+      gaps:
+        description: "Explanation status: publisher_record, corroborated, or candidate (P03 reviews candidates)"
+        derivation: "From config/gap_explanations.yaml"
+        decisions: D-043
+      outliers:
+        description: "Verification status: real_move_second_source, real_move_event_anchor, derived_components_confirmed, raw_confirmed_single_source, stale_run_raw_confirmed or raw_mismatch"
+        derivation: "raw-row check first; then second source; then event anchor (+/- 3 days)"
+        decisions: D-041
+  return_pct:
+    description: "The flagged daily log return x 100 (empty for stale runs)"
+    unit: log return x 100
+    derivation: "r_<series> on the aligned row"
+    missing: "Empty for stale-run rows"
+    decisions: D-041
+  z:
+    description: "z-score of the return against the series' in-sample daily returns (empty for stale runs)"
+    unit: z-score
+    derivation: "(r - mean) / sd over in-sample aligned returns of the series (sd with ddof = 1)"
+    missing: "Empty for stale-run rows"
+    decisions: D-041
+  rule:
+    description: "Which rule flagged the row: |z|>4, |r|>10 (both joined with &), or stale_run>=3"
+    unit: label
+    derivation: "config/validation.yaml outliers block"
+    missing: never missing
+    decisions: D-041
+  level_prev:
+    description: "Level at the start of the flagged return (stale run: the repeated level)"
+    unit: series unit
+    derivation: "Aligned level on prev_date"
+    missing: never missing
+    decisions: D-041
+  level:
+    description: "Level at the end of the flagged return (stale run: the repeated level)"
+    unit: series unit
+    derivation: "Aligned level on date"
+    missing: never missing
+    decisions: D-041
+  prev_date:
+    description: "Start date of the flagged return (stale run: first date of the run)"
+    unit: ISO date
+    derivation: "Previous aligned row's date"
+    missing: never missing
+    decisions: D-041
+  source_prev:
+    description: "Raw provenance (file#row) of the starting level (both components for brent_inr)"
+    unit: text
+    derivation: "src_<series> on prev_date"
+    missing: never missing
+    decisions: D-041
+  source:
+    description: "Raw provenance (file#row) of the ending level; stale runs list the remaining rows"
+    unit: text
+    derivation: "src_<series> on date"
+    missing: never missing
+    decisions: D-041
+  raw_row_check:
+    description: "'confirmed' if re-reading the raw file (SHA-256 checked against the manifest) gives the same level at the provenance row for both ends; otherwise MISMATCH with detail"
+    unit: text
+    derivation: "Re-parse of the raw file named in the provenance"
+    missing: never missing
+    decisions: D-041
+  second_source:
+    description: "Second source consulted"
+    unit: text
+    derivation: "DEXINUS for USD/INR; the other Nifty index and PRI/TRI twin for equities; components for brent_inr; repeat retrieval for Brent and the broad dollar"
+    missing: "Empty for stale runs"
+    decisions: D-038, D-041
+  second_source_detail:
+    description: "What the second source shows"
+    unit: text
+    derivation: "Same-date return of the second source, or the reason none is available"
+    missing: never missing
+    decisions: D-041
+  event_anchor:
+    description: "docs/event_anchor_list.csv entries within +/- 3 calendar days of the date"
+    unit: text
+    derivation: "Anchors with |anchor date - date| <= 3 days"
+    missing: "Empty when no anchor is near"
+    decisions: D-041
+  run_start:
+    description: "First date of a stale run (empty for return flags)"
+    unit: ISO date
+    derivation: "First native date of >= 3 identical consecutive levels"
+    missing: "Empty for return flags"
+    decisions: D-041
+  run_length:
+    description: "Number of identical consecutive native levels in the stale run (empty for return flags)"
+    unit: count
+    derivation: "Run length on the series' native calendar"
+    missing: "Empty for return flags"
+    decisions: D-041
+  action:
+    description: "What the build did: kept, or REVIEW to exclude a bad raw value (requires a REVIEW-P03 D-entry)"
+    unit: text
+    derivation: "kept unless the raw-row check fails"
+    missing: never missing
+    decisions: D-041
+  latest_date:
+    description: "Latest native observation date of the series (brent_inr: last aligned date)"
+    unit: ISO date
+    derivation: "max(date) in the interim table"
+    missing: never missing
+    decisions: D-031, D-047
+  latest_level:
+    description: "Level on latest_date"
+    unit: series unit
+    derivation: "Native level on latest_date"
+    missing: never missing
+    decisions: D-047
+  cy2026_base_date:
+    description: "Last aligned common date of 2025 on which the series has a value"
+    unit: ISO date
+    derivation: "max aligned date <= 2025-12-31 with a non-missing level"
+    missing: never missing
+    decisions: D-047
+  cy2026_base_level:
+    description: "Level on cy2026_base_date"
+    unit: series unit
+    derivation: "Aligned level"
+    missing: never missing
+    decisions: D-047
+  ytd_cy2026_pct:
+    description: "Calendar 2026 year-to-date simple % change"
+    unit: percent (simple)
+    derivation: "100 * (latest_level / cy2026_base_level - 1)"
+    missing: never missing
+    decisions: D-002, D-047
+  fy27_base_date:
+    description: "Last aligned common date of FY26 (on or before 2026-03-31) on which the series has a value"
+    unit: ISO date
+    derivation: "max aligned date <= 2026-03-31 with a non-missing level"
+    missing: never missing
+    decisions: D-047
+  fy27_base_level:
+    description: "Level on fy27_base_date"
+    unit: series unit
+    derivation: "Aligned level"
+    missing: never missing
+    decisions: D-047
+  ytd_fy27_pct:
+    description: "FY27-to-date simple % change"
+    unit: percent (simple)
+    derivation: "100 * (latest_level / fy27_base_level - 1)"
+    missing: never missing
+    decisions: D-002, D-047
+  # data dictionary columns
+  file:
+    description: "Final file (path relative to the repository root) or Excel sheet (xlsx:<sheet>)"
+    unit: path
+    derivation: "config/dictionary.yaml files block"
+    missing: never missing
+  field:
+    description: "Column name"
+    unit: label
+    derivation: "config/dictionary.yaml files.<file>.columns"
+    missing: never missing
+  description: {description: "What the column holds", unit: text, derivation: "config/dictionary.yaml", missing: never missing}
+  unit: {description: "Unit of the column", unit: text, derivation: "config/dictionary.yaml", missing: never missing}
+  frequency: {description: "Frequency and calendar of the file", unit: text, derivation: "config/dictionary.yaml files.<file>.frequency", missing: never missing}
+  publisher: {description: "Source publisher, or 'derived (this project)'", unit: text, derivation: "config/dictionary.yaml", missing: never missing}
+  series_id: {description: "Publisher series identifier, where the column comes from one series", unit: text, derivation: "config/dictionary.yaml", missing: "Empty for derived bookkeeping columns", by_kind: {sheet_sources: {description: "Project series id", derivation: "config/sources.yaml series key"}, sheet_manifest: {description: "Project series id the raw file belongs to", derivation: "data/raw/manifest.csv"}}}
+  raw_file_pattern: {description: "Raw file pattern(s) under data/raw/ the column traces to", unit: text, derivation: "config/dictionary.yaml", missing: "Empty for derived bookkeeping columns"}
+  derivation: {description: "How the column is computed", unit: text, derivation: "config/dictionary.yaml", missing: never missing}
+  timestamp: {description: "Observation clock of the underlying series", unit: text, derivation: "config/dictionary.yaml and config/study.yaml", missing: "Empty where not applicable"}
+  sign_convention: {description: "Sign convention of returns or changes", unit: text, derivation: "config/dictionary.yaml", missing: "Empty where not applicable"}
+  missing_policy: {description: "When the column can be empty and why; nothing is ever filled", unit: text, derivation: "config/dictionary.yaml", missing: never missing}
+  decisions: {description: "Decision-ledger IDs that govern the column", unit: text, derivation: "config/dictionary.yaml", missing: "Empty where no decision applies"}
+  # sources sheet
+  name: {description: "Publisher's series name", unit: text, derivation: "config/sources.yaml", missing: never missing}
+  native_id: {description: "Publisher's own identifier", unit: text, derivation: "config/sources.yaml", missing: never missing}
+  series_page: {description: "Publisher page describing the series", unit: URL, derivation: "config/sources.yaml", missing: never missing}
+  download_route: {description: "Route used to obtain the raw file", unit: URL or text, derivation: "config/sources.yaml", missing: never missing}
+  raw_glob: {description: "File pattern under data/raw/", unit: path pattern, derivation: "config/sources.yaml", missing: never missing}
+  observation_clock: {description: "When in the day the value is observed", unit: text, derivation: "config/sources.yaml", missing: never missing}
+  cadence: {description: "Observation and release cadence", unit: text, derivation: "config/sources.yaml", missing: never missing}
+  role: {description: "Role in the study (core, control, validation, local descriptive)", unit: label, derivation: "config/sources.yaml", missing: never missing}
+  licence: {description: "Licence and redistribution terms", unit: text, derivation: "config/sources.yaml", missing: never missing, decisions: D-027}
+  # manifest sheet
+  url: {description: "URL or route the file came from", unit: URL, derivation: "data/raw/manifest.csv (download log for hand downloads)", missing: never missing}
+  retrieved_at_utc: {description: "Retrieval time (UTC) recorded when the file entered data/raw", unit: ISO timestamp, derivation: "data/raw/manifest.csv", missing: never missing}
+  sha256: {description: "SHA-256 of the raw bytes; `crn data manifest` fails if it changes", unit: hex, derivation: "hashlib.sha256(file bytes)", missing: never missing}
+  bytes: {description: "File size", unit: bytes, derivation: "len(file bytes)", missing: never missing}
+  first_date: {description: "First observation date parsed from the file", unit: ISO date, derivation: "parser output", missing: never missing}
+  last_date: {description: "Last observation date parsed from the file", unit: ISO date, derivation: "parser output", missing: never missing}
+  n_rows: {description: "Observations parsed from the file (the build checks parsed = manifest)", unit: count, derivation: "parser output", missing: never missing}
+  licence_note: {description: "Licence note for the file", unit: text, derivation: "config/sources.yaml", missing: never missing, decisions: D-027}
+  source_file: {description: "Path of the raw file relative to data/raw/", unit: path, derivation: "data/raw/manifest.csv", missing: never missing}
+  downloaded_at: {description: "When the file was downloaded (download log for hand downloads, else retrieved_at_utc)", unit: ISO timestamp, derivation: "data/raw/download_log.csv or retrieved_at_utc", missing: never missing}
