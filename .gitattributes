@@ -1,0 +1,20 @@
+# Normalise text files to LF in the repository and the working tree.
+* text=auto
+*.py   text eol=lf
+*.md   text eol=lf
+*.json text eol=lf
+*.csv  text eol=lf
+*.ts   text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+
+# Binary reference and raw formats: never touch line endings.
+*.pdf  binary
+*.docx binary
+*.xlsx binary
+*.xls  binary
+*.png  binary
+*.zip  binary
+*.parquet binary

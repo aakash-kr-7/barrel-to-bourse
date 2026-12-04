@@ -1,0 +1,126 @@
+# =============================================================================
+# Crude, Rupee and Nifty Correlation Dashboard: .gitignore
+#
+# The repository holds the product: source code, tests, config, docs, the
+# dashboard and the rebuild path. Private working material, licensed raw data
+# and local tool settings stay on this machine.
+#
+# Rules:
+#   - Never `git add -f` a path listed here.
+#   - Check before every push:  git ls-files | Select-String -Pattern <path>
+#   - The evaluator zip (crn package, config/package.yaml) is built from the
+#     working tree, not from git, so ignoring a file here does not remove it
+#     from the submission. package.yaml decides what the evaluators receive.
+# =============================================================================
+
+
+# --- Private working material and reference documents ------------------------
+# Assignment brief, study notes, background research and the build plan.
+/artefact_docs/
+/reference/
+/FInal_recommendation.pdf
+/prompts.md
+*.prompts.md
+/notes/
+/scratch/
+
+
+# --- Local tool and assistant configuration ----------------------------------
+/AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.claude/
+.cursor/
+.cursorrules
+.codex/
+.gemini/
+.aider*
+.continue/
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.specstory/
+.superpowers/
+.mcp.json
+.github/copilot-instructions.md
+
+
+# --- Local build records ------------------------------------------------------
+# Pass logs, handoff notes, ledgers and review reports are kept locally and
+# shipped to the evaluators inside the package. Only the holdout seal is
+# version-controlled, because the holdout guard and the git-history audit of
+# the frozen protocol both read it from a clean clone.
+/build_control/*
+!/build_control/holdout_seal.json
+
+
+# --- Licensed raw data (NSE Indices, RBI, FBIL) -------------------------------
+# Downloaded by hand; redistribution is restricted by the publishers' terms.
+# The manifest (SHA-256 per file) and the download log stay tracked, so every
+# value is still traceable. Public-domain FRED/EIA raw files stay tracked.
+/data/raw/nifty/
+/data/raw/fx/rbi/
+/data/raw/fx/fbil/
+
+
+# --- Release output -------------------------------------------------------------
+# The submission zip contains the licensed raw data: never commit it.
+/submission/*.zip
+/submission/**/*.zip
+
+
+# --- Secrets --------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+
+
+# --- Python -------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+
+# --- Node / dashboard ---------------------------------------------------------
+node_modules/
+.vite/
+npm-debug.log*
+playwright-report/
+test-results/
+# dashboard/dist/ is NOT ignored: the built single-file dashboard is a deliverable.
+
+
+# --- Build logs ---------------------------------------------------------------
+/build/logs/
+
+
+# --- OS and editor files ------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+
+# --- Added in P00: tool and cache folders the rules above miss ----------------
+/dist/
+.dmypy.json
+.pre-commit-cache/

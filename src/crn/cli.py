@@ -1,0 +1,274 @@
+"""`crn`: the single entry point (`uv run crn <command>`).
+
+Stages that later passes implement print "implemented in Pxx" and exit 0, so
+`crn all` can run end to end at every stage of the build.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Annotated
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from crn import paths
+from crn.logging_utils import get_logger, now_ist
+
+console = Console()
+
+app = typer.Typer(
+    name="crn",
+    help="Crude, Rupee and Nifty Correlation Dashboard: build pipeline and verification gates.",
+    no_args_is_help=True,
+    add_completion=False,
+)
+verify_app = typer.Typer(help="Verification gates.", no_args_is_help=True)
+facts_app = typer.Typer(help="Fact Registry: merge staging files and freeze facts.json.")
+app.add_typer(verify_app, name="verify")
+app.add_typer(facts_app, name="facts")
+
+
+def _pending(pass_id: str) -> None:
+    console.print(f"implemented in {pass_id}")
+
+
+# ---------------------------------------------------------------------------------
+# pipeline stages
+# ---------------------------------------------------------------------------------
+
+
+@app.command()
+def data() -> None:
+    """Rebuild the raw manifest, parse, validate and stitch every series."""
+    _pending("P02")
+
+
+@app.command()
+def align() -> None:
+    """Align series on common trading dates, audit the calendar, build returns."""
+    _pending("P03")
+
+
+@app.command()
+def analysis() -> None:
+    """Run the Q1-Q5 analytics, regimes, controls and robustness checks."""
+    _pending("P05")
+
+
+@app.command()
+def decision() -> None:
+    """Run the decision layer (shock study, hedge test, downside model)."""
+    _pending("P07")
+
+
+@app.command()
+def ai() -> None:
+    """Run the AI event-intelligence pipeline against cached responses."""
+    _pending("P10")
+
+
+@app.command()
+def dashboard() -> None:
+    """Export dashboard data and build the single-file dashboard."""
+    _pending("P12")
+
+
+@app.command()
+def docs() -> None:
+    """Render the number-checked docs, brief and commentary from facts.json."""
+    _pending("P11")
+
+
+@app.command()
+def package() -> None:
+    """Build the private evaluator package per config/package.yaml."""
+    _pending("P17")
+
+
+@facts_app.callback(invoke_without_command=True)
+def facts_main(ctx: typer.Context) -> None:
+    """Merge the staging facts into build/facts/facts.json (default action)."""
+    if ctx.invoked_subcommand is None:
+        facts_merge()
+
+
+@facts_app.command("merge")
+def facts_merge() -> None:
+    """Combine build/facts/staging/*.json into facts.json; fail on conflicts."""
+    from crn import facts as F
+
+    if not any(paths.FACTS_STAGING_DIR.glob("P*.json")):
+        console.print("facts: no staging files yet; nothing to merge")
+        return
+    merged = F.merge()
+    console.print(f"facts.json: {len(merged)} facts from {paths.FACTS_STAGING_DIR}")
+
+
+@facts_app.command("freeze")
+def facts_freeze() -> None:
+    """Write facts.lock.json (sha256, n_facts, created_at, config_hash, git_commit)."""
+    from crn import facts as F
+
+    lock = F.freeze()
+    console.print_json(json.dumps(lock))
+
+
+# ---------------------------------------------------------------------------------
+# verification
+# ---------------------------------------------------------------------------------
+
+
+@verify_app.command("numcheck")
+def verify_numcheck(
+    target: Annotated[
+        Path | None, typer.Argument(help="Rendered check-mode file or directory.")
+    ] = None,
+    self_test: Annotated[
+        bool, typer.Option("--self-test", help="Prove a planted bare number fails.")
+    ] = False,
+    facts_json: Annotated[
+        Path | None,
+        typer.Option("--facts", help="facts.json to validate sentinel IDs against."),
+    ] = None,
+) -> None:
+    """Fail on any number outside a fact sentinel that the whitelist does not allow."""
+    from crn.facts import FactStore
+    from crn.verify import numcheck
+
+    ok, msg = numcheck.self_test()
+    if not ok:
+        console.print(f"[red]numcheck self-test FAILED[/red]: {msg}")
+        raise typer.Exit(1)
+    if self_test:
+        console.print(f"numcheck self-test passed: {msg}")
+        if target is None:
+            return
+    if target is None:
+        console.print("give a file or directory to scan (or --self-test)")
+        raise typer.Exit(2)
+    if not target.exists():
+        console.print(f"[red]{target} does not exist[/red]")
+        raise typer.Exit(2)
+    store = None
+    fj = facts_json or (paths.FACTS_JSON if paths.FACTS_JSON.exists() else None)
+    if fj is not None:
+        store = FactStore.load(fj)
+    res = numcheck.scan_path(target, store=store)
+    for v in res.violations:
+        console.print(f"[red]VIOLATION[/red] {v}", markup=True, highlight=False)
+    for e in res.sentinel_errors:
+        console.print(f"[red]SENTINEL[/red] {e}", highlight=False)
+    console.print(
+        f"numcheck: {res.files_scanned} file(s), {res.facts_seen} fact(s), "
+        f"{len(res.violations)} violation(s), {len(res.sentinel_errors)} sentinel error(s)"
+    )
+    if not res.ok:
+        raise typer.Exit(1)
+
+
+@verify_app.command("ledgers")
+def verify_ledgers_cmd() -> None:
+    """Check ledger IDs, D-entry fields, links, pass logs and PASS_INDEX."""
+    from crn.verify.ledgers import SKIP_MESSAGE, verify_ledgers
+
+    rep = verify_ledgers()
+    if rep.skipped:
+        console.print(SKIP_MESSAGE)
+        return
+    for e in rep.errors:
+        console.print(f"[red]LEDGER[/red] {e}", highlight=False)
+    counts = ", ".join(f"{k}={v}" for k, v in sorted(rep.counts.items()))
+    console.print(f"ledgers: {counts}; {len(rep.errors)} error(s)")
+    if not rep.ok:
+        raise typer.Exit(1)
+
+
+@verify_app.command("identity")
+def verify_identity() -> None:
+    """Brent-INR log identity r_inr = r_usd + r_fx to 1e-12 on the aligned table."""
+    _pending("P03")
+
+
+@verify_app.command("parity")
+def verify_parity() -> None:
+    """JavaScript-vs-Python correlation parity on preset ranges."""
+    _pending("P14")
+
+
+@verify_app.command("all")
+def verify_all() -> None:
+    """Run every implemented verification gate."""
+    verify_ledgers_cmd()
+    verify_numcheck(target=None, self_test=True, facts_json=None)
+    rendered = paths.BUILD_DIR / "rendered_check"
+    if rendered.exists():
+        verify_numcheck(target=rendered, self_test=False, facts_json=None)
+    else:
+        console.print("numcheck: no rendered check-mode output yet (implemented in P11)")
+    verify_identity()
+    verify_parity()
+
+
+# ---------------------------------------------------------------------------------
+# everything
+# ---------------------------------------------------------------------------------
+
+STAGES: list[tuple[str, Callable[[], None]]] = [
+    ("data", data),
+    ("align", align),
+    ("analysis", analysis),
+    ("decision", decision),
+    ("facts", facts_merge),
+    ("ai", ai),
+    ("dashboard", dashboard),
+    ("docs", docs),
+    ("verify", verify_all),
+    ("package", package),
+]
+
+
+@app.command("all")
+def run_all() -> None:
+    """Run every stage in order and record timings in build/logs/."""
+    log = get_logger("crn.all")
+    started = now_ist()
+    timings: list[dict[str, object]] = []
+    for name, fn in STAGES:
+        console.rule(f"crn {name}")
+        t0 = time.perf_counter()
+        status = "ok"
+        try:
+            fn()
+        except typer.Exit as e:
+            status = "ok" if e.exit_code == 0 else f"failed (exit {e.exit_code})"
+        except Exception as e:  # noqa: BLE001 - record and stop
+            status = f"failed ({type(e).__name__}: {e})"
+        secs = round(time.perf_counter() - t0, 3)
+        timings.append({"stage": name, "seconds": secs, "status": status})
+        log.info("stage %s: %s in %.3fs", name, status, secs)
+        if status != "ok":
+            break
+    paths.LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    out = paths.LOGS_DIR / f"timings_{started.strftime('%Y%m%dT%H%M%S')}.json"
+    out.write_text(
+        json.dumps({"started_ist": started.isoformat(), "stages": timings}, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    table = Table(title="crn all")
+    for col in ("stage", "seconds", "status"):
+        table.add_column(col)
+    for t in timings:
+        table.add_row(str(t["stage"]), f"{t['seconds']:.3f}", str(t["status"]))
+    console.print(table)
+    console.print(f"timings written to {out.relative_to(paths.ROOT).as_posix()}")
+    if any(t["status"] != "ok" for t in timings):
+        raise typer.Exit(1)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    app()

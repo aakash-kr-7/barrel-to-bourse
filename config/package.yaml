@@ -1,0 +1,73 @@
+# =============================================================================
+# config/package.yaml: what the private evaluator package (built by
+# `crn package`, finalised in P17) contains. This file, not git, decides the
+# evaluator zip [D-021]. The package is built from the working tree, so it may
+# include git-ignored files (licensed raw data, build_control/ records) on
+# purpose, and it must exclude private material even where git tracks it.
+#
+# Order of evaluation: a path is packaged if it matches an include glob and no
+# exclude glob. Exclude always wins.
+# =============================================================================
+
+output_dir: submission
+zip_name_pattern: "crude_rupee_nifty_evaluator_{date}.zip"
+
+include:
+  - START_HERE.md
+  - README.md
+  - LICENSING.md
+  - pyproject.toml
+  - uv.lock
+  - .python-version
+  - config/**
+  - src/**
+  - tests/**
+  - notebooks/**
+  - data/raw/**            # licensed raw data ships ONLY here, never in git [D-019]
+  - data/interim/**
+  - data/final/**
+  - build/facts/**
+  - build/results/**
+  - build/figures/**
+  - build/dashboard_data/**
+  - dashboard/dist/**
+  - docs/**
+  - brief/**
+  - slides/**
+  - build_control/**       # governance records reach evaluators through the package
+
+exclude:
+  # Private learning material: never leaves this machine.
+  - reference/private/**
+  - "**/Crude_Rupee_Nifty_Study_Guide*"
+  # Reference and planning material that is not part of the product.
+  - reference/**
+  - prompts.md
+  - "*.prompts.md"
+  - AGENTS.md
+  - CLAUDE.md
+  - CLAUDE.local.md
+  - GEMINI.md
+  - notes/**
+  - scratch/**
+  # Local tool configuration, caches and secrets.
+  - .claude/**
+  - .cursor/**
+  - .codex/**
+  - .gemini/**
+  - .venv/**
+  - "**/__pycache__/**"
+  - "**/*.pyc"
+  - .pytest_cache/**
+  - .ruff_cache/**
+  - .mypy_cache/**
+  - .hypothesis/**
+  - "**/node_modules/**"
+  - .env
+  - ".env.*"
+  - "**/*.pem"
+  - "**/*.key"
+  - "secrets.*"
+  - build/logs/**
+  - submission/**          # never zip a zip
+  - .git/**

@@ -1,0 +1,23 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^data/raw/
+      - id: check-yaml
+      - id: check-json
+        exclude: ^data/raw/
+  - repo: local
+    hooks:
+      - id: crn-verify-ledgers
+        name: crn verify ledgers
+        entry: uv run crn verify ledgers
+        language: system
+        pass_filenames: false
+        always_run: true

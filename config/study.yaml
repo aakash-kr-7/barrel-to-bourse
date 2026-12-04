@@ -1,0 +1,124 @@
+# =============================================================================
+# config/study.yaml: the single source of every study parameter.
+#
+# Code reads these values through crn.config.load_config(). No module may
+# hard-code a parameter that lives here. A change to any value needs a
+# decision-ledger entry (D-###) that names the old and the new value.
+# config_hash() (sha256 of the canonical form of this file) is stamped into
+# facts.lock.json, so every frozen fact records the parameters it used.
+# =============================================================================
+
+project:
+  name: "Crude, Rupee and Nifty Correlation Dashboard"
+  timezone: Asia/Kolkata            # every timestamp in logs and docs is IST
+
+# Every random process (bootstrap, CV folds, jitter) is seeded from here.
+seed: 20261204
+
+sample:
+  download_start: 2015-01-01        # warm-up for trailing 60/180-day features [D-018]
+  seed_level_date: 2016-03-31       # level used to compute the first return [D-018]
+  analysis_start: 2016-04-01        # first date of every reported statistic [D-018]
+  analytical_cutoff: auto           # = min native latest date across the 4 core series; P03 resolves and records it
+
+split:                              # chronological development / holdout split [D-014]
+  dev_end: 2023-12-31
+  holdout_start: 2024-01-01
+
+returns:                            # canonical transformation [D-002]
+  type: log                         # log returns; simple % only for display KPIs
+  scale: 100                        # 100 * ln(P_t / P_{t-1})
+
+# annual_fy is primary [D-006], annual_cy is the robustness check.
+frequencies: [daily, weekly, monthly, annual_fy, annual_cy]
+
+# End-of-period resampling, never period averages [D-004].
+weekly_anchor: last common trading day of each ISO week (Mon-Sun)
+
+rolling:
+  windows: [60, 180]                # trading-day windows on the aligned calendar
+  min_obs_fraction: 1.0             # a window reports only when it is full
+
+leadlag:
+  max_lag: 20                       # lags -20..+20 trading days; band per [D-013]
+
+bootstrap:
+  method: stationary                # Politis-Romano stationary bootstrap
+  reps: 5000
+  block_length: auto_politis_white  # Politis-White (2004) automatic block length
+  ci: 0.95
+
+regimes:                            # point-in-time regime definitions (P04 freezes)
+  oil_trend_window: 60
+  fx_trend_window: 60
+  vol_window: 20
+  vol_threshold: expanding_median   # uses data <= t only
+  vol_index: nifty50
+
+shock_study: {placeholder: true}    # P04 fills it
+hedge: {placeholder: true}          # P04 fills it
+downside_model: {placeholder: true} # P04 fills it
+
+# Canonical series. Timestamps per global invariant 15; sign conventions per invariant 3.
+series:
+  brent_usd:
+    unit: USD/bbl
+    source: "EIA Europe Brent spot (RBRTE) via FRED DCOILBRENTEU"
+    timestamp: "London close (EIA daily spot assessment)"
+    sign: "+ return = crude price rises"
+    role: core
+  usdinr:
+    unit: INR per USD
+    source: "RBI reference rate to 2018-07-09, FBIL reference rate from 2018-07-10 [D-008]"
+    timestamp: "~12:00 IST; FBIL random 15-minute window 11:30-12:30 IST, published ~13:00 IST"
+    sign: "+ return = rupee weakens"
+    role: core
+  brent_inr:
+    unit: INR/bbl
+    source: "derived: brent_usd x usdinr on common dates"
+    timestamp: "mixed: brent_usd London close x usdinr ~12:00 IST"
+    sign: "+ return = rupee-priced crude rises; log identity r_inr = r_usd + r_fx [D-011]"
+    role: derived
+  n50_tri:
+    unit: index points
+    source: "NSE Indices, NIFTY 50 Total Returns Index"
+    timestamp: "15:30 IST close"
+    sign: "+ return = index rises"
+    role: core            # TRI canonical for return analytics [D-005]
+  n50_pri:
+    unit: index points
+    source: "NSE Indices, NIFTY 50 price index (OHLC)"
+    timestamp: "15:30 IST close; open at 09:15 IST after pre-open call auction"
+    sign: "+ return = index rises"
+    role: auxiliary       # OHLC, open-close tests, level KPIs [D-005]
+  n500_tri:
+    unit: index points
+    source: "NSE Indices, NIFTY 500 Total Returns Index"
+    timestamp: "15:30 IST close"
+    sign: "+ return = index rises"
+    role: core
+  n500_pri:
+    unit: index points
+    source: "NSE Indices, NIFTY 500 price index (OHLC)"
+    timestamp: "15:30 IST close; open at 09:15 IST after pre-open call auction"
+    sign: "+ return = index rises"
+    role: auxiliary
+  controls:
+    vix:
+      unit: index points
+      source: "FRED VIXCLS (CBOE Volatility Index)"
+      timestamp: "US close (16:00 New York)"
+      sign: "+ return = implied volatility rises"
+      role: control
+    usd_broad:
+      unit: index (Jan 2006 = 100)
+      source: "FRED DTWEXBGS (Nominal Broad U.S. Dollar Index)"
+      timestamp: "daily, Federal Reserve H.10 basis"
+      sign: "+ return = dollar strengthens"
+      role: control
+    usdinr_fred:
+      unit: INR per USD
+      source: "FRED DEXINUS (H.10 noon buying rate)"
+      timestamp: "12:00 New York"
+      sign: "+ return = rupee weakens"
+      role: validation    # validation only, never an analytical input [D-008]

@@ -1,0 +1,57 @@
+# =============================================================================
+# config/numcheck_whitelist.yaml: numeric tokens that may appear outside a fact
+# sentinel in rendered, check-mode output. `crn verify numcheck` fails on any
+# other digit [D-023]. Add a pattern only through a decision entry: every
+# pattern is a hole in the check.
+#
+# How numcheck uses this file (crn.verify.numcheck):
+#   1. Fact sentinels ⟦F:id⟧…⟦/F⟧ are removed (their content is fact-backed).
+#   2. For files matching skip_code_blocks_in, fenced code blocks are removed.
+#   3. For .html files, tags are removed.
+#   4. Per line: context_patterns are removed, then strip_patterns, then
+#      token_patterns (in the order listed: first match wins, so the longer
+#      shape comes first). Token patterns only match a whole token: no letter,
+#      digit, '.' or ',' directly before it, and no letter or digit directly
+#      after it.
+#   5. Any digit left on the line is a violation.
+# =============================================================================
+
+token_patterns:
+  - name: iso_date
+    pattern: '\d{4}-\d{2}-\d{2}'                         # 2024-01-01
+  - name: year
+    pattern: '(?:201[5-9]|202[0-7])'                     # four-digit years 2015-2027
+  - name: fiscal_year_label
+    pattern: 'FY\d{2}'                                   # FY17 .. FY26
+  - name: window_suffix
+    pattern: '\d+(?:-(?:day|session|week|month)s?|d)'    # 60-day, 5-session, 180d
+  - name: lag_index
+    pattern: 'k\s*=\s*[+\-−]?\d+'                        # k=1, k = -3
+  - name: lag_signed
+    pattern: 'lag\s*[+\-−]?\d+'                          # lag +1, lag -1
+  - name: question_or_hypothesis_label
+    pattern: '(?:Q[1-5]|H[1-6])'                         # Q1..Q5 (assignment), H1..H6
+
+# Removed wherever they appear, before token matching.
+strip_patterns:
+  - name: index_name
+    pattern: '(?i)\b(?:nifty\s*500?|n500?)\b(?:\s*(?:TRI|PRI))?'  # "Nifty 50", "NIFTY 500", "N500"
+  - name: ledger_reference
+    pattern: '\b(?:D|R|AIERR)-\d{3}\b|\bCR-P\d{2}-\d{2}\b'   # [D-014], R-007, CR-P05-01
+  - name: url
+    pattern: 'https?://\S+'                                  # links carry IDs, not claims
+
+# Line-prefix patterns (anchored at line start).
+context_patterns:
+  - name: section_number
+    pattern: '^\s*#{1,6}\s*(?:§\s*)?\d+(?:\.\d+)*[.)]?(?=\s)'  # "## 3.2 Method"
+  - name: section_symbol
+    pattern: '§\s*\d+(?:\.\d+)*'                              # "§4", "§ 4.2"
+  - name: list_ordinal
+    pattern: '^\s*\d+[.)](?=\s)'                               # numbered list markers
+
+# Files whose fenced code blocks are skipped entirely (methodology docs only).
+skip_code_blocks_in:
+  - 'docs/methodology*.md'
+  - 'docs/data_sources.md'
+  - 'docs/source_timing.md'
