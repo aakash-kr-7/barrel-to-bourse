@@ -36,6 +36,7 @@ FIELDS = (
     "n_rows",
     "licence_note",
     "source_file",
+    "downloaded_at",  # P02: retrieval time (publisher fetch) or download_log time (hand download)
 )
 SeriesDates = dict[str, list[date]]
 
@@ -221,6 +222,7 @@ def _fetch_sources(raw: Path, include_vix: bool) -> list[Path]:
                 n_rows=str(len(dates)),
                 licence_note=licence,
                 source_file=relative.as_posix(),
+                downloaded_at=stamp.isoformat(),
             )
             for sid, dates in series.items()
         ]

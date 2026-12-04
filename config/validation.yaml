@@ -1,0 +1,56 @@
+# =============================================================================
+# config/validation.yaml: P02 plausibility bounds and audit thresholds.
+#
+# Bounds are inclusive and apply to every level (and to O/H/L/C for the price
+# indices) dated within the study window [download_start, native latest].
+# They are sanity limits on units, not outlier screens: a value outside them is
+# rejected and reported, never clipped. Each bound was checked against the
+# 2015-2026 data in P02 [D-034]. Change a value only with a new D-entry.
+# =============================================================================
+
+bounds:                      # [low, high] in the series' own unit [D-034]
+  brent_usd: [5, 200]        # USD/bbl; observed 2015-2026 min 9.12 (Apr 2020), max < 140
+  usdinr_rbi: [60, 110]      # INR per USD
+  usdinr_fbil: [60, 110]
+  usdinr: [60, 110]
+  usdinr_fred: [60, 110]
+  n50_pri: [5000, 40000]     # index points
+  n50_tri: [5000, 40000]
+  n500_pri: [4000, 40000]
+  n500_tri: [4000, 40000]
+  usd_broad: [80, 160]       # index, Jan 2006 = 100 (no prompt default; set from Board history)
+  vix: [5, 100]              # index points (local only)
+
+# A4 dedupe: duplicate dates across overlapping files must carry identical
+# values at the common published precision [D-035].
+dedupe_decimals:
+  brent_usd: 2
+  usdinr_rbi: 4
+  usdinr_fbil: 4
+  usdinr_fred: 4
+  usd_broad: 4
+  n50_pri: 2
+  n50_tri: 2
+  n500_pri: 2
+  n500_tri: 2
+  vix: 2
+
+# A3 TRI/PRI ratio: a fall larger than the two-decimal rounding of both
+# published levels is flagged as an exception for review [D-036].
+tri_pri_rounding_half_unit: 0.005
+# Published TRI/PRI ratios jitter by up to ~6e-6 (relative) day to day, beyond
+# pure two-decimal rounding; a fall above 1e-5 is a material exception [D-036].
+tri_pri_material_rel_fall: 1.0e-5
+
+# A5 FX splice continuity: the splice return passes when |z| is below this
+# value against the surrounding window of daily returns [D-037].
+fx_splice:
+  window_days: 250           # aligned FX returns either side of the handover
+  z_pass: 3.0
+  dexinus_window_days: 10    # Mumbai fixing dates either side of the handover
+
+# B6 outlier audit [D-041]
+outliers:
+  z_abs: 4.0                 # |z| on in-sample daily log returns, per series
+  return_abs_pct: 10.0       # |r| in log-return percent
+  stale_run: 3               # runs of >= 3 identical consecutive native levels

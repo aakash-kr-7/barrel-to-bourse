@@ -44,7 +44,23 @@ def _pending(pass_id: str) -> None:
 
 def data() -> None:
     """Rebuild the raw manifest, parse, validate and stitch every series."""
-    _pending("P02")
+    import warnings
+
+    from crn.ingest.pipeline import build_data, register_data_facts, write_interim
+    from crn.ingest.report import splice_figure, write_report
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)  # openpyxl page-header notices
+        build = build_data()
+    written = write_interim(build)
+    splice_figure(build, paths.FIGURES_DIR / "fx_splice_returns.png")
+    report = write_report(build)
+    ids = register_data_facts(build)
+    console.print(
+        f"data: {len(build.series)} series, {len(written)} interim files, "
+        f"{len(build.rejects)} rejected rows, {len(ids)} facts staged; "
+        f"report {report.relative_to(paths.ROOT).as_posix()}"
+    )
 
 
 data_app = typer.Typer(help="Raw data acquisition and provenance.")
@@ -68,9 +84,16 @@ def fetch_public_cmd() -> None:
 
 @data_app.command("manifest")
 def manifest_cmd() -> None:
-    from crn.ingest.fetch_public import verify_manifest
+    """Rebuild data/raw/manifest.csv; fail if any listed raw file changed (immutability)."""
+    from crn.ingest.manifest import ManifestError, rebuild_manifest
 
-    console.print(f"Verified {verify_manifest()} series snapshots")
+    try:
+        res = rebuild_manifest()
+    except ManifestError as e:
+        console.print(f"[red]{e}[/red]", highlight=False)
+        raise typer.Exit(1) from e
+    state = "rewritten" if res.changed else "unchanged"
+    console.print(f"manifest: {len(res.rows)} rows verified, {len(res.added)} added, file {state}")
 
 
 @app.command()

@@ -134,3 +134,14 @@ Desktop.ini
 /data/raw/brent/RBRTEd_*.xls
 /data/interim/local/
 /data/final/local/
+
+# --- Added in P02: derived tables that carry licence-restricted observations --
+# NSE, RBI, FBIL and EIA values inherit their publishers' restrictions in mixed
+# tables (LICENSING.md, D-027). They are rebuilt by `crn data` / `crn align` from
+# data/raw and reach evaluators only through the package [D-039].
+/data/interim/*.parquet
+/data/interim/rejected_rows.csv
+/data/final/dataset_*
+/data/final/outlier_log.csv
+/data/final/crude_rupee_nifty_dataset.xlsx
+/build/results/kpi_levels.parquet

@@ -1,0 +1,13 @@
+<style> td { mso-number-format:\@; } </style> <table cellspacing="0" rules="all" border="1" style="border-collapse:collapse;">
+	<tr style="font-weight:bold;">
+		<td>Date</td><td>USD (INR / 1 USD)</td>
+	</tr><tr>
+		<td>31/12/2015</td><td>66.3260</td>
+	</tr><tr>
+		<td>30/12/2015</td><td>66.4243</td>
+	</tr><tr>
+		<td>29/12/2015</td><td>66.3700</td>
+	</tr><tr>
+		<td>28/12/2015</td><td>66.1380</td>
+	</tr>
+</table>
