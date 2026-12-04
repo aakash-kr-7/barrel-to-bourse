@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/controls.schema.json",
+  "title": "results/controls.json: partial correlations and multi-factor betas controlling for VIX change and broad dollar",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "$ref": "common.schema.json#/$defs/pair_id"
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "raw": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "partial": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "beta_raw": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "beta_controlled": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "survival_ratio": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "pair",
+          "controls",
+          "raw",
+          "partial",
+          "beta_raw",
+          "beta_controlled",
+          "survival_ratio"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "rows"
+  ],
+  "additionalProperties": false
+}

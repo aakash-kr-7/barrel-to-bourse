@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q5_rolling_betas.schema.json",
+  "title": "results/q5_rolling_betas.json: rolling 252-session two-factor betas with HAC bands",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "window": {
+      "const": 252
+    },
+    "dates": {
+      "$ref": "common.schema.json#/$defs/date_array"
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "y": {
+            "$ref": "common.schema.json#/$defs/index_id"
+          },
+          "factor": {
+            "enum": [
+              "brent_usd",
+              "usdinr"
+            ]
+          },
+          "beta": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "lo": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "hi": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          }
+        },
+        "required": [
+          "y",
+          "factor",
+          "beta",
+          "lo",
+          "hi"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "window",
+    "dates",
+    "series"
+  ],
+  "additionalProperties": false
+}

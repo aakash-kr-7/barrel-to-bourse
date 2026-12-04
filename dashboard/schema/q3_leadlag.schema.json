@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q3_leadlag.schema.json",
+  "title": "results/q3_leadlag.json: rho(k) = corr(x_t, y_{t+k}) with pointwise and max-statistic bands",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "curves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "$ref": "common.schema.json#/$defs/factor_id"
+          },
+          "y": {
+            "$ref": "common.schema.json#/$defs/index_id"
+          },
+          "freq": {
+            "enum": [
+              "daily",
+              "weekly"
+            ]
+          },
+          "y_return": {
+            "enum": [
+              "close_to_close",
+              "open_to_close"
+            ]
+          },
+          "k": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "rho": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "pw_lo": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "pw_hi": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "n": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "maxstat_band": {
+            "type": "number"
+          },
+          "fact_ids": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^-?\\d+$"
+            },
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/fact_id"
+            }
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "freq",
+          "y_return",
+          "k",
+          "rho",
+          "pw_lo",
+          "pw_hi",
+          "n",
+          "maxstat_band",
+          "fact_ids"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "curves"
+  ],
+  "additionalProperties": false
+}

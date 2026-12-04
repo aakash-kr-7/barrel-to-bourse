@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/common.schema.json",
+  "title": "Shared definitions",
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "ndate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "fact_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9][a-z0-9_]*){3,4}$"
+    },
+    "nfact_id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/fact_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "series_id": {
+      "enum": [
+        "brent_usd",
+        "brent_inr",
+        "usdinr",
+        "n50",
+        "n500"
+      ]
+    },
+    "factor_id": {
+      "enum": [
+        "brent_usd",
+        "brent_inr",
+        "usdinr"
+      ]
+    },
+    "index_id": {
+      "enum": [
+        "n50",
+        "n500"
+      ]
+    },
+    "pair_id": {
+      "type": "string",
+      "pattern": "^(brent_usd|brent_inr|usdinr|n50|n500)__(brent_usd|brent_inr|usdinr|n50|n500)$"
+    },
+    "freq": {
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly",
+        "annual_fy",
+        "annual_cy"
+      ]
+    },
+    "nnum_array": {
+      "type": "array",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "num_array": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "date_array": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/date"
+      }
+    },
+    "estimate": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ci_lo": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ci_hi": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fact_id": {
+          "$ref": "#/$defs/nfact_id"
+        }
+      },
+      "required": [
+        "value",
+        "ci_lo",
+        "ci_hi",
+        "n",
+        "fact_id"
+      ],
+      "additionalProperties": false
+    },
+    "meta_block": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_tables": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "placeholder": {
+          "type": "boolean"
+        },
+        "fixture": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "source_tables",
+        "placeholder",
+        "fixture",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "band_series": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/nnum_array"
+        },
+        "lo": {
+          "$ref": "#/$defs/nnum_array"
+        },
+        "hi": {
+          "$ref": "#/$defs/nnum_array"
+        }
+      },
+      "required": [
+        "value",
+        "lo",
+        "hi"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

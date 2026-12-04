@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q5_models.schema.json",
+  "title": "results/q5_models.json: four nested specifications, Wald test of beta_oil = beta_fx, OOS R2",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "y": {
+            "$ref": "common.schema.json#/$defs/index_id"
+          },
+          "freq": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "spec": {
+            "enum": [
+              "brent_usd_only",
+              "brent_inr_only",
+              "usdinr_only",
+              "two_factor"
+            ]
+          },
+          "coefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "$ref": "common.schema.json#/$defs/factor_id"
+                },
+                "beta": {
+                  "type": "number"
+                },
+                "se": {
+                  "type": "number"
+                },
+                "ci_lo": {
+                  "type": "number"
+                },
+                "ci_hi": {
+                  "type": "number"
+                },
+                "fact_id": {
+                  "$ref": "common.schema.json#/$defs/nfact_id"
+                }
+              },
+              "required": [
+                "term",
+                "beta",
+                "se",
+                "ci_lo",
+                "ci_hi",
+                "fact_id"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "r2": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "adj_r2": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "aic": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "bic": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "oos_r2": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "y",
+          "freq",
+          "spec",
+          "coefs",
+          "r2",
+          "adj_r2",
+          "aic",
+          "bic",
+          "oos_r2",
+          "n"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "y": {
+            "$ref": "common.schema.json#/$defs/index_id"
+          },
+          "freq": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "test": {
+            "enum": [
+              "wald_equal_betas",
+              "f_nested",
+              "lr_nested"
+            ]
+          },
+          "stat": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "p": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "df": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "y",
+          "freq",
+          "test",
+          "stat",
+          "p",
+          "df"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "models",
+    "tests"
+  ],
+  "additionalProperties": false
+}

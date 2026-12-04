@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q2_kpi.schema.json",
+  "title": "results/q2_kpi.json: latest 60-session correlation vs its own history, per pair",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "$ref": "common.schema.json#/$defs/pair_id"
+          },
+          "window": {
+            "const": 60
+          },
+          "latest_date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "latest": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "hist_mean": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "hist_median": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "hist_p10": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "hist_p90": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "hist_min": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "hist_max": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "pctile": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "share_positive": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "n_sign_regimes_ge60": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "pair",
+          "window",
+          "latest_date",
+          "latest",
+          "hist_mean",
+          "hist_median",
+          "hist_p10",
+          "hist_p90",
+          "hist_min",
+          "hist_max",
+          "pctile",
+          "share_positive",
+          "n_sign_regimes_ge60"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "pairs"
+  ],
+  "additionalProperties": false
+}

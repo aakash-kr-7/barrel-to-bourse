@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q4_spread.schema.json",
+  "title": "results/q4_spread.json: N50 vs N500 two-factor betas, paired spread, joint-date bootstrap difference",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "betas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "y": {
+            "enum": [
+              "n50",
+              "n500",
+              "spread"
+            ]
+          },
+          "freq": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "factor": {
+            "enum": [
+              "brent_usd",
+              "usdinr"
+            ]
+          },
+          "beta": {
+            "type": "number"
+          },
+          "se": {
+            "type": "number"
+          },
+          "ci_lo": {
+            "type": "number"
+          },
+          "ci_hi": {
+            "type": "number"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "r2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fact_id": {
+            "$ref": "common.schema.json#/$defs/nfact_id"
+          }
+        },
+        "required": [
+          "y",
+          "freq",
+          "factor",
+          "beta",
+          "se",
+          "ci_lo",
+          "ci_hi",
+          "n",
+          "r2",
+          "fact_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "diff_boot": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "freq": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "factor": {
+            "enum": [
+              "brent_usd",
+              "usdinr"
+            ]
+          },
+          "diff": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "freq",
+          "factor",
+          "diff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "spread_corr": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "freq": {
+            "$ref": "common.schema.json#/$defs/freq"
+          },
+          "factor": {
+            "$ref": "common.schema.json#/$defs/factor_id"
+          },
+          "r": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "freq",
+          "factor",
+          "r"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rolling": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "const": 180
+        },
+        "dates": {
+          "$ref": "common.schema.json#/$defs/date_array"
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "factor": {
+                "enum": [
+                  "brent_usd",
+                  "usdinr"
+                ]
+              },
+              "beta": {
+                "$ref": "common.schema.json#/$defs/nnum_array"
+              },
+              "lo": {
+                "$ref": "common.schema.json#/$defs/nnum_array"
+              },
+              "hi": {
+                "$ref": "common.schema.json#/$defs/nnum_array"
+              }
+            },
+            "required": [
+              "factor",
+              "beta",
+              "lo",
+              "hi"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "window",
+        "dates",
+        "series"
+      ],
+      "additionalProperties": false
+    },
+    "sector_weights": {
+      "type": "object",
+      "properties": {
+        "as_of": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n50": {
+                "$ref": "common.schema.json#/$defs/estimate"
+              },
+              "n500": {
+                "$ref": "common.schema.json#/$defs/estimate"
+              }
+            },
+            "required": [
+              "sector",
+              "n50",
+              "n500"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "as_of",
+        "source",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "betas",
+    "diff_boot",
+    "spread_corr",
+    "rolling",
+    "sector_weights"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/levels_daily.schema.json",
+  "title": "levels_daily.json: aligned levels from the seed date (2016-03-31) to the cutoff",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "brent_usd": {
+          "type": "string",
+          "minLength": 1
+        },
+        "brent_inr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "usdinr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n50_tri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n500_tri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n50_pri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n500_pri": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "brent_usd",
+        "brent_inr",
+        "usdinr",
+        "n50_tri",
+        "n500_tri",
+        "n50_pri",
+        "n500_pri"
+      ],
+      "additionalProperties": false
+    },
+    "dates": {
+      "$ref": "common.schema.json#/$defs/date_array"
+    },
+    "columns": {
+      "type": "object",
+      "properties": {
+        "brent_usd": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "brent_inr": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "usdinr": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "n50_tri": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "n500_tri": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "n50_pri": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "n500_pri": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        }
+      },
+      "required": [
+        "brent_usd",
+        "brent_inr",
+        "usdinr",
+        "n50_tri",
+        "n500_tri",
+        "n50_pri",
+        "n500_pri"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "units",
+    "dates",
+    "columns"
+  ],
+  "additionalProperties": false
+}

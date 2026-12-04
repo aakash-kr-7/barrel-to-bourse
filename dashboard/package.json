@@ -1,0 +1,42 @@
+{
+  "name": "crn-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Crude, Rupee and Nifty Correlation Dashboard: single-file offline build",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate:data && tsc --noEmit && vite build && node scripts/check_single_file.mjs",
+    "build:fixture": "node scripts/run_with_env.mjs CRN_DASHBOARD_DATA=fixture npm run build",
+    "validate:data": "node scripts/validate_data.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans": "5.3.0",
+    "echarts": "6.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "axe-core": "4.14.1",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.15.0",
+    "jsdom": "29.1.1",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2"
+  }
+}

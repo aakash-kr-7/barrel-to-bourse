@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/decision_shock.schema.json",
+  "title": "results/decision_shock.json: holdout shock study, evidence gate and event table",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "pending"
+      ]
+    },
+    "holdout": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "end": {
+          "$ref": "common.schema.json#/$defs/date"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "enum": [
+              "primary",
+              "brent_usd",
+              "usdinr",
+              "joint"
+            ]
+          },
+          "index": {
+            "enum": [
+              "n50",
+              "n500",
+              "n500_minus_n50"
+            ]
+          },
+          "headline_eligible": {
+            "type": "boolean"
+          },
+          "n_trigger_days": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "n_episodes": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "p_loss_trigger": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "p_loss_baseline": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "rd_pp": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "rr": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "trigger",
+          "index",
+          "headline_eligible",
+          "n_trigger_days",
+          "n_episodes",
+          "p_loss_trigger",
+          "p_loss_baseline",
+          "rd_pp",
+          "rr"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gate": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "condition_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "threshold_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "condition_id",
+          "label",
+          "threshold_text",
+          "value",
+          "passed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gate_status": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "enum": [
+            "ACT",
+            "REVIEW",
+            "MONITOR",
+            "NO-ACTION",
+            "PENDING"
+          ]
+        },
+        "fact_id": {
+          "$ref": "common.schema.json#/$defs/nfact_id"
+        }
+      },
+      "required": [
+        "value",
+        "fact_id"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "trigger_date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "episode_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "magnitude": {
+            "type": "number"
+          },
+          "outcome_n50": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "outcome_n500": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "loss_n50": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "loss_n500": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "trigger_date",
+          "episode_id",
+          "magnitude",
+          "outcome_n50",
+          "outcome_n500",
+          "loss_n50",
+          "loss_n500"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "per_year": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "n_episodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rd_pp": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "year",
+          "n_episodes",
+          "rd_pp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "robustness": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "quantile": {
+            "type": "number"
+          },
+          "rd_pp": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "quantile",
+          "rd_pp"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "status",
+    "holdout",
+    "summary",
+    "gate",
+    "gate_status",
+    "events",
+    "per_year",
+    "robustness"
+  ],
+  "additionalProperties": false
+}

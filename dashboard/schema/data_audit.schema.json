@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/data_audit.schema.json",
+  "title": "results/data_audit.json: calendar audit, outliers, gaps, identity check, dictionary for the audit drawer",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "calendar": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "string",
+            "minLength": 1
+          },
+          "union_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "aligned_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excluded_rows": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "year",
+          "union_rows",
+          "aligned_rows",
+          "excluded_rows"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "exclusion_reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "count": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "code",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "outliers": {
+      "type": "object",
+      "properties": {
+        "n_rows": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "n_excluded": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "by_status": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "status",
+              "count"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "n_rows",
+        "n_excluded",
+        "by_status"
+      ],
+      "additionalProperties": false
+    },
+    "source_gaps": {
+      "type": "object",
+      "properties": {
+        "n_explained": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "n_candidate": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "n_explained",
+        "n_candidate"
+      ],
+      "additionalProperties": false
+    },
+    "identity_max_abs": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "dictionary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "column": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "derivation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "file",
+          "column",
+          "unit",
+          "source",
+          "derivation",
+          "timestamp"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "calendar",
+    "exclusion_reasons",
+    "outliers",
+    "source_gaps",
+    "identity_max_abs",
+    "dictionary"
+  ],
+  "additionalProperties": false
+}

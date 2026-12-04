@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/parity_cases.schema.json",
+  "title": "parity_cases.json: Python-computed expected values for the TS engine (|delta| <= 1e-9)",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "tolerance": {
+      "type": "number"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "string",
+            "pattern": "^r_"
+          },
+          "y": {
+            "type": "string",
+            "pattern": "^r_"
+          },
+          "freq": {
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "start": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "end": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pearson": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "spearman": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fisher_lo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fisher_hi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ols_beta": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ols_beta2": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "x2": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "b1": {
+                    "type": "number"
+                  },
+                  "b2": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x2",
+                  "b1",
+                  "b2"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rho_k": {
+            "type": "object",
+            "properties": {
+              "-1": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "0": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "1": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "-1",
+              "0",
+              "1"
+            ],
+            "additionalProperties": false
+          },
+          "rolling60_last": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "expect_insufficient": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "pearson",
+                "spearman",
+                "ols_beta",
+                "rolling60",
+                "leadlag"
+              ]
+            }
+          }
+        },
+        "required": [
+          "case_id",
+          "x",
+          "y",
+          "freq",
+          "start",
+          "end",
+          "n",
+          "pearson",
+          "spearman",
+          "fisher_lo",
+          "fisher_hi",
+          "ols_beta",
+          "ols_beta2",
+          "rho_k",
+          "rolling60_last",
+          "expect_insufficient"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "tolerance",
+    "cases"
+  ],
+  "additionalProperties": false
+}

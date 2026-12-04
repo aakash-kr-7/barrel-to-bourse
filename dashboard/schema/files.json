@@ -1,0 +1,35 @@
+{
+  "files": {
+    "facts.json": "facts",
+    "facts.lock.json": "facts_lock",
+    "meta.json": "meta",
+    "returns_daily.json": "returns_daily",
+    "levels_daily.json": "levels_daily",
+    "events.json": "events",
+    "parity_cases.json": "parity_cases",
+    "narrative.json": "narrative",
+    "results/q1_corr.json": "q1_corr",
+    "results/q2_rolling.json": "q2_rolling",
+    "results/q2_kpi.json": "q2_kpi",
+    "results/q2_anomalies.json": "q2_anomalies",
+    "results/q3_leadlag.json": "q3_leadlag",
+    "results/q3_tz_split.json": "q3_tz_split",
+    "results/q4_spread.json": "q4_spread",
+    "results/q5_models.json": "q5_models",
+    "results/q5_variance.json": "q5_variance",
+    "results/q5_rolling_betas.json": "q5_rolling_betas",
+    "results/regimes.json": "regimes",
+    "results/controls.json": "controls",
+    "results/robustness.json": "robustness",
+    "results/hypotheses.json": "hypotheses",
+    "results/decision_shock.json": "decision_shock",
+    "results/decision_hedge.json": "decision_hedge",
+    "results/decision_model.json": "decision_model",
+    "results/decision_replay.json": "decision_replay",
+    "results/decision_costs.json": "decision_costs",
+    "results/data_audit.json": "data_audit"
+  },
+  "optional": [
+    "facts.lock.json"
+  ]
+}

@@ -148,3 +148,10 @@ Desktop.ini
 
 # --- Added in P03: row-level decision outputs (restricted values) ------------
 /build/results/decision/*/local/
+
+# --- Added in P04: licence-restricted dashboard outputs [D-085] ----------------
+# The built dashboard and its data embed row-level returns and levels derived
+# from NSE, FBIL and EIA data (LICENSING.md); they ship only in the private
+# evaluator package. The synthetic fixture (dashboard/fixtures/out/) stays tracked.
+/dashboard/dist/
+/build/dashboard_data/

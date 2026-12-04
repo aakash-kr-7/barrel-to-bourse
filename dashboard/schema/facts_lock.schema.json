@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/facts_lock.schema.json",
+  "title": "facts.lock.json: verbatim copy of build/facts/facts.lock.json (absent while unfrozen)",
+  "type": "object",
+  "properties": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "n_facts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "git_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "sha256",
+    "n_facts",
+    "created_at",
+    "config_hash",
+    "git_commit"
+  ],
+  "additionalProperties": false
+}

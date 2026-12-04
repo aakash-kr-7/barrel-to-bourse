@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q1_corr.schema.json",
+  "title": "results/q1_corr.json: 5x5 Pearson matrices per frequency (10 off-diagonal pairs each)",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "series": {
+      "const": [
+        "brent_usd",
+        "brent_inr",
+        "usdinr",
+        "n50",
+        "n500"
+      ]
+    },
+    "frequencies": {
+      "type": "object",
+      "properties": {
+        "daily": {
+          "type": "object",
+          "properties": {
+            "n_periods": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "low_power": {
+              "type": "boolean"
+            },
+            "r_crit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "caveat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "y": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "r": {
+                    "type": "number"
+                  },
+                  "ci_lo": {
+                    "type": "number"
+                  },
+                  "ci_hi": {
+                    "type": "number"
+                  },
+                  "ci_method": {
+                    "enum": [
+                      "fisher",
+                      "bootstrap"
+                    ]
+                  },
+                  "boot_lo": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "boot_hi": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "spearman": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sig": {
+                    "type": "boolean"
+                  },
+                  "fact_id": {
+                    "$ref": "common.schema.json#/$defs/nfact_id"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "r",
+                  "ci_lo",
+                  "ci_hi",
+                  "ci_method",
+                  "boot_lo",
+                  "boot_hi",
+                  "spearman",
+                  "n",
+                  "sig",
+                  "fact_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "n_periods",
+            "low_power",
+            "r_crit",
+            "caveat",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        "weekly": {
+          "type": "object",
+          "properties": {
+            "n_periods": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "low_power": {
+              "type": "boolean"
+            },
+            "r_crit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "caveat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "y": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "r": {
+                    "type": "number"
+                  },
+                  "ci_lo": {
+                    "type": "number"
+                  },
+                  "ci_hi": {
+                    "type": "number"
+                  },
+                  "ci_method": {
+                    "enum": [
+                      "fisher",
+                      "bootstrap"
+                    ]
+                  },
+                  "boot_lo": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "boot_hi": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "spearman": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sig": {
+                    "type": "boolean"
+                  },
+                  "fact_id": {
+                    "$ref": "common.schema.json#/$defs/nfact_id"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "r",
+                  "ci_lo",
+                  "ci_hi",
+                  "ci_method",
+                  "boot_lo",
+                  "boot_hi",
+                  "spearman",
+                  "n",
+                  "sig",
+                  "fact_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "n_periods",
+            "low_power",
+            "r_crit",
+            "caveat",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        "monthly": {
+          "type": "object",
+          "properties": {
+            "n_periods": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "low_power": {
+              "type": "boolean"
+            },
+            "r_crit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "caveat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "y": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "r": {
+                    "type": "number"
+                  },
+                  "ci_lo": {
+                    "type": "number"
+                  },
+                  "ci_hi": {
+                    "type": "number"
+                  },
+                  "ci_method": {
+                    "enum": [
+                      "fisher",
+                      "bootstrap"
+                    ]
+                  },
+                  "boot_lo": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "boot_hi": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "spearman": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sig": {
+                    "type": "boolean"
+                  },
+                  "fact_id": {
+                    "$ref": "common.schema.json#/$defs/nfact_id"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "r",
+                  "ci_lo",
+                  "ci_hi",
+                  "ci_method",
+                  "boot_lo",
+                  "boot_hi",
+                  "spearman",
+                  "n",
+                  "sig",
+                  "fact_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "n_periods",
+            "low_power",
+            "r_crit",
+            "caveat",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        "annual_fy": {
+          "type": "object",
+          "properties": {
+            "n_periods": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "low_power": {
+              "type": "boolean"
+            },
+            "r_crit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "caveat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "y": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "r": {
+                    "type": "number"
+                  },
+                  "ci_lo": {
+                    "type": "number"
+                  },
+                  "ci_hi": {
+                    "type": "number"
+                  },
+                  "ci_method": {
+                    "enum": [
+                      "fisher",
+                      "bootstrap"
+                    ]
+                  },
+                  "boot_lo": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "boot_hi": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "spearman": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sig": {
+                    "type": "boolean"
+                  },
+                  "fact_id": {
+                    "$ref": "common.schema.json#/$defs/nfact_id"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "r",
+                  "ci_lo",
+                  "ci_hi",
+                  "ci_method",
+                  "boot_lo",
+                  "boot_hi",
+                  "spearman",
+                  "n",
+                  "sig",
+                  "fact_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "n_periods",
+            "low_power",
+            "r_crit",
+            "caveat",
+            "cells"
+          ],
+          "additionalProperties": false
+        },
+        "annual_cy": {
+          "type": "object",
+          "properties": {
+            "n_periods": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "low_power": {
+              "type": "boolean"
+            },
+            "r_crit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "caveat": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "y": {
+                    "$ref": "common.schema.json#/$defs/series_id"
+                  },
+                  "r": {
+                    "type": "number"
+                  },
+                  "ci_lo": {
+                    "type": "number"
+                  },
+                  "ci_hi": {
+                    "type": "number"
+                  },
+                  "ci_method": {
+                    "enum": [
+                      "fisher",
+                      "bootstrap"
+                    ]
+                  },
+                  "boot_lo": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "boot_hi": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "spearman": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sig": {
+                    "type": "boolean"
+                  },
+                  "fact_id": {
+                    "$ref": "common.schema.json#/$defs/nfact_id"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "r",
+                  "ci_lo",
+                  "ci_hi",
+                  "ci_method",
+                  "boot_lo",
+                  "boot_hi",
+                  "spearman",
+                  "n",
+                  "sig",
+                  "fact_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "n_periods",
+            "low_power",
+            "r_crit",
+            "caveat",
+            "cells"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "daily",
+        "weekly",
+        "monthly",
+        "annual_fy",
+        "annual_cy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "series",
+    "frequencies"
+  ],
+  "additionalProperties": false
+}

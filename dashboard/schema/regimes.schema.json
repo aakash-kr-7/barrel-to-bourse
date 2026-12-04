@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/regimes.schema.json",
+  "title": "results/regimes.json: regime-conditional rho (raw and Forbes-Rigobon) and beta, difference tests, H3, H6",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "splits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "split": {
+            "enum": [
+              "oil_trend",
+              "fx_trend",
+              "vol",
+              "shock_type"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "integer",
+                  "minimum": -1,
+                  "maximum": 1
+                },
+                "pair": {
+                  "$ref": "common.schema.json#/$defs/pair_id"
+                },
+                "n": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rho": {
+                  "$ref": "common.schema.json#/$defs/estimate"
+                },
+                "rho_fr": {
+                  "$ref": "common.schema.json#/$defs/estimate"
+                },
+                "beta": {
+                  "$ref": "common.schema.json#/$defs/estimate"
+                }
+              },
+              "required": [
+                "state",
+                "pair",
+                "n",
+                "rho",
+                "rho_fr",
+                "beta"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "diff_tests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pair": {
+                  "$ref": "common.schema.json#/$defs/pair_id"
+                },
+                "stat": {
+                  "enum": [
+                    "rho",
+                    "beta"
+                  ]
+                },
+                "diff": {
+                  "$ref": "common.schema.json#/$defs/estimate"
+                },
+                "p": {
+                  "$ref": "common.schema.json#/$defs/estimate"
+                }
+              },
+              "required": [
+                "pair",
+                "stat",
+                "diff",
+                "p"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "split",
+          "label",
+          "states",
+          "rows",
+          "diff_tests"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "h3": {
+      "type": "object",
+      "properties": {
+        "pair": {
+          "$ref": "common.schema.json#/$defs/pair_id"
+        },
+        "rho_demand": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "rho_supply": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "diff": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        }
+      },
+      "required": [
+        "pair",
+        "rho_demand",
+        "rho_supply",
+        "diff"
+      ],
+      "additionalProperties": false
+    },
+    "h6": {
+      "type": "object",
+      "properties": {
+        "y": {
+          "$ref": "common.schema.json#/$defs/index_id"
+        },
+        "window_2022": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            "end": {
+              "$ref": "common.schema.json#/$defs/date"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "window_2026": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            "end": {
+              "$ref": "common.schema.json#/$defs/date"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        "beta_2022": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "beta_2026": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "abs_diff": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        }
+      },
+      "required": [
+        "y",
+        "window_2022",
+        "window_2026",
+        "beta_2022",
+        "beta_2026",
+        "abs_diff"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "splits",
+    "h3",
+    "h6"
+  ],
+  "additionalProperties": false
+}

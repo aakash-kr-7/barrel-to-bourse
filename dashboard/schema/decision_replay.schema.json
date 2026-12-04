@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/decision_replay.schema.json",
+  "title": "results/decision_replay.json: the frozen-rule replay episode as a timeline",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "pending"
+      ]
+    },
+    "episode": {
+      "type": "object",
+      "properties": {
+        "trigger_date": {
+          "$ref": "common.schema.json#/$defs/ndate"
+        },
+        "episode_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "magnitude": {
+          "$ref": "common.schema.json#/$defs/estimate"
+        },
+        "selection_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "trigger_date",
+        "episode_id",
+        "magnitude",
+        "selection_rule"
+      ],
+      "additionalProperties": false
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "clock": {
+            "enum": [
+              "brent_close",
+              "fbil_fix",
+              "nse_open",
+              "session"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ts_ist": {
+            "type": "string",
+            "minLength": 1
+          },
+          "known": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "step",
+          "clock",
+          "label",
+          "ts_ist",
+          "known",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "path": {
+      "type": "object",
+      "properties": {
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "realised_n50": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "realised_n500": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "baseline_p05": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "baseline_p25": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "baseline_p50": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "baseline_p75": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "baseline_p95": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        }
+      },
+      "required": [
+        "sessions",
+        "realised_n50",
+        "realised_n500",
+        "baseline_p05",
+        "baseline_p25",
+        "baseline_p50",
+        "baseline_p75",
+        "baseline_p95"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "status",
+    "episode",
+    "timeline",
+    "path"
+  ],
+  "additionalProperties": false
+}

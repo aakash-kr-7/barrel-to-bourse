@@ -1,0 +1,7 @@
+node_modules
+dist
+fixtures/out
+schema/*.schema.json
+schema/files.json
+package-lock.json
+*.md

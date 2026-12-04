@@ -204,10 +204,10 @@ def ai() -> None:
     _pending("P10")
 
 
-@app.command()
-def dashboard() -> None:
-    """Export dashboard data and build the single-file dashboard."""
-    _pending("P12")
+from crn.dashboard_cmd import dashboard_app, dashboard_stage  # noqa: E402 - P04 sub-command
+
+app.add_typer(dashboard_app, name="dashboard")
+dashboard = dashboard_stage  # the `crn all` stage
 
 
 @app.command()

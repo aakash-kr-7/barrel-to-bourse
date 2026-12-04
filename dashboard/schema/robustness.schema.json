@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/robustness.schema.json",
+  "title": "results/robustness.json: pre-declared robustness battery",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stat_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base": {
+            "type": "number"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "delta": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "same_sign": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "within_ci": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "stat_id",
+          "label",
+          "variant",
+          "base",
+          "value",
+          "delta",
+          "same_sign",
+          "within_ci"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stat_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "n_variants": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "n_same_sign": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "stat_id",
+          "label",
+          "n_variants",
+          "n_same_sign"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "rows",
+    "summary"
+  ],
+  "additionalProperties": false
+}

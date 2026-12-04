@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q2_rolling.schema.json",
+  "title": "results/q2_rolling.json: rolling 60/180-session Pearson with Fisher bands",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "dates": {
+      "$ref": "common.schema.json#/$defs/date_array"
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pair": {
+            "$ref": "common.schema.json#/$defs/pair_id"
+          },
+          "window": {
+            "enum": [
+              60,
+              180
+            ]
+          },
+          "rho": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "lo": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          },
+          "hi": {
+            "$ref": "common.schema.json#/$defs/nnum_array"
+          }
+        },
+        "required": [
+          "pair",
+          "window",
+          "rho",
+          "lo",
+          "hi"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "dates",
+    "series"
+  ],
+  "additionalProperties": false
+}

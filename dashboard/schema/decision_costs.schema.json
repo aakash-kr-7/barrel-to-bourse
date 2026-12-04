@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/decision_costs.schema.json",
+  "title": "results/decision_costs.json: instrument cost and regulatory gate table",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cost_round_trip_bps": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "constraint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domestic": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fpi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "instrument",
+          "cost_round_trip_bps",
+          "constraint",
+          "domestic",
+          "fpi",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "rows"
+  ],
+  "additionalProperties": false
+}

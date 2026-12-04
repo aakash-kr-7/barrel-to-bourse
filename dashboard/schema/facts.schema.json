@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/facts.schema.json",
+  "title": "facts.json: verbatim copy of build/facts/facts.json",
+  "type": "object",
+  "properties": {
+    "facts": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/fact_id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/fact_id"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "correlation",
+              "beta",
+              "pvalue",
+              "probability",
+              "pp_difference",
+              "ratio",
+              "level",
+              "pct_change",
+              "count",
+              "date",
+              "r2",
+              "aic",
+              "statistic"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_table": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pass_id": {
+            "type": "string",
+            "pattern": "^P\\d{2}$"
+          },
+          "ci_low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ci_high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "n": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "sample": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "value",
+          "unit",
+          "display",
+          "kind",
+          "method",
+          "source_table",
+          "pass_id",
+          "ci_low",
+          "ci_high",
+          "n",
+          "sample",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "additionalProperties": false
+}

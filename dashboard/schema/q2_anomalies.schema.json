@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q2_anomalies.schema.json",
+  "title": "results/q2_anomalies.json: windows flagged by the pre-registered detector",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "threshold": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "false_alarm_rate": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "anomaly_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pair": {
+            "$ref": "common.schema.json#/$defs/pair_id"
+          },
+          "window": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "start": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "end": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "peak_date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "peak_value": {
+            "type": "number"
+          },
+          "reference_mean": {
+            "type": "number"
+          },
+          "z_score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "anomaly_id",
+          "pair",
+          "window",
+          "start",
+          "end",
+          "peak_date",
+          "peak_value",
+          "reference_mean",
+          "z_score"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "threshold",
+    "false_alarm_rate",
+    "anomalies"
+  ],
+  "additionalProperties": false
+}

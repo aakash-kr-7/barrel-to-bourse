@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/hypotheses.schema.json",
+  "title": "results/hypotheses.json: H1-H6 scorecard applied mechanically from methodology.md §j",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^H[1-6]$"
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "supported",
+              "not_supported",
+              "inconclusive",
+              "pending_P07"
+            ]
+          },
+          "label": {
+            "enum": [
+              "confirmatory",
+              "descriptive"
+            ]
+          },
+          "fact_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/fact_id"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "claim",
+          "status",
+          "label",
+          "fact_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "rows"
+  ],
+  "additionalProperties": false
+}

@@ -13,3 +13,11 @@ The acquisition snapshot was reviewed on 4 December 2026. The public repository 
 | NSE Indices | Use the manual report controls under applicable access rights. The site restricts “systematic or automated data collection activities” without written consent. Separate licensing applies to index data use. | Keep the historical index files and factsheet PDFs local. Link the reports and retain provenance. Confirm rights for any display of underlying observations before release. [Terms](https://www.niftyindices.com/terms-of-use) · [Disclaimer](https://www.niftyindices.com/disclaimer) |
 
 Mixed tables inherit the restrictions of their inputs. Store any table containing VIX levels or changes under `data/interim/local/` or `data/final/local/`. Distributed analytical outputs must be reviewed for row-level or reconstructible restricted series before release. The code is all rights reserved by its author until a software licence is chosen.
+
+## Dashboard fonts and libraries
+
+The dashboard bundles IBM Plex Sans (weights 400, 500, 600) and IBM Plex Mono (weights 400, 500), Latin subset, woff2. Both are © IBM Corp. and licensed under the SIL Open Font License 1.1, which permits bundling and redistribution with software provided the fonts are not sold on their own. They are installed from the npm packages `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` 5.3.0, whose `LICENSE` files carry the full OFL text. [R-051]
+
+The charting library Apache ECharts 6.1.0 is licensed under the Apache License 2.0. Build and test tools (Vite, TypeScript, Vitest, ESLint, Prettier, ajv, axe-core) are development-only and are not part of the delivered file, except as compiled into it by the build.
+
+The built dashboard (`dashboard/dist/index.html`) embeds daily returns and levels derived from NSE, FBIL and EIA data. It therefore inherits their restrictions, is kept out of the public repository and ships only in the private evaluator package. The synthetic fixture in `dashboard/fixtures/out/` contains no publisher data. [D-085]

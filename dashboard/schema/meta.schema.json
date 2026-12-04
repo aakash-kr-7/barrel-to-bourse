@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/meta.schema.json",
+  "title": "meta.json: provenance, freeze state and dates for the footer and data notes",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_source": {
+      "enum": [
+        "real",
+        "fixture"
+      ]
+    },
+    "watermark": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "frozen": {
+      "type": "boolean"
+    },
+    "facts_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "facts_lock": {
+      "anyOf": [
+        {
+          "$ref": "facts_lock.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "n_facts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "build_time_ist": {
+      "type": "string",
+      "minLength": 1
+    },
+    "git_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "git_dirty": {
+      "type": "boolean"
+    },
+    "analysis_start": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "analytical_cutoff": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "cutoff_fact_id": {
+      "$ref": "common.schema.json#/$defs/nfact_id"
+    },
+    "dev_end": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "holdout_start": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "native_latest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "series": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "fact_id": {
+            "$ref": "common.schema.json#/$defs/nfact_id"
+          }
+        },
+        "required": [
+          "series",
+          "label",
+          "date",
+          "fact_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "series": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timestamp_note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "licence_note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "r_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "series",
+          "label",
+          "publisher",
+          "source_id",
+          "url",
+          "timestamp_note",
+          "unit",
+          "licence_note",
+          "r_ids"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "licence_notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "fx_sign_phrase": {
+      "const": "USD/INR is INR per 1 USD; a positive return means the rupee weakens."
+    },
+    "annual_caveat": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "title",
+    "data_source",
+    "watermark",
+    "frozen",
+    "facts_sha256",
+    "facts_lock",
+    "n_facts",
+    "build_time_ist",
+    "git_commit",
+    "git_dirty",
+    "analysis_start",
+    "analytical_cutoff",
+    "cutoff_fact_id",
+    "dev_end",
+    "holdout_start",
+    "native_latest",
+    "sources",
+    "licence_notes",
+    "placeholders",
+    "fx_sign_phrase",
+    "annual_caveat"
+  ],
+  "additionalProperties": false
+}

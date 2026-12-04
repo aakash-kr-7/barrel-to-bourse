@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q5_variance.schema.json",
+  "title": "results/q5_variance.json: Brent-INR variance anatomy (replaces the banned variance-multiple claim)",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "freq": {
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly"
+      ]
+    },
+    "var_brent_usd": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "var_usdinr": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "cov_oil_fx": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "var_brent_inr": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "var_ratio": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "share_fx": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "share_oil": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    },
+    "corr_inr_usd": {
+      "$ref": "common.schema.json#/$defs/estimate"
+    }
+  },
+  "required": [
+    "_meta",
+    "freq",
+    "var_brent_usd",
+    "var_usdinr",
+    "cov_oil_fx",
+    "var_brent_inr",
+    "var_ratio",
+    "share_fx",
+    "share_oil",
+    "corr_inr_usd"
+  ],
+  "additionalProperties": false
+}

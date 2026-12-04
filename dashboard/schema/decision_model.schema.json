@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/decision_model.schema.json",
+  "title": "results/decision_model.json: downside model holdout scores, calibration and probability path",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "pending"
+      ]
+    },
+    "index": {
+      "$ref": "common.schema.json#/$defs/index_id"
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "enum": [
+              "logit",
+              "vol_only",
+              "climatology"
+            ]
+          },
+          "brier": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "log_loss": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "auc": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "model",
+          "brier",
+          "log_loss",
+          "auc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bss": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "vs": {
+            "enum": [
+              "vol_only",
+              "climatology"
+            ]
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "vs",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "enum": [
+            "skill",
+            "no_incremental_skill",
+            "pending"
+          ]
+        },
+        "fact_id": {
+          "$ref": "common.schema.json#/$defs/nfact_id"
+        }
+      },
+      "required": [
+        "value",
+        "fact_id"
+      ],
+      "additionalProperties": false
+    },
+    "calibration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bin": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "p_mean": {
+            "type": "number"
+          },
+          "obs_rate": {
+            "type": "number"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "bin",
+          "p_mean",
+          "obs_rate",
+          "n"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "path": {
+      "type": "object",
+      "properties": {
+        "dates": {
+          "$ref": "common.schema.json#/$defs/date_array"
+        },
+        "p": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "outcome": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "required": [
+        "dates",
+        "p",
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "coefficients": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coef": {
+            "type": "number"
+          },
+          "ci_lo": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ci_hi": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "feature",
+          "coef",
+          "ci_lo",
+          "ci_hi"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "status",
+    "index",
+    "metrics",
+    "bss",
+    "verdict",
+    "calibration",
+    "path",
+    "coefficients"
+  ],
+  "additionalProperties": false
+}

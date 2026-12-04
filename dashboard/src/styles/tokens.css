@@ -1,0 +1,82 @@
+/* Design tokens: DESIGN_SPEC.md §3 is the source; values here must match it.
+   Contrast ratios (WCAG 2) are recorded in DESIGN_SPEC.md §3.1. [D-082] */
+:root {
+  color-scheme: light;
+
+  /* neutrals */
+  --page: #f3f5f7;
+  --surface: #ffffff;
+  --ink: #16232f;
+  --ink-2: #4a5866;
+  --ink-3: #5d6a77;
+  --hairline: #dde3e9;
+  --rule: #c5ced7;
+  --grid: #e7ebef;
+  --axis: #b8c2cc;
+
+  /* interface accent (filters, focus, links): never a data colour */
+  --accent: #1b4f72;
+  --accent-wash: #e6eef4;
+  --focus: #1b4f72;
+
+  /* series identity: fixed across every chart, never re-ordered */
+  --s-brent-usd: #f47230;
+  --s-brent-inr: #6a4ce2;
+  --s-usdinr: #00b894;
+  --s-n50: #257de0;
+  --s-n500: #ee7fac;
+
+  /* diverging correlation scale, -1 .. +1 (stepped; see DESIGN_SPEC.md §3.3) */
+  --div-neg-3: #75181a;
+  --div-neg-2: #b23132;
+  --div-neg-1: #e66f69;
+  --div-neg-0b: #f19a93;
+  --div-neg-0a: #f8c3bd;
+  --div-mid: #efefef;
+  --div-pos-0a: #b6d5f8;
+  --div-pos-0b: #84b9f3;
+  --div-pos-1: #519ced;
+  --div-pos-2: #1b64be;
+  --div-pos-3: #0e3d7e;
+
+  /* states (always with an icon and a label, never colour alone) */
+  --explore-bg: #fbb315;
+  --explore-ink: #16232f;
+  --fixture-bg: #b42829;
+  --fixture-ink: #ffffff;
+  --unfrozen-bg: #fff4d6;
+  --unfrozen-ink: #7a4f00;
+  --good: #0a7a1e;
+  --bad: #b42829;
+  --holdout-wash: rgba(27, 79, 114, 0.06);
+  --anomaly-wash: rgba(251, 179, 21, 0.16);
+
+  /* type */
+  --font-sans: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --fs-xs: 0.75rem; /* 12px: axis ticks, source lines */
+  --fs-sm: 0.8125rem; /* 13px: captions, table cells */
+  --fs-base: 0.9375rem; /* 15px: body */
+  --fs-md: 1.0625rem; /* 17px: chart titles */
+  --fs-lg: 1.375rem; /* 22px: section titles */
+  --fs-xl: 1.75rem; /* 28px: KPI values */
+  --fs-hero: 2.25rem; /* 36px: headline sentence */
+  --lh-tight: 1.2;
+  --lh-body: 1.5;
+
+  /* space (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* shape */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --shadow-bar: 0 1px 0 var(--hairline);
+  --max-width: 1392px; /* 1440 - 2 x 24 */
+}

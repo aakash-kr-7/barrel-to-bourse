@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/events.schema.json",
+  "title": "events.json: accepted (and modified-then-accepted) events only, 12-18 for display",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "selection_rule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "$ref": "common.schema.json#/$defs/date"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_grade": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          "window_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "modified"
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "date",
+          "label",
+          "category",
+          "source_url",
+          "source_grade",
+          "window_id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "selection_rule",
+    "events"
+  ],
+  "additionalProperties": false
+}

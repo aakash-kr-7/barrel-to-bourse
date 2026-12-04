@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/decision_hedge.schema.json",
+  "title": "results/decision_hedge.json: walk-forward hedge test on the holdout, equal-notional C vs S vs U",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "pending"
+      ]
+    },
+    "portfolio": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "strategy": {
+            "enum": [
+              "U",
+              "S",
+              "B",
+              "C"
+            ]
+          },
+          "ann_vol": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "cvar5": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "max_dd": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "cost_drag": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "turnover": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          },
+          "avg_notional": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "strategy",
+          "ann_vol",
+          "cvar5",
+          "max_dd",
+          "cost_drag",
+          "turnover",
+          "avg_notional"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "diffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "comparison": {
+            "enum": [
+              "C-S",
+              "C-U"
+            ]
+          },
+          "metric": {
+            "enum": [
+              "ann_vol",
+              "cvar5",
+              "max_dd"
+            ]
+          },
+          "diff": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "comparison",
+          "metric",
+          "diff"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "confirmatory": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "yes",
+            "no",
+            "inconclusive",
+            "pending"
+          ]
+        },
+        "fact_id": {
+          "$ref": "common.schema.json#/$defs/nfact_id"
+        }
+      },
+      "required": [
+        "answer",
+        "fact_id"
+      ],
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "dates": {
+          "$ref": "common.schema.json#/$defs/date_array"
+        },
+        "U": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "S": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "B": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "C": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        }
+      },
+      "required": [
+        "dates",
+        "U",
+        "S",
+        "B",
+        "C"
+      ],
+      "additionalProperties": false
+    },
+    "hedge_ratio": {
+      "type": "object",
+      "properties": {
+        "months": {
+          "$ref": "common.schema.json#/$defs/date_array"
+        },
+        "S": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "B": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "C": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "stress_on": {
+          "type": "array",
+          "items": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "required": [
+        "months",
+        "S",
+        "B",
+        "C",
+        "stress_on"
+      ],
+      "additionalProperties": false
+    },
+    "cost_sensitivity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "enum": [
+              "low",
+              "base",
+              "high"
+            ]
+          },
+          "cvar5_diff_c_s": {
+            "$ref": "common.schema.json#/$defs/estimate"
+          }
+        },
+        "required": [
+          "scenario",
+          "cvar5_diff_c_s"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "_meta",
+    "status",
+    "portfolio",
+    "metrics",
+    "diffs",
+    "confirmatory",
+    "paths",
+    "hedge_ratio",
+    "cost_sensitivity"
+  ],
+  "additionalProperties": false
+}

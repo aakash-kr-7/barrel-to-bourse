@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/q3_tz_split.schema.json",
+  "title": "results/q3_tz_split.json: next-day overnight vs intraday regressions (HAC) and the FX lag -1 test",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "test": {
+            "enum": [
+              "tz_split",
+              "fx_lag_minus1"
+            ]
+          },
+          "y": {
+            "$ref": "common.schema.json#/$defs/index_id"
+          },
+          "component": {
+            "enum": [
+              "overnight",
+              "intraday",
+              "close_to_close"
+            ]
+          },
+          "x": {
+            "$ref": "common.schema.json#/$defs/factor_id"
+          },
+          "timing": {
+            "type": "string",
+            "minLength": 1
+          },
+          "beta": {
+            "type": "number"
+          },
+          "se": {
+            "type": "number"
+          },
+          "ci_lo": {
+            "type": "number"
+          },
+          "ci_hi": {
+            "type": "number"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "r2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fact_id": {
+            "$ref": "common.schema.json#/$defs/nfact_id"
+          }
+        },
+        "required": [
+          "test",
+          "y",
+          "component",
+          "x",
+          "timing",
+          "beta",
+          "se",
+          "ci_lo",
+          "ci_hi",
+          "n",
+          "r2",
+          "fact_id"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "_meta",
+    "rows"
+  ],
+  "additionalProperties": false
+}

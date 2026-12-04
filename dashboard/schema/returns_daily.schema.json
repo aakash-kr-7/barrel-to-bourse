@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/returns_daily.schema.json",
+  "title": "returns_daily.json: aligned in-sample daily log returns x 100 (TRI) + components + regime flags",
+  "type": "object",
+  "properties": {
+    "_meta": {
+      "$ref": "common.schema.json#/$defs/meta_block"
+    },
+    "unit": {
+      "const": "log return x 100"
+    },
+    "dates": {
+      "$ref": "common.schema.json#/$defs/date_array"
+    },
+    "columns": {
+      "type": "object",
+      "properties": {
+        "r_brent_usd": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "r_brent_inr": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "r_usdinr": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "r_n50": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "r_n500": {
+          "$ref": "common.schema.json#/$defs/num_array"
+        },
+        "r_n50_overnight": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "r_n50_intraday": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "r_n500_overnight": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "r_n500_intraday": {
+          "$ref": "common.schema.json#/$defs/nnum_array"
+        },
+        "regime_oil_trend": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          }
+        },
+        "regime_fx_trend": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          }
+        },
+        "regime_vol": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          }
+        },
+        "regime_shock_type": {
+          "type": "array",
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      },
+      "required": [
+        "r_brent_usd",
+        "r_brent_inr",
+        "r_usdinr",
+        "r_n50",
+        "r_n500",
+        "r_n50_overnight",
+        "r_n50_intraday",
+        "r_n500_overnight",
+        "r_n500_intraday",
+        "regime_oil_trend",
+        "regime_fx_trend",
+        "regime_vol",
+        "regime_shock_type"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "_meta",
+    "unit",
+    "dates",
+    "columns"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,181 @@
+/* Base element styles and the app-shell pieces the scaffold renders.
+   P06 extends this file; it does not restyle against DESIGN_SPEC.md. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+/* Numbers: Plex Mono in tables, axes, KPI values and IDs (.num); facts inside
+   prose keep the sans face with tabular figures (.fact). DESIGN_SPEC.md §3.4 */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.fact {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    "tnum" 1,
+    "lnum" 1;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: var(--sp-4);
+  top: var(--sp-4);
+  z-index: 100;
+  background: var(--surface);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.banner {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  padding: var(--sp-2) var(--sp-5);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.banner--fixture {
+  background: var(--fixture-bg);
+  color: var(--fixture-ink);
+}
+.banner--unfrozen {
+  background: var(--unfrozen-bg);
+  color: var(--unfrozen-ink);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  box-shadow: var(--shadow-bar);
+}
+.topbar__inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-5);
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.topbar__title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  margin: 0;
+}
+.topbar__asof {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.mode-badge {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-5) var(--sp-8);
+}
+
+.headline {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  padding: var(--sp-6) var(--sp-6) var(--sp-5);
+}
+.headline__sentence {
+  font-size: var(--fs-hero);
+  line-height: var(--lh-tight);
+  font-weight: 500;
+  max-width: 30ch;
+  margin: 0 0 var(--sp-4);
+  text-wrap: balance;
+}
+.headline__sentence .fact {
+  font-weight: 500;
+}
+.headline__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  align-items: center;
+  color: var(--ink-2);
+}
+.action-chip {
+  display: inline-flex;
+  gap: var(--sp-1);
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid currentColor;
+  color: var(--ink);
+}
+
+.footer {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--sp-5);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  border-top: 1px solid var(--hairline);
+}
+.error-box {
+  border: 1px solid var(--bad);
+  color: var(--bad);
+  padding: var(--sp-3);
+  background: var(--surface);
+}
+
+@media (max-width: 899px) {
+  .headline__sentence {
+    font-size: var(--fs-xl);
+  }
+  .headline {
+    padding: var(--sp-5) var(--sp-4);
+  }
+}
+
+@media print {
+  .topbar {
+    position: static;
+    box-shadow: none;
+  }
+  .banner--fixture,
+  .banner--unfrozen {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
