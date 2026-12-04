@@ -109,6 +109,11 @@ class StudyConfig:
     downside_model: MappingProxyType[str, Any]
     series: MappingProxyType[str, SeriesCfg]
     source_path: Path = field(compare=False)
+    # Optional protocol blocks added in P03 (CR-P03-02); empty mapping when absent.
+    anomaly: MappingProxyType[str, Any] = field(default_factory=lambda: MappingProxyType({}))
+    shock_type: MappingProxyType[str, Any] = field(default_factory=lambda: MappingProxyType({}))
+    robustness: MappingProxyType[str, Any] = field(default_factory=lambda: MappingProxyType({}))
+    descriptive: MappingProxyType[str, Any] = field(default_factory=lambda: MappingProxyType({}))
 
     def series_ids(self, role: str | None = None) -> tuple[str, ...]:
         return tuple(k for k, s in self.series.items() if role is None or s.role == role)
@@ -298,6 +303,13 @@ def parse_config(raw: dict[str, Any], source_path: Path) -> StudyConfig:
         if not isinstance(_req(raw, block, ""), dict):
             raise ConfigError(f"{block}: expected a mapping")
 
+    optional: dict[str, Any] = {}
+    for block in ("anomaly", "shock_type", "robustness", "descriptive"):
+        v = raw.get(block, {})
+        if not isinstance(v, dict):
+            raise ConfigError(f"{block}: expected a mapping")
+        optional[block] = _freeze(v)
+
     series = _series(_req(raw, "series", ""))
     for core in ("brent_usd", "usdinr", "brent_inr", "n50_tri", "n500_tri"):
         if core not in series:
@@ -320,6 +332,7 @@ def parse_config(raw: dict[str, Any], source_path: Path) -> StudyConfig:
         downside_model=_freeze(raw["downside_model"]),
         series=MappingProxyType(series),
         source_path=source_path,
+        **optional,
     )
 
 

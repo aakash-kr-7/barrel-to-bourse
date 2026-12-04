@@ -145,3 +145,6 @@ Desktop.ini
 /data/final/outlier_log.csv
 /data/final/crude_rupee_nifty_dataset.xlsx
 /build/results/kpi_levels.parquet
+
+# --- Added in P03: row-level decision outputs (restricted values) ------------
+/build/results/decision/*/local/

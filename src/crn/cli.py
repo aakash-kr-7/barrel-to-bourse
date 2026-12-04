@@ -128,9 +128,74 @@ def analysis() -> None:
 
 
 @app.command()
-def decision() -> None:
-    """Run the decision layer (shock study, hedge test, downside model)."""
-    _pending("P07")
+def decision(
+    phase: Annotated[
+        str,
+        typer.Option(
+            "--phase",
+            help=(
+                "development (reads data <= split.dev_end only) or holdout. The holdout phase "
+                "refuses to run unless the seal is signed (status sealed_frozen), "
+                "methodology_frozen.md matches its hash, the protocol-frozen tag exists, "
+                "`crn verify code-hash --against-seal` passes, the decision sections of "
+                "study.yaml match the seal and CRN_UNSEAL=I_HAVE_H2_SIGNOFF is set."
+            ),
+        ),
+    ] = "development",
+    calibrate_only: Annotated[
+        bool, typer.Option("--calibrate-only", help="Print the development calibration and exit.")
+    ] = False,
+) -> None:
+    """Run the decision layer (shock study, hedge test, downside model, replay) [D-072]."""
+    from crn.config import load_config
+    from crn.decision import calibrate as cal_mod
+    from crn.decision.data import load as load_decision
+    from crn.decision.runner import CalibrationMismatch, run_phase
+    from crn.guard import HoldoutSealError
+
+    if phase not in ("development", "holdout"):
+        console.print("[red]--phase must be development or holdout[/red]")
+        raise typer.Exit(2)
+    cfg = load_config()
+    if phase == "holdout":
+        from crn.verify.codehash import check_against_seal
+
+        ok, msg = check_against_seal()
+        if not ok:
+            console.print(f"[red]holdout refused[/red]: {msg}", highlight=False)
+            raise typer.Exit(1)
+    try:
+        data = load_decision(phase, cfg=cfg)  # type: ignore[arg-type]
+        if calibrate_only:
+            console.print_json(json.dumps(cal_mod.compute(data, cfg), default=str))
+            return
+        res = run_phase(phase, data=data, cfg=cfg)  # type: ignore[arg-type]
+    except (HoldoutSealError, CalibrationMismatch) as e:
+        console.print(f"[red]decision {phase} refused[/red]: {e}", highlight=False)
+        raise typer.Exit(1) from e
+    g = res["shock_study"]["gate"]
+    console.print(
+        f"decision {phase}: eval {res['eval_start'].date()}..{res['eval_end'].date()}; "
+        f"shock gate {g['outcome']}; {len(res['fact_ids'])} facts staged; "
+        f"results in build/results/decision/{phase}/"
+    )
+
+
+def decision_all() -> None:
+    """`crn all` stage: development phase always; holdout only once the seal is signed.
+
+    Before H2 the seal status is not sealed_frozen and the holdout is skipped with a
+    message. After H2, `crn all` runs the holdout phase too and therefore needs
+    CRN_UNSEAL=I_HAVE_H2_SIGNOFF in the environment (it fails loudly otherwise).
+    """
+    from crn.guard import read_seal
+
+    decision(phase="development", calibrate_only=False)
+    status = read_seal(paths.HOLDOUT_SEAL_JSON).get("status")
+    if status != "sealed_frozen":
+        console.print(f"decision holdout skipped: seal status {status!r} (awaiting H2 sign-off)")
+        return
+    decision(phase="holdout", calibrate_only=False)
 
 
 @app.command()
@@ -279,6 +344,24 @@ def verify_identity() -> None:
     console.print(f"identity: {n} rows, max |residual| {worst:.2e} <= {IDENTITY_TOL:g}")
 
 
+@verify_app.command("code-hash")
+def verify_code_hash(
+    against_seal: Annotated[
+        bool, typer.Option("--against-seal", help="Fail unless the hash equals holdout_seal.json.")
+    ] = False,
+) -> None:
+    """SHA-256 over src/crn/stats/ and src/crn/decision/ (sorted paths, LF-normalised) [D-072]."""
+    from crn.verify.codehash import check_against_seal, decision_code_sha256
+
+    if not against_seal:
+        console.print(decision_code_sha256())
+        return
+    ok, msg = check_against_seal()
+    console.print(msg if ok else f"[red]{msg}[/red]", highlight=False)
+    if not ok:
+        raise typer.Exit(1)
+
+
 @verify_app.command("parity")
 def verify_parity() -> None:
     """JavaScript-vs-Python correlation parity on preset ranges."""
@@ -307,7 +390,7 @@ STAGES: list[tuple[str, Callable[[], None]]] = [
     ("data", data),
     ("align", align),
     ("analysis", analysis),
-    ("decision", decision),
+    ("decision", decision_all),
     ("facts", facts_merge),
     ("ai", ai),
     ("dashboard", dashboard),

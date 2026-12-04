@@ -1,0 +1,18 @@
+{
+  "anomaly": {
+    "per_pair": {
+      "r_brent_inr__r_n500_tri": 3.583310425155031,
+      "r_brent_inr__r_n50_tri": 3.603156155558663,
+      "r_brent_usd__r_n500_tri": 3.612804919901689,
+      "r_brent_usd__r_n50_tri": 3.677633735942745,
+      "r_usdinr__r_n500_tri": 3.077388840348175,
+      "r_usdinr__r_n50_tri": 3.080241781355424
+    },
+    "threshold": 3.677633735942745
+  },
+  "shock_type": {
+    "n": 1779,
+    "oil_deadband": 0.4773216169069315,
+    "vix_deadband": 1.461961425197504
+  }
+}

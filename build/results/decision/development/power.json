@@ -1,0 +1,12 @@
+{
+  "baseline_loss_rate": 0.1342512908777969,
+  "dev_days_per_year": 236.8317137809187,
+  "dev_mean_episode_size": 1.6140350877192982,
+  "dev_trigger_rate": 0.05013623978201635,
+  "expected_holdout_days": 687.9628975265017,
+  "expected_holdout_episodes": 21.36996466431095,
+  "expected_holdout_trigger_days": 34.49187279151943,
+  "mde_pp_80pct_power": 22.286526109606385,
+  "p_at_least_min_episodes": 0.9382399539375619,
+  "power_at_min_rd": 0.17824452077982794
+}

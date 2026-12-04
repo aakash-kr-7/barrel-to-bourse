@@ -1,0 +1,19 @@
+{
+  "selected": {
+    "end": "2020-04-08",
+    "episode": 27,
+    "losses_n50": 0,
+    "losses_n500": 0,
+    "max_magnitude": 49.955237914164286,
+    "max_magnitude_date": "2020-04-03",
+    "mean_outcome_n50": 4.472128409732912,
+    "mean_outcome_n500": 5.019156842878781,
+    "n_days": 2,
+    "start": "2020-04-03",
+    "year": 2020
+  },
+  "window": [
+    "2020-04-03",
+    "2020-04-17"
+  ]
+}

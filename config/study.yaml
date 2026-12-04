@@ -48,16 +48,130 @@ bootstrap:
   block_length: auto_politis_white  # Politis-White (2004) automatic block length
   ci: 0.95
 
-regimes:                            # point-in-time regime definitions (P04 freezes)
+regimes:                            # point-in-time regime definitions, flags use data <= t-1 [D-056]
   oil_trend_window: 60
   fx_trend_window: 60
   vol_window: 20
-  vol_threshold: expanding_median   # uses data <= t only
+  vol_threshold: expanding_median   # uses data <= t-1 only [D-056]
   vol_index: nifty50
 
-shock_study: {placeholder: true}    # P04 fills it
-hedge: {placeholder: true}          # P04 fills it
-downside_model: {placeholder: true} # P04 fills it
+# -----------------------------------------------------------------------------
+# PROTOCOL (frozen with docs/methodology_frozen.md; the decision code reads
+# these values, and the holdout run recomputes every `calibrated` value from
+# the development sample and stops if it differs) [D-072].
+# -----------------------------------------------------------------------------
+
+shock_study:                        # confirmatory experiment 1 [D-060, D-061, D-062]
+  primary_index: n500               # gate is evaluated on Nifty 500; Nifty 50 reported [D-059]
+  indices: [n500, n50]
+  quantile: 0.95                    # trigger: return >= dev-sample quantile [D-060]
+  robustness_quantiles: [0.90, 0.975]
+  triggers:                         # the first is the only headline-eligible trigger [D-060]
+    primary: {series: r_brent_inr, direction: up}
+    brent_usd: {series: r_brent_usd, direction: up}
+    usdinr: {series: r_usdinr, direction: up}       # rupee weakening
+    joint: {series: [r_brent_usd, r_usdinr], direction: up}  # both >= own threshold
+  horizon_sessions: 5               # outcome open(t+1) -> close(t+5) on native NSE sessions [D-015, D-060]
+  loss_threshold_pct: -2.0          # simple return <= -2.0 % is a loss event [D-060]
+  secondary_loss_quantile: 0.10     # secondary event: below the dev 10th percentile of the outcome
+  episode_max_gap_sessions: 4       # triggers whose windows overlap (start gap <= 4) form one episode [D-061]
+  baseline_block_sessions: 5        # baseline days are resampled in blocks of 5 sessions [D-061]
+  gate:                             # holdout evidence gate [D-062]
+    min_episodes: 15
+    min_rd_pp: 10.0
+    ci_lower_gt_pp: 0.0
+  calibrated:                      # from the development run; recomputed and checked before any holdout read [D-072]
+    loss_q10:
+      n50: -2.392451904899293
+      n500: -2.403633584392544
+    thresholds:
+      r_brent_inr_q90: 2.653511137988331
+      r_brent_inr_q95: 3.877373182783749
+      r_brent_inr_q975: 4.98089242297655
+      r_brent_usd_q90: 2.639256933704135
+      r_brent_usd_q95: 3.8529169205137896
+      r_brent_usd_q975: 4.642083419040806
+      r_usdinr_q90: 0.36639164482088293
+      r_usdinr_q95: 0.505947085991868
+      r_usdinr_q975: 0.6564788974618512
+
+hedge:                              # confirmatory experiment 2 [D-063, D-064]
+  portfolios: [n500_tri, n50_tri]
+  primary_portfolio: n500_tri
+  futures_proxy: n50_pri            # Nifty 50 futures proxied by the price index (no basis, no carry)
+  beta_window: 252                  # trailing native sessions ending the session before month-end
+  h_on: 1.0                         # C hedges the full walk-forward beta when the stress state is ON
+  stress:
+    fx_window: 20                   # trailing aligned-session USD/INR log return
+    fx_quantile: 0.90               # ON if that return >= dev-sample P90 ...
+    trigger_lookback_sessions: 5    # ... OR a primary shock trigger on any of the last 5 aligned sessions
+  cvar_alpha: 0.05
+  cvar_horizon_sessions: 5
+  bootstrap_block_sessions: 10      # stationary bootstrap of daily strategy returns [D-066]
+  costs:                            # STT from config/stt_schedule.csv; the rest are ASSUMPTIONS [D-064]
+    stt_schedule: config/stt_schedule.csv
+    non_stt_bps_per_side: {low: 1.0, base: 2.5, high: 5.0}
+    scenario: base
+  calibrated:                      # from the development run; recomputed and checked before any holdout read [D-072]
+    fx20_threshold: 2.150718651675957
+    s_bar:
+      n500_tri: 0.25695595604392285
+      n50_tri: 0.2620367725118902
+
+downside_model:                     # confirmatory experiment 3 [D-065]
+  target_indices: [n500, n50]
+  primary_index: n500
+  features: [brent_usd_ret_1, brent_usd_ret_5, brent_usd_ret_20,
+             usdinr_ret_1, usdinr_ret_5, usdinr_ret_20, equity_rvol_20]
+  baseline_feature: equity_rvol_20  # the vol-only logistic baseline
+  c_grid: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+  cv: {n_splits: 5, gap_sessions: 5, min_train_fraction: 0.4, score: log_loss}
+  calibration_bins: 10
+  bootstrap_block_sessions: 10      # [D-066]
+  calibrated:                      # from the development run; recomputed and checked before any holdout read [D-072]
+    n50:
+      base_rate: 0.12643051771117167
+      c_full: 0.001
+      c_vol: 0.001
+    n500:
+      base_rate: 0.13460490463215258
+      c_full: 0.001
+      c_vol: 0.001
+
+anomaly:                            # rolling-correlation anomaly rule [D-055]
+  window: 60
+  min_reference: 250
+  target_false_alarm_rate: 0.01     # per session, under the stationary null
+  sims: 200
+  pairs: [[r_brent_usd, r_n50_tri], [r_usdinr, r_n50_tri], [r_brent_inr, r_n50_tri],
+          [r_brent_usd, r_n500_tri], [r_usdinr, r_n500_tri], [r_brent_inr, r_n500_tri]]
+  calibrated:                      # from the development run; recomputed and checked before any holdout read [D-072]
+    threshold: 3.677633735942745
+
+shock_type:                         # H3 classifier [D-058]
+  oil_series: r_brent_usd
+  vix_series: r_vix                 # local-only input [D-027]
+  deadband_quantile: 0.20
+  window: 60
+  min_classified: 20
+  calibrated:                      # from the development run; recomputed and checked before any holdout read [D-072]
+    oil_deadband: 0.4773216169069315
+    vix_deadband: 1.461961425197504
+
+robustness:                         # pre-declared battery [D-071]
+  ex_covid: [2020-02-15, 2020-06-30]
+  pre_2026_end: 2025-12-31
+  winsor: [0.01, 0.99]
+  holdout_start_sensitivity: 2023-01-01
+  quantiles: [0.90, 0.975]
+  usdinr_alternative: usdinr_fred   # DEXINUS timestamp sensitivity
+
+descriptive:                        # descriptive layer settings [D-053, D-069]
+  hac_rule: newey_west_1994         # L = floor(4 (n/100)^(2/9))
+  q5_frequencies: [daily, weekly, monthly]
+  rolling_beta_window: 252
+  oos_min_train: 252
+  hypothesis_index: n500_tri        # H1-H6 are scored on Nifty 500 TRI; Nifty 50 reported [D-059]
 
 # Canonical series. Timestamps per global invariant 15; sign conventions per invariant 3.
 series:

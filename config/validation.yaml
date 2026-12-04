@@ -15,9 +15,9 @@ bounds:                      # [low, high] in the series' own unit [D-034]
   usdinr: [60, 110]
   usdinr_fred: [60, 110]
   n50_pri: [5000, 40000]     # index points
-  n50_tri: [5000, 40000]
+  n50_tri: [5000, 60000]    # cap raised from 40,000 [D-048 supersedes D-034]
   n500_pri: [4000, 40000]
-  n500_tri: [4000, 40000]
+  n500_tri: [4000, 60000]   # cap raised from 40,000 [D-048 supersedes D-034]
   usd_broad: [80, 160]       # index, Jan 2006 = 100 (no prompt default; set from Board history)
   vix: [5, 100]              # index points (local only)
 
