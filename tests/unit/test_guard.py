@@ -110,10 +110,13 @@ def test_bad_phase(frame: pd.DataFrame) -> None:
 
 
 def test_initial_seal_blocks_holdout(frame: pd.DataFrame) -> None:
-    # The real repository seal is never sealed_frozen before H2: sealed_unfrozen
-    # until the protocol freeze, then frozen_awaiting_signoff (D-072, CR-P03-07).
-    with pytest.raises(guard.HoldoutSealError, match="sealed_unfrozen|frozen_awaiting_signoff"):
-        guard.load_for_decision(frame, "holdout", env=OK_ENV)
+    # The real repository seal blocks the holdout in every state: before H2 by its
+    # status (sealed_unfrozen, then frozen_awaiting_signoff; D-072, CR-P03-07), and
+    # after H2 (sealed_frozen) without CRN_UNSEAL. env={} so this test can never
+    # perform a real unseal and write an event into the repository seal.
+    blocked = "sealed_unfrozen|frozen_awaiting_signoff|CRN_UNSEAL"
+    with pytest.raises(guard.HoldoutSealError, match=blocked):
+        guard.load_for_decision(frame, "holdout", env={})
 
 
 def test_holdout_all_conditions_met(frame: pd.DataFrame, tmp_path: Path) -> None:
