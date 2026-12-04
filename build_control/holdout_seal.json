@@ -6,6 +6,6 @@
   "decision_config_hash": "606153c721d25a6868c510029f04238f18da3f997f3768f945dcf24c09708478",
   "decision_code_sha256": "d230540716c2e3184f76412f89550cf429c0d44c703aadee300ebe3787c81f7d",
   "frozen_at": "2026-12-04T21:39:18+05:30",
-  "commit": null,
+  "commit": "16149c46ec9295a2dbdc1e2e27d712b51bc46b73",
   "events": []
 }
