@@ -110,8 +110,9 @@ def test_bad_phase(frame: pd.DataFrame) -> None:
 
 
 def test_initial_seal_blocks_holdout(frame: pd.DataFrame) -> None:
-    # The real repository seal starts as sealed_unfrozen.
-    with pytest.raises(guard.HoldoutSealError, match="sealed_unfrozen"):
+    # The real repository seal is never sealed_frozen before H2: sealed_unfrozen
+    # until the protocol freeze, then frozen_awaiting_signoff (D-072, CR-P03-07).
+    with pytest.raises(guard.HoldoutSealError, match="sealed_unfrozen|frozen_awaiting_signoff"):
         guard.load_for_decision(frame, "holdout", env=OK_ENV)
 
 
@@ -191,4 +192,4 @@ def test_repo_seal_file_is_initial_state() -> None:
 
     seal = json.loads(paths.HOLDOUT_SEAL_JSON.read_text(encoding="utf-8"))
     assert seal["dev_end"] == "2023-12-31"
-    assert seal["status"] in ("sealed_unfrozen", "sealed_frozen")
+    assert seal["status"] in ("sealed_unfrozen", "frozen_awaiting_signoff", "sealed_frozen")
