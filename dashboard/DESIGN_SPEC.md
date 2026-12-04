@@ -225,6 +225,7 @@ Banned words anywhere in the UI: proves, causes, caused by, drives, guaranteed, 
   - Every recomputed number is chart data with an explore marker (`data-explore="true"`). It is never a fact and never carries `data-fact-id`.
   - Recomputed betas show "OLS point estimate; HAC intervals are in the signed-off view."
   - Recomputed correlations show the Fisher CI and n.
+  - Disable the shock-type filter and show “Daily shock-type data is unavailable. See Regimes for bucket-level results.” The signed-off Regimes section retains its shock-type panel [D-058, D-088].
   - Sections built only from frozen analyses (Q5 tables, regimes, decision tests, data notes) stay on signed-off values and show the note "Signed-off result (full sample); not recomputed for the selected period."
   - The headline, commentary and playbook **never** change and never show explore values.
 - **Insufficient data.** The engine returns `{kind: "insufficient", message}`. The chart area shows the message in `--ink-2` on the surface, with the n and the minimum (for example "Not enough data for a correlation: 12 observations in this selection; at least 20 needed."). The chart is never blank, and no NaN appears.
@@ -357,7 +358,7 @@ Nifty 500     +0.04    −0.27    +0.97        —
   3. the lines;
   4. event pins: vertical hairlines at `events.json` dates with a small numbered circle at the top (numbers are the event order, whitelisted as list ordinals).
 - **Pin tooltip:** "<label> (<date>), <category>. Coincident with this period; not a stated cause. Source: <source_url as text> (grade <A|B|C>)". Grade C pins say "context". There are no live links offline; the URL is shown as selectable text.
-- **Regime ribbon underneath** (24px tall, same x-axis): four thin rows (oil trend, rupee trend, volatility, shock type) coloured by state with neutral greys and hatch for the second state. They are not series colours; each row is labelled at the left.
+- **Regime ribbon underneath** (24px tall, same x-axis): three thin rows (oil trend, rupee trend, volatility) coloured by state with neutral greys and hatch for the second state. They are not series colours; each row is labelled at the left.
 - **Zoom:** a dataZoom slider under the ribbon; the default view is the full sample. Explore filters the x-range and recomputes with `rollingCorr` on the selected returns, so a window needs full data inside the range (insufficient message otherwise).
 - **Takeaway title template:** "The 60-day correlation of <pair> has ranged from <q2.rolling60_min.daily.<pair>.full> to <q2.rolling60_max.daily.<pair>.full>" when both facts exist (engine_api.md guarantees them for Brent (USD) and Nifty 500); otherwise "The 60-day correlation of <pair> since 2016".
 - **How to read:** "Each point is the correlation over the previous 60 trading days. The shaded band is its 95% interval; where it crosses zero the link is not distinguishable from none. Amber areas are statistically unusual stretches found by a rule fixed in advance. Pins mark verified events that happened at the same time; they are not claimed as causes."
@@ -444,8 +445,8 @@ Nifty 500     +0.04    −0.27    +0.97        —
   - Forbes–Rigobon-adjusted ρ (hollow dot, high-volatility state only, where the adjustment applies);
   - in a second column of the same panel, β with CI (square).
   - State labels are text at the left ("High volatility", "Low volatility"), never colour alone.
-- **Under each panel:** "Difference (high − low): ρ <fact> (p <fact>); β <fact> (p <fact>)."
-- **Fixed note:** "Correlations rise mechanically when markets are volatile; the adjusted correlation and the beta remove most of that effect, so compare those."
+- **Under each panel:** "State difference: ρ <fact> (p <fact>), β <fact> (p <fact>)." Name the two states in subtraction order.
+- **Fixed note:** "A change in source variance can change the correlation even when the slope is stable. Compare the slopes and their intervals. The adjusted correlation shows sensitivity to the Forbes–Rigobon assumptions."
 - **H3 strip:** demand-dominated vs supply-dominated days, ρ with CIs and the difference (`h3.*`).
 - **H6 strip:** crude beta CY2022 vs CY2026 to the cutoff (`regime.h6.*`, `h6.abs_beta_diff.*`).
 - **Explore:** signed-off with the note.

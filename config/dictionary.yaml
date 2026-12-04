@@ -265,6 +265,12 @@ files:
     kind: vix_local
     frequency: daily, aligned common trading dates
     columns: [date, in_sample, vix, vix_missing, r_vix, src_vix]
+  data/final/local/regime_shock_type.parquet:
+    title: Daily crude shock classification and trailing share (local only, excluded from distribution)
+    kind: shock_local
+    frequency: daily, aligned common trading dates
+    optional: true
+    columns: [date, shock_type, demand_share, demand_regime]
   build/results/kpi_levels.parquet:
     title: KPI support table
     kind: kpi
@@ -306,6 +312,24 @@ columns:
       xbom: {description: "Date on which NSE and XBOM sessions differ"}
       gaps: {description: "Date of the SOURCE_GAP absence"}
       outliers: {description: "Date of the flagged return (end of the return), or the last date of a stale run"}
+  shock_type:
+    description: Same-session oil and VIX shock classification
+    unit: label
+    derivation: Demand for opposing log-return signs and supply for equal signs outside the development dead bands
+    missing: Flat when an input is missing or inside a dead band
+    decisions: D-058, D-088
+  demand_share:
+    description: Share of demand days among classified days in the trailing window
+    unit: fraction
+    derivation: Trailing demand share calculated from daily labels through the current date
+    missing: Empty before the configured minimum number of classified observations
+    decisions: D-058, D-088
+  demand_regime:
+    description: Demand bucket indicator known before the current aligned session
+    unit: flag
+    derivation: One when prior-session demand share is at least one half and zero otherwise
+    missing: Empty when the prior-session share is undefined
+    decisions: D-056, D-058, D-088
   in_sample:
     description: "True if analysis_start (2016-04-01) <= date <= analytical cutoff (build/results/cutoffs.json)"
     unit: boolean

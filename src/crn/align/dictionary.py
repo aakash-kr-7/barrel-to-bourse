@@ -195,7 +195,8 @@ def coverage_problems(spec: dict[str, Any], actual: dict[str, list[str]]) -> lis
             problems.append(f"{file}: final file missing from dictionary.yaml")
             continue
         if file not in actual:
-            problems.append(f"{file}: listed in dictionary.yaml but not produced")
+            if not files[file].get("optional", False):
+                problems.append(f"{file}: listed in dictionary.yaml but not produced")
             continue
         want, got = files[file]["columns"], actual[file]
         if want != got:

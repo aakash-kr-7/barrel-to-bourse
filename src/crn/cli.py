@@ -17,6 +17,8 @@ from rich.console import Console
 from rich.table import Table
 
 from crn import paths
+from crn.analysis.runner import analysis_app
+from crn.analysis.runner import run as analysis
 from crn.logging_utils import get_logger, now_ist
 
 console = Console()
@@ -31,6 +33,7 @@ verify_app = typer.Typer(help="Verification gates.", no_args_is_help=True)
 facts_app = typer.Typer(help="Fact Registry: merge staging files and freeze facts.json.")
 app.add_typer(verify_app, name="verify")
 app.add_typer(facts_app, name="facts")
+app.add_typer(analysis_app, name="analysis")
 
 
 def _pending(pass_id: str) -> None:
@@ -119,12 +122,6 @@ def align() -> None:
         f"identity max |residual| {b.identity_max:.1e}; {len(b.outliers.log)} outlier-log rows; "
         f"{len(b.written)} files written"
     )
-
-
-@app.command()
-def analysis() -> None:
-    """Run the Q1-Q5 analytics, regimes, controls and robustness checks."""
-    _pending("P05")
 
 
 @app.command()

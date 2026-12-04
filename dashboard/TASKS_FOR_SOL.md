@@ -17,7 +17,7 @@ Work top to bottom. Tick each item in the P06 pass log with its evidence: the co
    - *Accept:* `grep` finds no hex colour outside `tokens.css` and `theme.ts`; Vitest covers each chart formatter, including the U+2212 minus.
 2. **Chart wrapper** `src/charts/base.ts` (DESIGN_SPEC.md §7.1). It covers the tree-shaken ECharts modules, the SVG renderer, theme, resize, dispose, takeaway title, source line, "Show data table" toggle and `role="img"` with `aria-label`.
    - *Accept:* the bundle contains no unused chart types (`npx vite build` size report: JS ≤ 1.2 MB); a jsdom test mounts and disposes a chart without leaks (no listener left).
-3. **State.** Filter state with defaults from `src/state/mode.ts`; `src/state/presets.ts` drives the preset select; URL hash read and write (§5.2); mode derived through `isExplore`.
+3. **State.** Filter state with defaults from `src/state/mode.ts`; `src/state/presets.ts` drives the preset select; URL hash read and write (§5.2); mode derived through `isExplore`. Disable the shock-type filter in explore mode and show the availability note from the contract [D-088].
    - *Accept:* Vitest hash round trip for all presets and a custom range; an invalid hash falls back with a notice.
 4. **Shell.** Banners (fixture, unfrozen, placeholders), the sticky top bar with all controls (§5.2), the explore label with Reset (§5.4), and the footer with sha256, n facts, build time and commit.
    - *Accept:* a jsdom test shows that changing the period shows the exact label text and Reset restores the defaults; a keyboard-only screenshot shows the focus ring on each control.
@@ -34,7 +34,7 @@ Each section gets: h2 question, subtitle, "How to read" panel text exactly as sp
    - *Accept:* every card value has `data-fact-id`; in explore the strip says "within selected period".
 8. §6.3 Heatmap: stepped scale, hatch with "(n.s.)", tooltip text, crude and frequency toggles, FY caveat, explore recompute.
    - *Accept:* screenshot; the FY caveat is visible; a 5-session explore shows "—" cells with the message.
-9. §6.4 Rolling: window and pair selectors, Fisher band, holdout shading, anomaly shading, event pins with tooltips, regime ribbon, slider, explore recompute.
+9. §6.4 Rolling: window and pair selectors, Fisher band, holdout shading, anomaly shading, event pins with tooltips, three-row regime ribbon (oil, rupee and volatility), slider, explore recompute.
    - *Accept:* pins equal `events.json` length; the holdout label shows; no dual axis.
 10. §6.5 Lead-lag: bars, family-wise band, pointwise outline, the k = +1 callout with the "three clocks" text verbatim, and the overnight/intraday panel. Explore hides the family-wise band with its note.
 11. §6.6 Q5: model table, Wald line, coefficient chart with shapes, variance bar, rolling-beta small multiples.

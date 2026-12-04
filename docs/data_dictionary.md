@@ -27,6 +27,7 @@ flagged where the missing-value policy says so.
 | `data/final/source_gap_explanations.csv` | Every SOURCE_GAP absence with its explanation | event (one row per date x series) | 5 |
 | `data/final/outlier_log.csv` | Outlier and stale-run audit | event (one row per flag) | 19 |
 | `data/final/local/dataset_daily_vix.csv` | VIX on the aligned dates (local only, never distributed) | daily, aligned common trading dates | 6 |
+| `data/final/local/regime_shock_type.parquet` | Daily crude shock classification and trailing share (local only, excluded from distribution) | daily, aligned common trading dates | 4 |
 | `build/results/kpi_levels.parquet` | KPI support table | snapshot (one row per series) | 9 |
 | `data/final/data_dictionary.csv` | This data dictionary | one row per file x column | 13 |
 | `xlsx:sources` | Excel sheet 'sources' (from config/sources.yaml) | one row per raw series | 12 |
@@ -461,6 +462,17 @@ VIX on the aligned dates (local only, never distributed). Frequency: daily, alig
 | `vix_missing` | True where Cboe has no VIX close on the aligned date (US holiday) | boolean | derived (this project) | vix is NaN | never missing | D-046 |
 | `r_vix` | Daily log return of VIX x 100 between consecutive aligned rows Clock: US closing index value; session schedule governs. Sign: + return = implied volatility rises | log return x 100 | Cboe Global Markets; VIX; `data/raw/controls/local/VIX_*.csv` | 100 * ln(vix_t / vix_prev) on consecutive aligned rows; NaN if either is missing | NaN where either VIX level is missing; never filled | D-027, D-046 |
 | `src_vix` | Provenance of vix: raw file path (relative to data/raw) and 1-based source row, as file#row Clock: US closing index value; session schedule governs. | text | Cboe Global Markets; VIX; `data/raw/controls/local/VIX_*.csv` | source_file + '#' + source_row from the interim table; the file's SHA-256 is in data/raw/manifest.csv | Empty string where the control has no observation on the date | D-027, D-046 |
+
+## `data/final/local/regime_shock_type.parquet`
+
+Daily crude shock classification and trailing share (local only, excluded from distribution). Frequency: daily, aligned common trading dates.
+
+| Field | Description | Unit | Source | Derivation | Missing values | Decisions |
+|---|---|---|---|---|---|---|
+| `date` | Calendar date of the observation (IST trade date for Indian series) | ISO date | derived (this project) | Native observation date as published; no time-zone shift [D-003] | never missing | D-003 |
+| `shock_type` | Same-session oil and VIX shock classification | label | derived (this project) | Demand for opposing log-return signs and supply for equal signs outside the development dead bands | Flat when an input is missing or inside a dead band | D-058, D-088 |
+| `demand_share` | Share of demand days among classified days in the trailing window | fraction | derived (this project) | Trailing demand share calculated from daily labels through the current date | Empty before the configured minimum number of classified observations | D-058, D-088 |
+| `demand_regime` | Demand bucket indicator known before the current aligned session | flag | derived (this project) | One when prior-session demand share is at least one half and zero otherwise | Empty when the prior-session share is undefined | D-056, D-058, D-088 |
 
 ## `build/results/kpi_levels.parquet`
 

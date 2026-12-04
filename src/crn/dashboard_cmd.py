@@ -36,7 +36,7 @@ FIXTURE_SCRIPT = paths.DASHBOARD_DIR / "fixtures" / "make_fixture.py"
 DIST_HTML = paths.DASHBOARD_DIR / "dist" / "index.html"
 
 dashboard_app = typer.Typer(
-    help="Single-file dashboard: build, validate, fixture (export is added in P05).",
+    help="Single-file dashboard: export data, validate, build and regenerate the fixture.",
     no_args_is_help=True,
 )
 
@@ -143,11 +143,22 @@ def fixture_cmd() -> None:
         _fail(e)
 
 
-def dashboard_stage() -> None:
-    """`crn all` stage: build on exported data when it exists, else say so and skip."""
-    if not (paths.DASHBOARD_DATA_DIR / "meta.json").exists():
-        console.print(
-            "dashboard: no exported data in build/dashboard_data yet (export: P05); skipped"
-        )
+@dashboard_app.command("export")
+def export_cmd() -> None:
+    """Export and validate the real facts, aligned series and result tables."""
+    from crn.analysis.runner import run
+    from crn.export.dashboard_data import export
+
+    try:
+        run("scorecard")
+        out = export()
+    except (DashboardError, ValueError, FileNotFoundError) as e:
+        _fail(e)
         return
+    console.print(f"dashboard export: {out.relative_to(paths.ROOT).as_posix()}")
+
+
+def dashboard_stage() -> None:
+    """`crn all` stage: validate and export fresh data before building."""
+    export_cmd()
     build_cmd(fixture=False, data_dir=None)

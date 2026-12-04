@@ -155,3 +155,14 @@ Desktop.ini
 # evaluator package. The synthetic fixture (dashboard/fixtures/out/) stays tracked.
 /dashboard/dist/
 /build/dashboard_data/
+
+# P05 generated descriptive results and local rendered checks [D-039, D-085]
+/build/results/q[1-5]/
+/build/results/regimes/
+/build/results/controls/
+/build/results/robustness/
+/build/results/hypotheses.parquet
+/build/results/hypotheses_h1b.json
+/build/rendered/
+/build/rendered_check/
+/build/facts/facts.json
