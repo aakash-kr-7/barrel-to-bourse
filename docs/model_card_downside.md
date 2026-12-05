@@ -1,6 +1,8 @@
 {%- set H = "decision.holdout." -%}
 {%- set skill = fv(H ~ "downside_verdict_code.n500.holdout") -%}
 {%- macro coef(feat) -%}{{ f(H ~ "downside_coef.n500." ~ feat) }}{%- endmacro -%}
+{%- macro side(feat) -%}{%- set i = H ~ "downside_coef.n500." ~ feat -%}{% if lo(i) > 0 %}above zero{% elif hi(i) < 0 %}below zero{% else %}includes zero{% endif %}{%- endmacro -%}
+{%- macro sign(feat) -%}{% if fv(H ~ "downside_coef.n500." ~ feat) > 0 %}+{% elif fv(H ~ "downside_coef.n500." ~ feat) < 0 %}−{% else %}0{% endif %}{%- endmacro -%}
 # Model card: next-week downside-risk model
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
@@ -48,10 +50,10 @@ dollar index (its point-in-time release cannot be reconstructed).
   fitted inside each training window.
 * The penalty was chosen inside development only by expanding-window
   time-series cross-validation with a 5-session gap between training and test
-  windows and mean log loss as the score; ties go to the stronger penalty. The
-  chosen inverse penalty was {{ f("protocol.downside_c.cv.n500.full") }} for the
-  full model and {{ f("protocol.downside_c.cv.n500.vol_only") }} for the
-  volatility-only baseline, the strongest penalty on the grid.
+  windows and mean log loss as the score; ties go to the stronger penalty. Both
+  the full model and the volatility-only baseline chose the strongest penalty
+  on the grid (the smallest inverse penalty C; facts
+  `protocol.downside_c.cv.n500.full` and `protocol.downside_c.cv.n500.vol_only`).
 * Baselines: the development loss rate (climatology) and a volatility-only
   logistic model chosen the same way.
 * Development reference: the out-of-fold Brier skill score against the
@@ -61,18 +63,16 @@ dollar index (its point-in-time release cannot be reconstructed).
 ## Fitted coefficients (standardised, development fit)
 
 Each coefficient is the change in log-odds of a loss per standard deviation of
-the feature. Intervals come from a stationary block bootstrap of development
-rows (descriptive).
+the feature, shown to two decimals; the strong penalty makes all of them small.
+Intervals come from a stationary block bootstrap of development rows
+(descriptive); exact values and bounds are in
+`build/results/decision/holdout/downside_coefficients.parquet`.
 
-| Feature | Coefficient |
-|---|---|
-| Brent-USD, 1-session sum | {{ coef("brent_usd_ret_1") }} |
-| Brent-USD, 5-session sum | {{ coef("brent_usd_ret_5") }} |
-| Brent-USD, 20-session sum | {{ coef("brent_usd_ret_20") }} |
-| USD/INR, 1-session sum | {{ coef("usdinr_ret_1") }} |
-| USD/INR, 5-session sum | {{ coef("usdinr_ret_5") }} |
-| USD/INR, 20-session sum | {{ coef("usdinr_ret_20") }} |
-| Equity volatility, 20-session | {{ coef("equity_rvol_20") }} |
+| Feature | Sign | Coefficient | Bootstrap interval |
+|---|---|---|---|
+{% for feat, label in (("brent_usd_ret_1", "Brent-USD, 1-session sum"), ("brent_usd_ret_5", "Brent-USD, 5-session sum"), ("brent_usd_ret_20", "Brent-USD, 20-session sum"), ("usdinr_ret_1", "USD/INR, 1-session sum"), ("usdinr_ret_5", "USD/INR, 5-session sum"), ("usdinr_ret_20", "USD/INR, 20-session sum"), ("equity_rvol_20", "Equity volatility, 20-session")) -%}
+| {{ label }} | {{ sign(feat) }} | {{ coef(feat) }} | {{ side(feat) }} |
+{% endfor %}
 
 Stability: across the cross-validation training windows the smallest share of
 windows in which a feature kept the sign of the full development fit was
@@ -83,7 +83,9 @@ every coefficient small, so the fitted probabilities stay close to the base rate
 
 * Loss events in the holdout: {{ f(H ~ "downside_events.n500.holdout") }}.
 * Brier score {{ f(H ~ "downside_brier.n500.holdout") }}; log loss
-  {{ f(H ~ "downside_log_loss.n500.holdout") }}; AUC {{ f(H ~ "downside_auc.n500.holdout") }}.
+  {{ f(H ~ "downside_log_loss.n500.holdout") }}; AUC {{ f(H ~ "downside_auc.n500.holdout") }}{% if fv(H ~ "downside_auc.n500.holdout") < 0.5 %}
+  (below one half: on the holdout the model ranked loss days slightly below
+  other days, the opposite of what it is for){% endif %}.
 * Brier skill score against the volatility-only model
   {{ f(H ~ "downside_bss_vs_vol_pct.n500.holdout") }}, lower end of its interval
   {{ f(H ~ "downside_bss_vs_vol_ci_lo_pct.n500.holdout") }}; against the development

@@ -1,0 +1,396 @@
+{
+  "drip_pp_mean": {
+    "n50": 0.024004018921521694,
+    "n500": 0.019707752349476897
+  },
+  "eval_end": "2026-11-27",
+  "eval_start": "2024-01-01",
+  "gate": {
+    "code": 0,
+    "conditions": {
+      "G1_min_episodes": true,
+      "G2_min_rd": false,
+      "G3_ci_lower": false,
+      "G4_quantiles": false,
+      "G5_excl_largest": false,
+      "G6_loyo": false
+    },
+    "language": "No action: trigger days were not followed by higher loss risk out of sample.",
+    "outcome": "NO-ACTION",
+    "values": {
+      "n_episodes": 23,
+      "rd_ci_hi": 13.80969046169898,
+      "rd_ci_lo": -17.96875,
+      "rd_excl_largest": -14.465408805031446,
+      "rd_loyo": {
+        "2024": -2.656363197295339,
+        "2025": -1.4005602240896364,
+        "2026": -13.043478260869565
+      },
+      "rd_pp": -3.1017724413950827,
+      "rd_q90": -4.068436189115422,
+      "rd_q95": -3.1017724413950827,
+      "rd_q975": 3.7467134092900976
+    }
+  },
+  "n_eligible": 680,
+  "n_episodes_primary": 23,
+  "triggers": {
+    "brent_usd": {
+      "by_index": {
+        "n50": {
+          "base_losses": 75,
+          "mean_outcome_base": 0.07882910709993393,
+          "mean_outcome_trig": 0.14235424537716496,
+          "n_base_days": 638,
+          "n_episodes": 21,
+          "n_trig_days": 42,
+          "p_base": 0.11755485893416928,
+          "p_trig": 0.09523809523809523,
+          "rd_pp": {
+            "ci_hi": 10.282769247117574,
+            "ci_lo": -14.734700617101392,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 42,
+            "point": -2.231676369607405
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 13.676656697874328,
+            "ci_lo": -10.69182389937107,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 42,
+            "point": 1.3733393043737872
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 22.796461334452193,
+            "ci_lo": -12.816465262149459,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 42,
+            "point": 6.508434094640991
+          },
+          "rr": {
+            "ci_hi": 2.0317460317460316,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 42,
+            "point": 0.8101587301587301
+          },
+          "trig_losses": 4
+        },
+        "n500": {
+          "base_losses": 92,
+          "mean_outcome_base": 0.04903784639313368,
+          "mean_outcome_trig": 0.2762340865413485,
+          "n_base_days": 638,
+          "n_episodes": 21,
+          "n_trig_days": 42,
+          "p_base": 0.14420062695924765,
+          "p_trig": 0.11904761904761904,
+          "rd_pp": {
+            "ci_hi": 12.878519627995008,
+            "ci_lo": -17.8125,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 42,
+            "point": -2.5153007911628613
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 10.577504562943755,
+            "ci_lo": -14.150943396226415,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 42,
+            "point": -1.7614569338707282
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 15.549052848891204,
+            "ci_lo": -16.50943396226415,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 42,
+            "point": -0.13434841021048027
+          },
+          "rr": {
+            "ci_hi": 2.0333131666071753,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 42,
+            "point": 0.8255693581780538
+          },
+          "trig_losses": 5
+        }
+      },
+      "paired_rd_diff": {
+        "ci_hi": 3.297545919980045,
+        "ci_lo": -4.0625,
+        "method": "paired_rd_diff/n500_minus_n50",
+        "n": 42,
+        "point": -0.2836244215554564
+      }
+    },
+    "joint": {
+      "by_index": {
+        "n50": {
+          "base_losses": 78,
+          "mean_outcome_base": 0.08154961987211329,
+          "mean_outcome_trig": 0.24517104438446236,
+          "n_base_days": 675,
+          "n_episodes": 4,
+          "n_trig_days": 5,
+          "p_base": 0.11555555555555555,
+          "p_trig": 0.2,
+          "rd_pp": {
+            "ci_hi": 31.746031746031743,
+            "ci_lo": -14.222222222222221,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 8.444444444444446
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 35.00529100529101,
+            "ci_lo": -10.518518518518519,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 11.851851851851853
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 73.26984126984127,
+            "ci_lo": -15.555555555555555,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 27.25925925925926
+          },
+          "rr": {
+            "ci_hi": 4.017857142857142,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 1.7307692307692308
+          },
+          "trig_losses": 1
+        },
+        "n500": {
+          "base_losses": 96,
+          "mean_outcome_base": 0.062132937201806265,
+          "mean_outcome_trig": 0.18964900446734045,
+          "n_base_days": 675,
+          "n_episodes": 4,
+          "n_trig_days": 5,
+          "p_base": 0.14222222222222222,
+          "p_trig": 0.2,
+          "rd_pp": {
+            "ci_hi": 29.083068783068725,
+            "ci_lo": -17.333333333333336,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 5.777777777777779
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": -7.851851851851851,
+            "ci_lo": -15.11111111111111,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 5,
+            "point": -11.25925925925926
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 28.93121693121693,
+            "ci_lo": -17.48148148148148,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 5.6296296296296315
+          },
+          "rr": {
+            "ci_hi": 3.2504012841091487,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 5,
+            "point": 1.40625
+          },
+          "trig_losses": 1
+        }
+      },
+      "paired_rd_diff": {
+        "ci_hi": -0.8888888888888884,
+        "ci_lo": -4.740740740740737,
+        "method": "paired_rd_diff/n500_minus_n50",
+        "n": 5,
+        "point": -2.666666666666668
+      }
+    },
+    "primary": {
+      "by_index": {
+        "n50": {
+          "base_losses": 75,
+          "mean_outcome_base": 0.07062332961642809,
+          "mean_outcome_trig": 0.25807752271705725,
+          "n_base_days": 636,
+          "n_episodes": 23,
+          "n_trig_days": 44,
+          "p_base": 0.1179245283018868,
+          "p_trig": 0.09090909090909091,
+          "rd_pp": {
+            "ci_hi": 10.69140274034142,
+            "ci_lo": -14.780600288426868,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 44,
+            "point": -2.7015437392795882
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 14.038634321653188,
+            "ci_lo": -10.759493670886076,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 44,
+            "point": 0.9148084619782739
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 23.95118181736848,
+            "ci_lo": -12.735849056603774,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 44,
+            "point": 5.603201829616925
+          },
+          "rr": {
+            "ci_hi": 2.0511219024268956,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 44,
+            "point": 0.7709090909090909
+          },
+          "trig_losses": 4
+        },
+        "n500": {
+          "base_losses": 92,
+          "mean_outcome_base": 0.038183870827052345,
+          "mean_outcome_trig": 0.42279626789887814,
+          "n_base_days": 636,
+          "n_episodes": 23,
+          "n_trig_days": 44,
+          "p_base": 0.14465408805031446,
+          "p_trig": 0.11363636363636363,
+          "rd_pp": {
+            "ci_hi": 13.80969046169898,
+            "ci_lo": -17.96875,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 44,
+            "point": -3.1017724413950827
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 11.321686622094356,
+            "ci_lo": -14.39873417721519,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 44,
+            "point": -2.2298456260720414
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 15.834087625361198,
+            "ci_lo": -16.666666666666664,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 44,
+            "point": -0.8290451686678108
+          },
+          "rr": {
+            "ci_hi": 2.0818387399351765,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 44,
+            "point": 0.7855731225296443
+          },
+          "trig_losses": 5
+        }
+      },
+      "paired_rd_diff": {
+        "ci_hi": 3.370028786567847,
+        "ci_lo": -4.088050314465409,
+        "method": "paired_rd_diff/n500_minus_n50",
+        "n": 44,
+        "point": -0.40022870211549444
+      }
+    },
+    "usdinr": {
+      "by_index": {
+        "n50": {
+          "base_losses": 76,
+          "mean_outcome_base": 0.06213093102190921,
+          "mean_outcome_trig": 0.5629457717612137,
+          "n_base_days": 652,
+          "n_episodes": 22,
+          "n_trig_days": 28,
+          "p_base": 0.1165644171779141,
+          "p_trig": 0.10714285714285714,
+          "rd_pp": {
+            "ci_hi": 13.173379162001213,
+            "ci_lo": -13.34355828220859,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 28,
+            "point": -0.9421560035056966
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 13.274057722355384,
+            "ci_lo": -10.839694656488549,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 28,
+            "point": -1.1393514460999121
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 26.083937534857775,
+            "ci_lo": -12.51908396946565,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 28,
+            "point": 5.127081507449607
+          },
+          "rr": {
+            "ci_hi": 2.2707821414164675,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 28,
+            "point": 0.9191729323308271
+          },
+          "trig_losses": 3
+        },
+        "n500": {
+          "base_losses": 93,
+          "mean_outcome_base": 0.033254012560914474,
+          "mean_outcome_trig": 0.7573700515657034,
+          "n_base_days": 652,
+          "n_episodes": 22,
+          "n_trig_days": 28,
+          "p_base": 0.14263803680981596,
+          "p_trig": 0.14285714285714285,
+          "rd_pp": {
+            "ci_hi": 14.984976836303538,
+            "ci_lo": -14.11042944785276,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 28,
+            "point": 0.02191060473268891
+          },
+          "rd_pp_q10_loss": {
+            "ci_hi": 4.691597917833211,
+            "ci_lo": -13.03680981595092,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 28,
+            "point": -4.206836108676599
+          },
+          "rd_pp_tri_variant": {
+            "ci_hi": 14.856850715746422,
+            "ci_lo": -14.263803680981596,
+            "method": "risk_difference/episode_cluster_bootstrap",
+            "n": 28,
+            "point": -0.13146362839614456
+          },
+          "rr": {
+            "ci_hi": 2.1908786256438058,
+            "ci_lo": 0.0,
+            "method": "risk_ratio/episode_cluster_bootstrap",
+            "n": 28,
+            "point": 1.0015360983102917
+          },
+          "trig_losses": 4
+        }
+      },
+      "paired_rd_diff": {
+        "ci_hi": 9.699386503067483,
+        "ci_lo": -4.122137404580152,
+        "method": "paired_rd_diff/n500_minus_n50",
+        "n": 28,
+        "point": 0.9640666082383855
+      }
+    }
+  }
+}

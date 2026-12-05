@@ -131,7 +131,16 @@ correlations were {{ f(H ~ "shocktype_corr_demand.n500_tri.holdout") }} and
 {{ f(H ~ "shocktype_corr_supply.n500_tri.holdout") }} (difference
 {{ f(H ~ "shocktype_corr_diff.n500_tri.holdout") }}).
 {%- set st = fv(H ~ "shocktype_code.n500_tri.holdout") %}
-{% if st == 1 %}The sign difference held out of sample: the difference is positive with its interval above zero and the two correlations have opposite signs.{% elif st == 0 %}The difference kept its direction out of sample but did not meet the full rule (an interval above zero and opposite-signed correlations).{% else %}The sign difference did not hold out of sample.{% endif %}
+{% if st == 1 %}By the rule stated before the holdout was read, the sign difference held out of sample for Nifty 500: the difference is positive with its interval above zero and the two correlations have opposite signs.{% elif st == 0 %}For Nifty 500 the difference kept its direction out of sample but did not meet the full rule (an interval above zero and opposite-signed correlations).{% else %}For Nifty 500 the sign difference did not hold out of sample.{% endif %}
+{%- set dem = H ~ "shocktype_corr_demand.n500_tri.holdout" %}
+{%- set sup = H ~ "shocktype_corr_supply.n500_tri.holdout" %}
+{% if lo(dem) <= 0 <= hi(dem) %}On holdout demand days the correlation's interval includes zero, so the out-of-sample contrast rests mainly on supply days.
+{% endif %}{% if lo(sup) <= 0 <= hi(sup) %}On holdout supply days the correlation's interval includes zero.
+{% endif %}
+{%- set st50 = fv(H ~ "shocktype_code.n50_tri.holdout") %}
+For Nifty 50 the holdout correlations were {{ f(H ~ "shocktype_corr_demand.n50_tri.holdout") }}
+and {{ f(H ~ "shocktype_corr_supply.n50_tri.holdout") }} (difference
+{{ f(H ~ "shocktype_corr_diff.n50_tri.holdout") }}); {% if st50 == 1 %}the rule holds there too.{% elif st50 == 0 %}the direction is the same but the full rule is not met{% if lo(H ~ "shocktype_corr_diff.n50_tri.holdout") <= 0 %}: the interval of the difference includes zero{% endif %}{% if not (fv(H ~ "shocktype_corr_demand.n50_tri.holdout") > 0 > fv(H ~ "shocktype_corr_supply.n50_tri.holdout")) %}; the two correlations do not have opposite signs{% endif %}.{% else %}the sign difference did not hold.{% endif %}
 This check is descriptive; the registered H3 score is unchanged and uses the full sample.
 
 ## 5. Decision replay

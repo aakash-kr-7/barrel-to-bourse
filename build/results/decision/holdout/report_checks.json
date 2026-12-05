@@ -1,0 +1,811 @@
+{
+  "checks": [
+    {
+      "check": "shock.rd.n500",
+      "confirmatory": -3.1017724413950827,
+      "equal": true,
+      "recomputed": -3.1017724413950827
+    },
+    {
+      "check": "shock.rd_ci_lo.n500",
+      "confirmatory": -17.96875,
+      "equal": true,
+      "recomputed": -17.96875
+    },
+    {
+      "check": "shock.rd_ci_hi.n500",
+      "confirmatory": 13.80969046169898,
+      "equal": true,
+      "recomputed": 13.80969046169898
+    },
+    {
+      "check": "shock.episodes.n500",
+      "confirmatory": 23,
+      "equal": true,
+      "recomputed": 23
+    },
+    {
+      "check": "shock.trig_days.n500",
+      "confirmatory": 44,
+      "equal": true,
+      "recomputed": 44
+    },
+    {
+      "check": "shock.rd.n50",
+      "confirmatory": -2.7015437392795882,
+      "equal": true,
+      "recomputed": -2.7015437392795882
+    },
+    {
+      "check": "shock.rd_ci_lo.n50",
+      "confirmatory": -14.780600288426868,
+      "equal": true,
+      "recomputed": -14.780600288426868
+    },
+    {
+      "check": "shock.rd_ci_hi.n50",
+      "confirmatory": 10.69140274034142,
+      "equal": true,
+      "recomputed": 10.69140274034142
+    },
+    {
+      "check": "shock.episodes.n50",
+      "confirmatory": 23,
+      "equal": true,
+      "recomputed": 23
+    },
+    {
+      "check": "shock.trig_days.n50",
+      "confirmatory": 44,
+      "equal": true,
+      "recomputed": 44
+    },
+    {
+      "check": "shock.n_eligible",
+      "confirmatory": 680,
+      "equal": true,
+      "recomputed": 680
+    },
+    {
+      "check": "shock.gate_outcome",
+      "confirmatory": "NO-ACTION",
+      "equal": true,
+      "recomputed": "NO-ACTION"
+    },
+    {
+      "check": "hedge.n500_tri.base.U.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n500_tri.base.U.ann_return_pct",
+      "confirmatory": 8.632901046509932,
+      "equal": true,
+      "recomputed": 8.632901046509932
+    },
+    {
+      "check": "hedge.n500_tri.base.U.ann_vol_pct",
+      "confirmatory": 14.614655607264398,
+      "equal": true,
+      "recomputed": 14.614655607264398
+    },
+    {
+      "check": "hedge.n500_tri.base.U.cvar5_5d_pct",
+      "confirmatory": 4.086862208117046,
+      "equal": true,
+      "recomputed": 4.086862208117046
+    },
+    {
+      "check": "hedge.n500_tri.base.U.max_drawdown_pct",
+      "confirmatory": 18.586326761096792,
+      "equal": true,
+      "recomputed": 18.586326761096792
+    },
+    {
+      "check": "hedge.n500_tri.base.U.cost_drag_pct_pa",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "hedge.n500_tri.base.U.turnover_pa",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "hedge.n500_tri.base.U.avg_notional",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "hedge.n500_tri.base.S.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n500_tri.base.S.ann_return_pct",
+      "confirmatory": 6.974223086657427,
+      "equal": true,
+      "recomputed": 6.974223086657427
+    },
+    {
+      "check": "hedge.n500_tri.base.S.ann_vol_pct",
+      "confirmatory": 11.302562327246,
+      "equal": true,
+      "recomputed": 11.302562327246
+    },
+    {
+      "check": "hedge.n500_tri.base.S.cvar5_5d_pct",
+      "confirmatory": 3.2489304287112217,
+      "equal": true,
+      "recomputed": 3.2489304287112217
+    },
+    {
+      "check": "hedge.n500_tri.base.S.max_drawdown_pct",
+      "confirmatory": 14.967914439609075,
+      "equal": true,
+      "recomputed": 14.967914439609075
+    },
+    {
+      "check": "hedge.n500_tri.base.S.cost_drag_pct_pa",
+      "confirmatory": 0.2352001145024201,
+      "equal": true,
+      "recomputed": 0.2352001145024201
+    },
+    {
+      "check": "hedge.n500_tri.base.S.turnover_pa",
+      "confirmatory": 6.277982083954015,
+      "equal": true,
+      "recomputed": 6.277982083954015
+    },
+    {
+      "check": "hedge.n500_tri.base.S.avg_notional",
+      "confirmatory": 0.2569559560439228,
+      "equal": true,
+      "recomputed": 0.2569559560439228
+    },
+    {
+      "check": "hedge.n500_tri.base.B.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n500_tri.base.B.ann_return_pct",
+      "confirmatory": 1.611043289875802,
+      "equal": true,
+      "recomputed": 1.611043289875802
+    },
+    {
+      "check": "hedge.n500_tri.base.B.ann_vol_pct",
+      "confirmatory": 4.399150568276071,
+      "equal": true,
+      "recomputed": 4.399150568276071
+    },
+    {
+      "check": "hedge.n500_tri.base.B.cvar5_5d_pct",
+      "confirmatory": 1.3628709841457465,
+      "equal": true,
+      "recomputed": 1.3628709841457465
+    },
+    {
+      "check": "hedge.n500_tri.base.B.max_drawdown_pct",
+      "confirmatory": 5.579110737473281,
+      "equal": true,
+      "recomputed": 5.579110737473281
+    },
+    {
+      "check": "hedge.n500_tri.base.B.cost_drag_pct_pa",
+      "confirmatory": 0.9405496874453246,
+      "equal": true,
+      "recomputed": 0.9405496874453246
+    },
+    {
+      "check": "hedge.n500_tri.base.B.turnover_pa",
+      "confirmatory": 25.064148992764668,
+      "equal": true,
+      "recomputed": 25.064148992764668
+    },
+    {
+      "check": "hedge.n500_tri.base.B.avg_notional",
+      "confirmatory": 1.026589780016448,
+      "equal": true,
+      "recomputed": 1.026589780016448
+    },
+    {
+      "check": "hedge.n500_tri.base.C.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n500_tri.base.C.ann_return_pct",
+      "confirmatory": -0.957973868974793,
+      "equal": true,
+      "recomputed": -0.957973868974793
+    },
+    {
+      "check": "hedge.n500_tri.base.C.ann_vol_pct",
+      "confirmatory": 12.296561126376956,
+      "equal": true,
+      "recomputed": 12.296561126376956
+    },
+    {
+      "check": "hedge.n500_tri.base.C.cvar5_5d_pct",
+      "confirmatory": 3.9645600218421535,
+      "equal": true,
+      "recomputed": 3.9645600218421535
+    },
+    {
+      "check": "hedge.n500_tri.base.C.max_drawdown_pct",
+      "confirmatory": 23.47819102015052,
+      "equal": true,
+      "recomputed": 23.47819102015052
+    },
+    {
+      "check": "hedge.n500_tri.base.C.cost_drag_pct_pa",
+      "confirmatory": 0.9114427612004864,
+      "equal": true,
+      "recomputed": 0.9114427612004864
+    },
+    {
+      "check": "hedge.n500_tri.base.C.turnover_pa",
+      "confirmatory": 22.08682653851751,
+      "equal": true,
+      "recomputed": 22.08682653851751
+    },
+    {
+      "check": "hedge.n500_tri.base.C.avg_notional",
+      "confirmatory": 0.2754048568175666,
+      "equal": true,
+      "recomputed": 0.2754048568175666
+    },
+    {
+      "check": "hedge.n500_tri.stress_share",
+      "confirmatory": 0.2659279778393352,
+      "equal": true,
+      "recomputed": 0.2659279778393352
+    },
+    {
+      "check": "hedge.n500_tri.verdict",
+      "confirmatory": "not_supported",
+      "equal": true,
+      "recomputed": "not_supported"
+    },
+    {
+      "check": "hedge.n50_tri.base.U.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n50_tri.base.U.ann_return_pct",
+      "confirmatory": 7.1702314304783465,
+      "equal": true,
+      "recomputed": 7.1702314304783465
+    },
+    {
+      "check": "hedge.n50_tri.base.U.ann_vol_pct",
+      "confirmatory": 13.694086143460892,
+      "equal": true,
+      "recomputed": 13.694086143460892
+    },
+    {
+      "check": "hedge.n50_tri.base.U.cvar5_5d_pct",
+      "confirmatory": 3.6381878727720043,
+      "equal": true,
+      "recomputed": 3.6381878727720043
+    },
+    {
+      "check": "hedge.n50_tri.base.U.max_drawdown_pct",
+      "confirmatory": 15.433273479087129,
+      "equal": true,
+      "recomputed": 15.433273479087129
+    },
+    {
+      "check": "hedge.n50_tri.base.U.cost_drag_pct_pa",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "hedge.n50_tri.base.U.turnover_pa",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "hedge.n50_tri.base.U.avg_notional",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "hedge.n50_tri.base.S.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n50_tri.base.S.ann_return_pct",
+      "confirmatory": 5.489499712131574,
+      "equal": true,
+      "recomputed": 5.489499712131574
+    },
+    {
+      "check": "hedge.n50_tri.base.S.ann_vol_pct",
+      "confirmatory": 10.10329877046886,
+      "equal": true,
+      "recomputed": 10.10329877046886
+    },
+    {
+      "check": "hedge.n50_tri.base.S.cvar5_5d_pct",
+      "confirmatory": 2.69449825280177,
+      "equal": true,
+      "recomputed": 2.69449825280177
+    },
+    {
+      "check": "hedge.n50_tri.base.S.max_drawdown_pct",
+      "confirmatory": 11.580261349619313,
+      "equal": true,
+      "recomputed": 11.580261349619313
+    },
+    {
+      "check": "hedge.n50_tri.base.S.cost_drag_pct_pa",
+      "confirmatory": 0.2398507504846716,
+      "equal": true,
+      "recomputed": 0.2398507504846716
+    },
+    {
+      "check": "hedge.n50_tri.base.S.turnover_pa",
+      "confirmatory": 6.4021172674650195,
+      "equal": true,
+      "recomputed": 6.4021172674650195
+    },
+    {
+      "check": "hedge.n50_tri.base.S.avg_notional",
+      "confirmatory": 0.26203677251189017,
+      "equal": true,
+      "recomputed": 0.26203677251189017
+    },
+    {
+      "check": "hedge.n50_tri.base.B.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n50_tri.base.B.ann_return_pct",
+      "confirmatory": 0.20597392162320372,
+      "equal": true,
+      "recomputed": 0.20597392162320372
+    },
+    {
+      "check": "hedge.n50_tri.base.B.ann_vol_pct",
+      "confirmatory": 0.3881203353296485,
+      "equal": true,
+      "recomputed": 0.3881203353296485
+    },
+    {
+      "check": "hedge.n50_tri.base.B.cvar5_5d_pct",
+      "confirmatory": 0.10527480270298,
+      "equal": true,
+      "recomputed": 0.10527480270298
+    },
+    {
+      "check": "hedge.n50_tri.base.B.max_drawdown_pct",
+      "confirmatory": 0.5095561280264671,
+      "equal": true,
+      "recomputed": 0.5095561280264671
+    },
+    {
+      "check": "hedge.n50_tri.base.B.cost_drag_pct_pa",
+      "confirmatory": 0.9144526720692254,
+      "equal": true,
+      "recomputed": 0.9144526720692254
+    },
+    {
+      "check": "hedge.n50_tri.base.B.turnover_pa",
+      "confirmatory": 24.405015892314392,
+      "equal": true,
+      "recomputed": 24.405015892314392
+    },
+    {
+      "check": "hedge.n50_tri.base.B.avg_notional",
+      "confirmatory": 0.9989195405115496,
+      "equal": true,
+      "recomputed": 0.9989195405115496
+    },
+    {
+      "check": "hedge.n50_tri.base.C.n_sessions",
+      "confirmatory": 722.0,
+      "equal": true,
+      "recomputed": 722.0
+    },
+    {
+      "check": "hedge.n50_tri.base.C.ann_return_pct",
+      "confirmatory": -1.9052681000209404,
+      "equal": true,
+      "recomputed": -1.9052681000209404
+    },
+    {
+      "check": "hedge.n50_tri.base.C.ann_vol_pct",
+      "confirmatory": 11.141971492248434,
+      "equal": true,
+      "recomputed": 11.141971492248434
+    },
+    {
+      "check": "hedge.n50_tri.base.C.cvar5_5d_pct",
+      "confirmatory": 3.323069236116913,
+      "equal": true,
+      "recomputed": 3.323069236116913
+    },
+    {
+      "check": "hedge.n50_tri.base.C.max_drawdown_pct",
+      "confirmatory": 25.15572128108181,
+      "equal": true,
+      "recomputed": 25.15572128108181
+    },
+    {
+      "check": "hedge.n50_tri.base.C.cost_drag_pct_pa",
+      "confirmatory": 0.8792353183917309,
+      "equal": true,
+      "recomputed": 0.8792353183917309
+    },
+    {
+      "check": "hedge.n50_tri.base.C.turnover_pa",
+      "confirmatory": 21.280718983139085,
+      "equal": true,
+      "recomputed": 21.280718983139085
+    },
+    {
+      "check": "hedge.n50_tri.base.C.avg_notional",
+      "confirmatory": 0.26580774789026695,
+      "equal": true,
+      "recomputed": 0.26580774789026695
+    },
+    {
+      "check": "hedge.n50_tri.stress_share",
+      "confirmatory": 0.2659279778393352,
+      "equal": true,
+      "recomputed": 0.2659279778393352
+    },
+    {
+      "check": "hedge.n50_tri.verdict",
+      "confirmatory": "not_supported",
+      "equal": true,
+      "recomputed": "not_supported"
+    },
+    {
+      "check": "model.n500.coef.brent_usd_ret_1",
+      "confirmatory": -0.008797661030627188,
+      "equal": true,
+      "recomputed": -0.008797661030627188
+    },
+    {
+      "check": "model.n500.coef.brent_usd_ret_5",
+      "confirmatory": -0.004541323356602166,
+      "equal": true,
+      "recomputed": -0.004541323356602166
+    },
+    {
+      "check": "model.n500.coef.brent_usd_ret_20",
+      "confirmatory": -0.01685218606673143,
+      "equal": true,
+      "recomputed": -0.01685218606673143
+    },
+    {
+      "check": "model.n500.coef.usdinr_ret_1",
+      "confirmatory": -0.003145802335847573,
+      "equal": true,
+      "recomputed": -0.003145802335847573
+    },
+    {
+      "check": "model.n500.coef.usdinr_ret_5",
+      "confirmatory": 0.012227759198988813,
+      "equal": true,
+      "recomputed": 0.012227759198988813
+    },
+    {
+      "check": "model.n500.coef.usdinr_ret_20",
+      "confirmatory": 0.030774590904497356,
+      "equal": true,
+      "recomputed": 0.030774590904497356
+    },
+    {
+      "check": "model.n500.coef.equity_rvol_20",
+      "confirmatory": 0.037433820529980386,
+      "equal": true,
+      "recomputed": 0.037433820529980386
+    },
+    {
+      "check": "model.n500.artefact_max_abs_diff",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "model.n500.holdout.n",
+      "confirmatory": 680,
+      "equal": true,
+      "recomputed": 680
+    },
+    {
+      "check": "model.n500.holdout.brier",
+      "confirmatory": 0.12258144015935599,
+      "equal": true,
+      "recomputed": 0.12258144015935599
+    },
+    {
+      "check": "model.n500.holdout.brier_vol",
+      "confirmatory": 0.12253839118317203,
+      "equal": true,
+      "recomputed": 0.12253839118317203
+    },
+    {
+      "check": "model.n500.calibration.bin1.obs_rate",
+      "confirmatory": 0.17647058823529413,
+      "equal": true,
+      "recomputed": 0.17647058823529413
+    },
+    {
+      "check": "model.n500.calibration.bin2.obs_rate",
+      "confirmatory": 0.19117647058823528,
+      "equal": true,
+      "recomputed": 0.19117647058823528
+    },
+    {
+      "check": "model.n500.calibration.bin3.obs_rate",
+      "confirmatory": 0.17647058823529413,
+      "equal": true,
+      "recomputed": 0.17647058823529413
+    },
+    {
+      "check": "model.n500.calibration.bin4.obs_rate",
+      "confirmatory": 0.1323529411764706,
+      "equal": true,
+      "recomputed": 0.1323529411764706
+    },
+    {
+      "check": "model.n500.calibration.bin5.obs_rate",
+      "confirmatory": 0.1323529411764706,
+      "equal": true,
+      "recomputed": 0.1323529411764706
+    },
+    {
+      "check": "model.n500.calibration.bin6.obs_rate",
+      "confirmatory": 0.14705882352941177,
+      "equal": true,
+      "recomputed": 0.14705882352941177
+    },
+    {
+      "check": "model.n500.calibration.bin7.obs_rate",
+      "confirmatory": 0.1323529411764706,
+      "equal": true,
+      "recomputed": 0.1323529411764706
+    },
+    {
+      "check": "model.n500.calibration.bin8.obs_rate",
+      "confirmatory": 0.1323529411764706,
+      "equal": true,
+      "recomputed": 0.1323529411764706
+    },
+    {
+      "check": "model.n500.calibration.bin9.obs_rate",
+      "confirmatory": 0.08823529411764706,
+      "equal": true,
+      "recomputed": 0.08823529411764706
+    },
+    {
+      "check": "model.n500.calibration.bin10.obs_rate",
+      "confirmatory": 0.11764705882352941,
+      "equal": true,
+      "recomputed": 0.11764705882352941
+    },
+    {
+      "check": "model.n50.coef.brent_usd_ret_1",
+      "confirmatory": 0.001054478231613567,
+      "equal": true,
+      "recomputed": 0.001054478231613567
+    },
+    {
+      "check": "model.n50.coef.brent_usd_ret_5",
+      "confirmatory": -0.0012465132639594655,
+      "equal": true,
+      "recomputed": -0.0012465132639594655
+    },
+    {
+      "check": "model.n50.coef.brent_usd_ret_20",
+      "confirmatory": -0.009598609768169838,
+      "equal": true,
+      "recomputed": -0.009598609768169838
+    },
+    {
+      "check": "model.n50.coef.usdinr_ret_1",
+      "confirmatory": -0.005180436540554256,
+      "equal": true,
+      "recomputed": -0.005180436540554256
+    },
+    {
+      "check": "model.n50.coef.usdinr_ret_5",
+      "confirmatory": 0.003081881715986416,
+      "equal": true,
+      "recomputed": 0.003081881715986416
+    },
+    {
+      "check": "model.n50.coef.usdinr_ret_20",
+      "confirmatory": 0.03227126288076647,
+      "equal": true,
+      "recomputed": 0.03227126288076647
+    },
+    {
+      "check": "model.n50.coef.equity_rvol_20",
+      "confirmatory": 0.04019387485182801,
+      "equal": true,
+      "recomputed": 0.04019387485182801
+    },
+    {
+      "check": "model.n50.artefact_max_abs_diff",
+      "confirmatory": 0.0,
+      "equal": true,
+      "recomputed": 0.0
+    },
+    {
+      "check": "model.n50.holdout.n",
+      "confirmatory": 680,
+      "equal": true,
+      "recomputed": 680
+    },
+    {
+      "check": "model.n50.holdout.brier",
+      "confirmatory": 0.10288700908945876,
+      "equal": true,
+      "recomputed": 0.10288700908945876
+    },
+    {
+      "check": "model.n50.holdout.brier_vol",
+      "confirmatory": 0.10285549399665667,
+      "equal": true,
+      "recomputed": 0.10285549399665667
+    },
+    {
+      "check": "model.n50.calibration.bin1.obs_rate",
+      "confirmatory": 0.19117647058823528,
+      "equal": true,
+      "recomputed": 0.19117647058823528
+    },
+    {
+      "check": "model.n50.calibration.bin2.obs_rate",
+      "confirmatory": 0.07352941176470588,
+      "equal": true,
+      "recomputed": 0.07352941176470588
+    },
+    {
+      "check": "model.n50.calibration.bin3.obs_rate",
+      "confirmatory": 0.10294117647058823,
+      "equal": true,
+      "recomputed": 0.10294117647058823
+    },
+    {
+      "check": "model.n50.calibration.bin4.obs_rate",
+      "confirmatory": 0.17647058823529413,
+      "equal": true,
+      "recomputed": 0.17647058823529413
+    },
+    {
+      "check": "model.n50.calibration.bin5.obs_rate",
+      "confirmatory": 0.08823529411764706,
+      "equal": true,
+      "recomputed": 0.08823529411764706
+    },
+    {
+      "check": "model.n50.calibration.bin6.obs_rate",
+      "confirmatory": 0.10294117647058823,
+      "equal": true,
+      "recomputed": 0.10294117647058823
+    },
+    {
+      "check": "model.n50.calibration.bin7.obs_rate",
+      "confirmatory": 0.10294117647058823,
+      "equal": true,
+      "recomputed": 0.10294117647058823
+    },
+    {
+      "check": "model.n50.calibration.bin8.obs_rate",
+      "confirmatory": 0.058823529411764705,
+      "equal": true,
+      "recomputed": 0.058823529411764705
+    },
+    {
+      "check": "model.n50.calibration.bin9.obs_rate",
+      "confirmatory": 0.14705882352941177,
+      "equal": true,
+      "recomputed": 0.14705882352941177
+    },
+    {
+      "check": "model.n50.calibration.bin10.obs_rate",
+      "confirmatory": 0.11764705882352941,
+      "equal": true,
+      "recomputed": 0.11764705882352941
+    },
+    {
+      "check": "shocktype.full_matches_h3.corr.daily.brent_usd__n50_tri.demand",
+      "confirmatory": 0.1804088936864191,
+      "equal": true,
+      "recomputed": 0.1804088936864191
+    },
+    {
+      "check": "shocktype.full_matches_h3.corr.daily.brent_usd__n50_tri.supply",
+      "confirmatory": -0.061643346710148525,
+      "equal": true,
+      "recomputed": -0.061643346710148525
+    },
+    {
+      "check": "shocktype.full_matches_h3.corr_diff.daily.brent_usd__n50_tri.demand_minus_supply",
+      "confirmatory": 0.24205224039656764,
+      "equal": true,
+      "recomputed": 0.24205224039656764
+    },
+    {
+      "check": "shocktype.full_ci_lo_n50_tri",
+      "confirmatory": 0.12225583647270215,
+      "equal": true,
+      "recomputed": 0.12225583647270215
+    },
+    {
+      "check": "shocktype.full_matches_h3.corr.daily.brent_usd__n500_tri.demand",
+      "confirmatory": 0.17480289563791934,
+      "equal": true,
+      "recomputed": 0.17480289563791934
+    },
+    {
+      "check": "shocktype.full_matches_h3.corr.daily.brent_usd__n500_tri.supply",
+      "confirmatory": -0.077214625613347,
+      "equal": true,
+      "recomputed": -0.077214625613347
+    },
+    {
+      "check": "shocktype.full_matches_h3.corr_diff.daily.brent_usd__n500_tri.demand_minus_supply",
+      "confirmatory": 0.2520175212512663,
+      "equal": true,
+      "recomputed": 0.2520175212512663
+    },
+    {
+      "check": "shocktype.full_ci_lo_n500_tri",
+      "confirmatory": 0.12256114468398173,
+      "equal": true,
+      "recomputed": 0.12256114468398173
+    },
+    {
+      "check": "replay.episode",
+      "confirmatory": 11,
+      "equal": true,
+      "recomputed": 11
+    },
+    {
+      "check": "replay.outcome.n500",
+      "confirmatory": -2.4695300564024247,
+      "equal": true,
+      "recomputed": -2.4695300564024247
+    },
+    {
+      "check": "replay.outcome.n50",
+      "confirmatory": -1.962067128396372,
+      "equal": true,
+      "recomputed": -1.962067128396372
+    }
+  ],
+  "cis_not_registered": [],
+  "eval_end": "2026-11-27",
+  "eval_start": "2024-01-01",
+  "failed": [],
+  "label": "descriptive tables around the confirmatory run",
+  "n_checks": 133,
+  "n_failed": 0,
+  "phase": "holdout",
+  "shocktype_available": true
+}

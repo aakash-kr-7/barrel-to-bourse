@@ -2,7 +2,8 @@
 
 Both are Jinja templates in docs/ that read numbers only through ``f()``; the
 extra global ``has(id)`` lets a template say "undefined" when a statistic had
-no data (the fact sink skips non-finite values). Output goes to build/rendered/
+no data (the fact sink skips non-finite values), and ``lo(id)``/``hi(id)`` give a
+fact's interval bounds for wording logic only. Output goes to build/rendered/
 (plain) and build/rendered_check/ (numcheck sentinels).
 """
 
@@ -30,6 +31,9 @@ def render(
     for check, folder in ((False, "rendered"), (True, "rendered_check")):
         env = make_env(store, check_mode=check, template_dirs=[ddir])
         env.globals["has"] = lambda fid: fid in store
+        # interval bounds for wording logic only ("includes zero"); never displayed
+        env.globals["lo"] = lambda fid: store.fact(fid).ci_low
+        env.globals["hi"] = lambda fid: store.fact(fid).ci_high
         for name in names:
             text = env.get_template(name).render()
             p = bdir / folder / name

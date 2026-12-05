@@ -1,0 +1,19 @@
+{
+  "selected": {
+    "end": "2026-03-27",
+    "episode": 11,
+    "losses_n50": 4,
+    "losses_n500": 5,
+    "max_magnitude": 12.268922805439253,
+    "max_magnitude_date": "2026-03-12",
+    "mean_outcome_n50": -1.5793383806145185,
+    "mean_outcome_n500": -1.424661278282629,
+    "n_days": 9,
+    "start": "2026-03-02",
+    "year": 2026
+  },
+  "window": [
+    "2026-03-02",
+    "2026-04-07"
+  ]
+}
