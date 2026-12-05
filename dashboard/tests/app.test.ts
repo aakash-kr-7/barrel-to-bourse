@@ -152,3 +152,39 @@ test("chart wrapper disposes the SVG and both observers", () => {
   expect(resize).toHaveBeenCalledOnce();
   expect(intersection).toHaveBeenCalled();
 });
+
+test("story view switches on and off and shows only registered fact text", async () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal("scrollTo", () => {});
+  const data = fixture();
+  mountApp(document.body, data);
+  const [present, detailed] = [...document.querySelectorAll<HTMLButtonElement>(".view-switch button")];
+  expect(present!.textContent).toBe("Story");
+  expect(document.querySelector(".pv")).toBeNull();
+  present!.click();
+  const view = document.querySelector<HTMLElement>(".pv")!;
+  expect(view.hidden).toBe(false);
+  expect(document.documentElement.dataset.view).toBe("story");
+  expect(location.hash).toBe("#story");
+  const { Facts, formatCI } = await import("../src/format/facts");
+  const facts = new Facts(data["facts.json"]);
+  const spans = [...view.querySelectorAll<HTMLElement>("[data-fact-id]")];
+  expect(spans.length).toBeGreaterThan(0);
+  for (const span of spans) {
+    const id = span.dataset.factId!;
+    const part = span.dataset.factPart;
+    const shown = part === "ci" ? span.textContent!.replace(/^95% CI /, "") : span.textContent;
+    const expected =
+      part === "ci" ? formatCI(facts.get(id)) : part ? facts.partDisplay(id, part) : facts.display(id);
+    expect(shown, id).toBe(expected);
+  }
+  detailed!.click();
+  expect(view.hidden).toBe(true);
+  expect(document.documentElement.dataset.view).toBe("detailed");
+});

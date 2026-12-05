@@ -3,6 +3,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/dashboard.css";
 import "./styles/shell.css";
+import "./styles/story.css";
 import { data } from "./data/bundle";
 import { mountApp } from "./components/app";
 

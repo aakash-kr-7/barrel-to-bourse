@@ -13,6 +13,7 @@ import { renderRegimes } from "../sections/regimes";
 import { renderRolling } from "../sections/rolling";
 import { renderRupees } from "../sections/rupees";
 import { renderSpread } from "../sections/spread";
+import { story as buildStory, type Story } from "../story/story";
 import { verdicts } from "../sections/verdicts";
 import { presetFor, readHash, writeHash, type PresetId } from "../state/hash";
 import { defaultFilters, isExplore, type Filters } from "../state/mode";
@@ -55,7 +56,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const id = viewId(raw);
     return {
       id: destinations.has(id) ? id : "headline",
-      ...readHash(destinations.has(raw) ? "" : hash, defaults),
+      ...readHash(destinations.has(raw) || raw === "story" ? "" : hash, defaults),
     };
   }
   const initial = route(initialHash);
@@ -107,6 +108,48 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     return slot;
   });
   main.append(bar.lens, ...nodes);
+
+  // Story view (D-134): how the conclusion was reached, told from the same signed-off
+  // facts. Built on first use; the detailed view stays the default and is untouched by it.
+  let storyView: Story | undefined;
+  let storyOn = false;
+  const switchDetailed = el("button", "", "Detailed");
+  const switchStory = el("button", "", "Story");
+  for (const button of [switchDetailed, switchStory]) button.type = "button";
+  const viewSwitch = el("div", "view-switch", switchStory, switchDetailed);
+  viewSwitch.setAttribute("role", "group");
+  viewSwitch.setAttribute("aria-label", "Dashboard view");
+  bar.node.querySelector(".appbar__state")?.prepend(viewSwitch);
+  function setView(next: boolean, write = true) {
+    storyOn = next;
+    switchStory.setAttribute("aria-pressed", String(next));
+    switchDetailed.setAttribute("aria-pressed", String(!next));
+    document.documentElement.dataset.view = next ? "story" : "detailed";
+    if (next) {
+      if (!storyView) {
+        storyView = buildStory(data, facts, () => setView(false));
+        root.append(storyView.node);
+      }
+      storyView.activate();
+    } else {
+      storyView?.deactivate();
+      show(activeId);
+      if (write) scrollTo({ top: 0 });
+    }
+    if (write) {
+      try {
+        localStorage.setItem("crn-view", next ? "story" : "detailed");
+      } catch {
+        /* The current page still switches. */
+      }
+      const url = new URL(location.href);
+      url.hash = next ? "#story" : viewHash(activeId);
+      if (url.href !== location.href) history.replaceState(null, "", url.href);
+      (next ? switchStory : switchDetailed).focus({ preventScroll: true });
+    }
+  }
+  switchStory.addEventListener("click", () => setView(true));
+  switchDetailed.addEventListener("click", () => setView(false));
   const rendered = new Set<number>();
   const motion = () =>
     typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -260,6 +303,13 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   }
   updateTheme();
   show(initial.id, initial.id !== "headline");
+  let remembered = false;
+  try {
+    remembered = !initialHash && localStorage.getItem("crn-view") === "story";
+  } catch {
+    /* No stored preference. */
+  }
+  setView(initialHash === "#story" || remembered, false);
   root.addEventListener("click", (event) => {
     if (
       event.defaultPrevented ||
@@ -284,6 +334,11 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     ).observe(bar.node);
   const renderMs = performance.now() - t0;
   const restore = () => {
+    if (location.hash === "#story") {
+      if (!storyOn) setView(true, false);
+      return;
+    }
+    if (storyOn) setView(false, false);
     const input = route(location.hash);
     const newView = input.id !== activeId;
     apply(input.filters, input.preset, false, input.invalid);
@@ -291,6 +346,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   };
   window.addEventListener("hashchange", restore);
   window.addEventListener("beforeprint", () => {
+    if (storyOn) setView(false, false);
     printing = true;
     if (explore) {
       printState = { filters, preset };
