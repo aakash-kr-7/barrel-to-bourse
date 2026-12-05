@@ -24,11 +24,15 @@ export function chapterNav(open: (id: string) => void) {
   node.append(list, el("label", "rail__picker", el("span", "", "Section"), picker));
   return {
     node,
-    mark(id: string, href: (id: string) => string) {
+    mark(id: string, href: (id: string) => string, updated: ReadonlySet<string> = new Set()) {
       const selected = id === "metrics" ? "headline" : id === "dictionary" ? "audit" : id;
       picker.value = selected;
+      if (updated.size) node.dataset.explore = "true";
+      else delete node.dataset.explore;
       for (const [key, link] of links) {
         link.href = href(key);
+        if (updated.has(key)) link.dataset.updated = "true";
+        else delete link.dataset.updated;
         if (key === selected) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       }

@@ -190,12 +190,25 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     focus.focus({ preventScroll: true });
   }
 
+  function updatedSections() {
+    if (!explore) return new Set<string>();
+    const customRange = filters.start !== defaults.start || filters.end !== defaults.end;
+    const ids = new Set<string>();
+    for (const entry of sections) {
+      if (entry.inputs === "filters" || (entry.inputs === "range" && customRange)) ids.add(entry.id);
+    }
+    return ids;
+  }
+
   function show(id: string, focus = false) {
     activeId = id;
     active = destinations.get(id) ?? 0;
     if (!rendered.has(active)) render(active);
     for (const [index, slot] of nodes.entries()) slot.hidden = index !== active;
-    nav.mark(sections[active]!.id, (key) => viewHash(key, true));
+    const current = sections[active]!;
+    bar.syncSection({ id: current.id, inputs: current.inputs });
+    syncLinks(bar.node);
+    nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
     if (focus) focusView(id);
   }
 
@@ -263,8 +276,10 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const crudeChanged = old.crude !== filters.crude;
     if (rangeChanged || freqChanged || indexChanged || crudeChanged)
       selection = createSelection(data, filters);
-    bar.sync(filters, preset, invalid);
-    nav.mark(sections[active]!.id, (key) => viewHash(key, true));
+    const current = sections[active]!;
+    bar.sync(filters, preset, invalid, { id: current.id, inputs: current.inputs });
+    nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
+    syncLinks(bar.node);
     syncLinks(main);
     if (write) {
       const url = new URL(location.href);

@@ -64,7 +64,8 @@ test("mode and hash reset while the headline and commentary remain frozen", asyn
       disconnect() {}
     },
   );
-  const fn = mountApp(document.body, fixture());
+  const host = document.body.appendChild(document.createElement("div"));
+  const fn = mountApp(host, fixture());
   fn.prepare();
   const headline = fn.headlineText();
   const commentary = document.querySelector("#commentary");
@@ -75,16 +76,43 @@ test("mode and hash reset while the headline and commentary remain frozen", asyn
   expect(fn.mode()).toBe("explore");
   expect(document.querySelector<HTMLElement>(".explore-bar")?.hidden).toBe(false);
   expect(document.querySelector(".explore-bar > span")?.textContent).toBe(EXPLORE_LABEL);
+  expect(document.querySelector(".explore-bar__status")?.textContent).toContain("fixed");
+  const jumps = [...document.querySelectorAll<HTMLAnchorElement>(".explore-bar__jump")].map(
+    (a) => a.textContent,
+  );
+  expect(jumps).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5", "Market snapshot"]);
+  expect(document.querySelector('.rail__link[data-target="heatmap"]')?.getAttribute("data-updated")).toBe(
+    "true",
+  );
   expect(location.hash).toContain("russia_ukraine_2022");
   expect(fn.headlineText()).toBe(headline);
   expect(document.querySelector("#commentary")).toBe(commentary);
   expect(commentary?.textContent).toBe(before);
+
+  const infoBtn = document.querySelector<HTMLButtonElement>(
+    '.lens__mode .info-pill[aria-label="What is signed-off mode?"]',
+  )!;
+  const infoPanel = document.querySelector<HTMLElement>("#mode-info-panel")!;
+  expect(infoPanel.hidden).toBe(true);
+  infoBtn.click();
+  expect(infoPanel.hidden).toBe(false);
+  expect(infoPanel.textContent).toContain("Signed-off mode");
+  expect(infoBtn.getAttribute("aria-expanded")).toBe("true");
+  document.querySelector<HTMLButtonElement>(".mode-info__close")!.click();
+  expect(infoPanel.hidden).toBe(true);
+
+  document.querySelector<HTMLAnchorElement>('.explore-bar__jump[href*="heatmap"]')!.click();
+  expect(document.querySelector(".explore-bar__status")?.textContent).toContain("updated below");
+
   await fn.setFilters({ start: "2022-01-03", end: "2022-01-03" });
   expect(document.querySelector("#heatmap [data-insufficient]")?.textContent).toMatch(/Not enough data/);
   document.querySelector<HTMLButtonElement>("#reset")?.click();
   expect(fn.mode()).toBe("signed-off");
   expect(document.querySelector<HTMLElement>(".explore-bar")?.hidden).toBe(true);
-  expect(location.hash).toBe("");
+  expect(
+    document.querySelector('.rail__link[data-target="heatmap"]')?.getAttribute("data-updated"),
+  ).toBeNull();
+  expect(location.hash).toBe("#heatmap");
 });
 
 test("shows all decision placeholders when the holdout exports are pending", () => {

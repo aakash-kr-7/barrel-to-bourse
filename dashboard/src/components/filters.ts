@@ -88,6 +88,20 @@ export function segments<T extends string>(
 /** The app shell (D-131): a sticky app bar that always states the view and offers the way
  *  back to the signed-off result, and the evidence filter panel placed above the chapters
  *  it changes. Control ids and the explore label are fixed by QA_SPEC.md §2-§3. */
+export interface SectionStatus {
+  id: string;
+  inputs: "fixed" | "filters" | "range" | "index";
+}
+
+const PERIOD_TARGETS = [
+  { id: "heatmap", label: "Q1", title: "Correlation by frequency", rangeOnly: false },
+  { id: "rolling", label: "Q2", title: "Change over time and anomalies", rangeOnly: false },
+  { id: "leadlag", label: "Q3", title: "Lead-lag", rangeOnly: false },
+  { id: "spread", label: "Q4", title: "Nifty 500 vs Nifty 50", rangeOnly: true },
+  { id: "rupees", label: "Q5", title: "Crude in rupees vs dollars", rangeOnly: false },
+  { id: "metrics", label: "Market snapshot", title: "Market snapshot", rangeOnly: false },
+] as const;
+
 export function shell(
   meta: Meta,
   facts: Facts,
@@ -152,7 +166,61 @@ export function shell(
   notice.setAttribute("role", "status");
   notice.hidden = true;
   const range = el("span", "explore-bar__range");
-  const explore = el("div", "explore-bar", el("span", "", EXPLORE_LABEL), range, resetExplore);
+  const affected = el("div", "explore-bar__affected");
+  const infoLens = el("button", "info-pill", "i");
+  const infoExplore = el("button", "info-pill info-pill--explore", "i");
+  const closeInfo = el("button", "button-quiet mode-info__close", "Close");
+  for (const btn of [infoLens, infoExplore]) {
+    btn.type = "button";
+    btn.setAttribute("aria-label", "What is signed-off mode?");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "mode-info-panel");
+  }
+  closeInfo.type = "button";
+  const modeInfo = el(
+    "div",
+    "mode-info",
+    el("div", "mode-info__head", el("strong", "", "Signed-off mode vs. Explore mode"), closeInfo),
+    el(
+      "p",
+      "",
+      el("strong", "", "Signed-off mode (default): "),
+      "Shows the official, frozen committee results across the full study window. The headline recommendation, commentary, and decision tests come from locked data so every number is reproducible.",
+    ),
+    el(
+      "p",
+      "",
+      el("strong", "", "Explore mode: "),
+      "Starts when you change Period, From/To dates, or Return frequency. Charts and tables in Q1–Q5 and Market snapshot recompute for your selection, while the headline, decision tests, and audit views stay fixed on the signed-off study. Click Reset to signed-off anytime to return.",
+    ),
+  );
+  modeInfo.id = "mode-info-panel";
+  modeInfo.setAttribute("role", "region");
+  modeInfo.setAttribute("aria-label", "About signed-off mode and explore mode");
+  modeInfo.hidden = true;
+  let infoOpen = false;
+  let lastTrigger: HTMLButtonElement | undefined;
+  const setInfoOpen = (open: boolean, trigger?: HTMLButtonElement) => {
+    infoOpen = open;
+    modeInfo.hidden = !open;
+    infoLens.setAttribute("aria-expanded", String(open));
+    infoExplore.setAttribute("aria-expanded", String(open));
+    if (open) lastTrigger = trigger;
+    else if (trigger === closeInfo && lastTrigger) lastTrigger.focus();
+  };
+  infoLens.addEventListener("click", () => setInfoOpen(!infoOpen, infoLens));
+  infoExplore.addEventListener("click", () => setInfoOpen(!infoOpen, infoExplore));
+  closeInfo.addEventListener("click", () => setInfoOpen(false, closeInfo));
+  modeInfo.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      setInfoOpen(false, closeInfo);
+    }
+  });
+  const modeBadge = el("span", "mode-badge", "Signed-off mode");
+  modeBadge.dataset.mode = "signed-off";
+  const exploreActions = el("div", "explore-bar__actions", infoExplore, resetExplore);
+  const explore = el("div", "explore-bar", el("span", "", EXPLORE_LABEL), range, affected, exploreActions);
   explore.setAttribute("role", "status");
   explore.dataset.mode = "explore";
   const theme = el("button", "button-quiet theme-toggle", "Dark");
@@ -168,7 +236,14 @@ export function shell(
   lensTitle.id = "filters-title";
   lens.append(
     lensTitle,
-    el("p", "lens__key", el("span", "", "▣ Fixed result"), el("span", "", "↔ Follows filters")),
+    el(
+      "div",
+      "lens__key",
+      el("span", "lens__mode", modeBadge, infoLens),
+      el("span", "", "▣ Fixed result"),
+      el("span", "", "↔ Follows filters"),
+    ),
+    modeInfo,
     el(
       "div",
       "filters",
@@ -183,19 +258,56 @@ export function shell(
     explore,
     notice,
   );
+  let lastSection: SectionStatus = { id: "headline", inputs: "fixed" };
+  function syncSectionNote(section: SectionStatus) {
+    lastSection = section;
+    const active = isExplore(state, defaults);
+    if (!active) {
+      affected.replaceChildren();
+      return;
+    }
+    const customRange = state.start !== defaults.start || state.end !== defaults.end;
+    const currentUpdated = section.inputs === "filters" || (section.inputs === "range" && customRange);
+    const statusText =
+      section.inputs === "fixed"
+        ? "This page stays fixed on the signed-off study."
+        : section.inputs === "index"
+          ? "This page follows Index only."
+          : section.inputs === "range" && !customRange
+            ? "Q4 responds to date range, not frequency."
+            : "This page updated below.";
+    const jumps = PERIOD_TARGETS.filter((item) => !item.rangeOnly || customRange).map((item) => {
+      const link = el("a", "explore-bar__jump", item.label);
+      link.href = "#" + item.id;
+      link.title = item.title;
+      if (section.id === item.id) link.setAttribute("aria-current", "page");
+      return link;
+    });
+    affected.replaceChildren(
+      el("span", "explore-bar__status", statusText + " "),
+      el("span", "explore-bar__prompt", currentUpdated ? "Also updated: " : "Updated for your review: "),
+      ...jumps,
+    );
+  }
   return {
     node: bar,
     lens,
     syncTheme(dark: boolean) {
       theme.setAttribute("aria-pressed", String(dark));
     },
-    sync(filters: Filters, period: PresetId, invalid = false) {
+    syncSection(section: SectionStatus) {
+      syncSectionNote(section);
+    },
+    sync(filters: Filters, period: PresetId, invalid = false, section: SectionStatus = lastSection) {
       state = filters;
       const active = isExplore(state, defaults);
       range.textContent = state.start + " to " + state.end + " · " + frequencyLabels[state.freq];
       lens.dataset.mode = active ? "explore" : "signed-off";
+      modeBadge.dataset.mode = active ? "explore" : "signed-off";
+      modeBadge.textContent = active ? "Explore mode" : "Signed-off mode";
       explore.hidden = !active;
       notice.hidden = !invalid;
+      syncSectionNote(section);
       preset.input.value = period;
       const anchor = PRESETS.find((entry) => entry.id === period)?.anchor;
       preset.input.title = anchor
