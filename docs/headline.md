@@ -1,0 +1,92 @@
+{%- set B = "q5.beta.daily.n500_tri.usdinr_two_factor" -%}
+{%- set LO = "headline.key_ci_lo.daily.n500_tri.usdinr_two_factor" -%}
+{%- set HI = "headline.key_ci_hi.daily.n500_tri.usdinr_two_factor" -%}
+{%- set D = "decision.holdout." -%}
+---
+branch: "A rupee_not_crude"
+sentence: "It is the rupee, not crude. For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed, while crude's association with the market changes sign with the type of shock."
+key_fact_id: "{{ B }}"
+ci_fact_ids: ["{{ LO }}", "{{ HI }}"]
+action: "NO-ACTION"
+action_sentence: "No action: trigger days were not followed by higher loss risk out of sample. Monitor rupee-led stress; the decision tests do not support a mechanical rebalance."
+confidence_line: "Descriptive association, not a causal estimate: interval {{ f(LO) }}% to {{ f(HI) }}% over {{ f('data.panel.rows.daily.in_sample') }} daily observations."
+---
+# Headline
+
+USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+
+**It is the rupee, not crude.** For every 1% the rupee weakens, the Nifty 500
+moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed (the
+ninety-five per cent Newey–West interval runs from {{ f(LO) }}% to {{ f(HI) }}%,
+{{ f('data.panel.rows.daily.in_sample') }} daily observations). Crude's own
+coefficient in the same model is {{ f('q5.beta.daily.n500_tri.brent_usd_two_factor') }}
+and its interval includes zero. Crude's association with the market
+changes sign with the type of shock: the correlation was
+{{ f('h3.corr.daily.brent_usd__n500_tri.demand') }} on demand-led days and
+{{ f('h3.corr.daily.brent_usd__n500_tri.supply') }} on supply-led days.
+
+**Action: no action; monitor rupee-led stress.** The decision tests on unseen
+data do not support a mechanical hedge or rebalance.
+
+## Where the number comes from
+
+The headline number is the USD/INR coefficient of a two-factor regression of
+daily Nifty 500 total-return log returns on Brent-USD and USD/INR log returns,
+on common trading dates from the analysis start to the analytical cutoff of
+{{ f('data.analytical_cutoff.daily.core') }}. Returns are log returns times one
+hundred, computed after the inner join. The interval uses Newey–West standard
+errors. It comes from the Q5 nested-model table, and the fact is
+`{{ B }}` [D-005, D-011, D-053]. It is a descriptive, full-sample result.
+
+## How the pre-registered rule chose this headline
+
+The rule in the frozen protocol tests four branches in order and takes the first
+that holds [D-068].
+
+| Branch | Condition | Evidence | Result |
+|---|---|---|---|
+| A rupee, not crude | H1 and H2 supported | USD/INR-only R² exceeds Brent-USD-only R² by {{ f('h1.r2_diff.daily.n500_tri.fx_minus_oil') }}, interval above zero (H1). The two-factor model beats Brent-INR alone on the Wald test and on AIC at daily, weekly and monthly frequency (H2). | **Chosen** |
+| B classify the shock | H3 supported | Demand-minus-supply correlation difference {{ f('h3.corr_diff.daily.brent_usd__n500_tri.demand_minus_supply') }}, interval above zero, opposite signs. | Holds; ranked after A |
+| C signal passed | gate ACT or hedge supported | Holdout gate outcome is no action; the stress-conditioned hedge's tail loss exceeded the static hedge's by {{ f(D ~ 'hedge_cvar_c_minus_s.n500_tri.base') }} pp. | Does not hold |
+| D monitor | otherwise | Fallback. | Not reached |
+
+The action attached to branch A is capped by the decision tests: neither the
+gate nor the hedge test passed, so the action is "monitor rupee-led stress; the
+decision tests do not support a mechanical rebalance".
+
+## The decision tests on unseen data
+
+These three tests were fixed before the holdout was read and were run once.
+
+- **Shock study.** {{ f(D ~ 'shock_trig_days.n500.primary') }} trigger days in
+  {{ f(D ~ 'shock_episodes.n500.primary') }} episodes. The risk difference in
+  next-week loss was {{ f(D ~ 'shock_rd.n500.primary') }}, with an interval whose
+  lower end is {{ f(D ~ 'shock_rd_ci_lo.n500.primary') }}. Gate outcome: **no
+  action**. The protocol's sentence for this outcome is "No action: trigger days
+  were not followed by higher loss risk out of sample."
+- **Hedge test.** The stress-conditioned hedge did not reduce five-session tail
+  loss relative to a static hedge matched to its average development notional.
+- **Downside model.** No incremental skill over the volatility-only benchmark.
+
+## Reading limits
+
+- The headline is a same-date association, not a cause. Rupee weakness and
+  equity losses can both reflect the same risk-off flows. On the dates with
+  VIX data, controlling for the same-day change in VIX shrinks the one-factor
+  rupee coefficient from
+  {{ f('controls.beta.daily.usdinr__n500.vix_t_beta_raw') }} to
+  {{ f('controls.beta.daily.usdinr__n500.vix_t_beta_controlled') }}, and its
+  interval still excludes zero; global risk appetite explains part of the
+  link, not all of it.
+- The four series close at different times of day (FBIL near midday IST, NSE at
+  the close, Brent at the London close). Same-date returns are not simultaneous.
+- "Not crude" means crude's linear same-day coefficient is indistinguishable
+  from zero once the rupee is in the model. It does not mean crude never
+  matters: its correlation is positive on demand-led days and negative on
+  supply-led days, and the two cancel on average.
+- The demand and supply labels are descriptive buckets built from same-day
+  market moves, not identified shocks.
+- The trigger tests and replay use observation dates. There is no evidence that
+  the public Brent print was available before the next NSE open.
+- A day on which the rupee weakens by a whole per cent is rare; the coefficient
+  scales a typical move down in proportion.

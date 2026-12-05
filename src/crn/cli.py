@@ -307,6 +307,26 @@ def facts_freeze() -> None:
     console.print_json(json.dumps(lock))
 
 
+@facts_app.command("finalize")
+def facts_finalize() -> None:
+    """H3 only: merge, validate, score, choose the headline, render it, then freeze."""
+    from crn.finalize import FinalizeError, finalize
+
+    try:
+        out = finalize()
+    except FinalizeError as exc:
+        console.print(f"[red]facts finalize failed[/red]: {exc}")
+        raise typer.Exit(1) from exc
+    head = out["headline"]
+    console.print(
+        f"headline: branch {head['branch_letter']} {head['branch']}, action "
+        f"{head['action_key']}, gate {head['gate']}, key fact {head['key_fact_id']}"
+    )
+    for p in out["rendered"]:
+        console.print(f"rendered {Path(p).relative_to(paths.ROOT).as_posix()}")
+    console.print_json(json.dumps(out["lock"]))
+
+
 # ---------------------------------------------------------------------------------
 # verification
 # ---------------------------------------------------------------------------------

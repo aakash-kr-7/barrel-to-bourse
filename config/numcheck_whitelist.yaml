@@ -40,6 +40,8 @@ strip_patterns:
     pattern: '\b(?:D|R|AIERR)-\d{3}\b|\bCR-P\d{2}-\d{2}\b'   # [D-014], R-007, CR-P05-01
   - name: url
     pattern: 'https?://\S+'                                  # links carry IDs, not claims
+  - name: fact_id                                            # D-111: a fact's name, not a number
+    pattern: '(?<![\w.])[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}(?![\w.])'  # q5.beta.daily.n500_tri.usdinr_two_factor
 
   - name: dashboard_source_path
     pattern: '\bresults/q[1-5]_[a-z_]+\.json(?:#[a-z_\.]+)?\b'
