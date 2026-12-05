@@ -31,7 +31,13 @@ use([
 
 const mounts = new WeakMap<
   HTMLElement,
-  { dispose: () => void; ensure: () => void; resize: () => void; option: EChartsCoreOption }
+  {
+    dispose: () => void;
+    ensure: () => void;
+    resize: () => void;
+    update: (partial: EChartsCoreOption) => void;
+    option: EChartsCoreOption;
+  }
 >();
 
 export interface ChartSpec {
@@ -114,6 +120,7 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
       ensure,
       option,
       resize: () => chart?.resize(),
+      update: (partial) => chart?.setOption(partial),
       dispose: () => {
         disposed = true;
         io?.disconnect();
@@ -134,6 +141,11 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
   block.append(el("p", "source", spec.caption));
   parent.append(block);
   return block;
+}
+
+/** Merge a partial option into a drawn chart, for example to emphasise one event pin. */
+export function updateChart(block: HTMLElement, partial: EChartsCoreOption): void {
+  mounts.get(block)?.update(partial);
 }
 
 export function disposeCharts(root: ParentNode): void {

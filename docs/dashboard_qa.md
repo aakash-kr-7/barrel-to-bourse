@@ -9,6 +9,24 @@ automated results of the parity, torture, accessibility, DOM-text and offline ch
 Every fix changes presentation only: no registered number changed, and the facts hash is
 the frozen one [D-128].
 
+## Self-guided redesign after release
+
+After the release review the dashboard was rebuilt around the committee's questions
+[D-131]: an answer-first summary (finding, interval, action, the three decision-test
+verdicts and one chart of the four betas), a chapter rail, the filter panel moved above
+the evidence it changes, a plain-language takeaway on every chapter, an event stepper on
+the rolling chart and motion that respects reduced-motion settings. No section, chart,
+table, filter, interval, caveat, source or audit table was removed, and no registered
+number changed; the facts hash is the frozen one.
+
+The full gate set was rerun on the real data after the change: all seven gates pass
+(build, parity, torture, accessibility, DOM text, offline, screenshots and print). Four
+problems were found and fixed on the way: a fade that lowered text contrast while it ran,
+a scope label that changed the commentary's text in explore mode, a header and a table
+that overflowed a phone screen, and overlapping axis labels on the summary chart. The
+screenshot script now allows more Tab presses before the filters, because the chapter
+rail and the summary's links come first in reading order.
+
 ## Automated gates on the final build
 
 `uv run python dashboard/scripts/qa_all.py`, run on the rebuilt dashboard after every fix

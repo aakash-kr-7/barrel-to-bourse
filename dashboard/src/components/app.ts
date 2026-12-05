@@ -18,8 +18,10 @@ import { defaultFilters, isExplore, type Filters } from "../state/mode";
 import { createSelection } from "../state/selection";
 import type { DataBundle } from "../types/contract";
 import { renderBanners } from "./banners";
+import { decorate, SCOPE_TEXT, type Scope } from "./chapters";
 import { el, errorBox } from "./dom";
 import { shell } from "./filters";
+import { chapterNav, handleInPageLinks } from "./nav";
 
 const sections = [
   { id: "headline", renderer: renderHeadline, inputs: "fixed" },
@@ -27,8 +29,8 @@ const sections = [
   { id: "heatmap", renderer: renderHeatmap, inputs: "filters" },
   { id: "rolling", renderer: renderRolling, inputs: "filters" },
   { id: "leadlag", renderer: renderLeadLag, inputs: "filters" },
-  { id: "rupees", renderer: renderRupees, inputs: "filters" },
   { id: "spread", renderer: renderSpread, inputs: "range" },
+  { id: "rupees", renderer: renderRupees, inputs: "filters" },
   { id: "regimes", renderer: renderRegimes, inputs: "index" },
   { id: "decisions", renderer: renderDecisions, inputs: "fixed" },
   { id: "commentary", renderer: renderCommentary, inputs: "fixed" },
@@ -66,21 +68,54 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   const main = el("main");
   main.id = "main";
   main.tabIndex = -1;
-  root.append(bar.node, notice, main, el("footer", "footer", provenance(context())));
-  const nodes = sections.map(() => el("div", "section-slot"));
-  main.append(...nodes);
+  const nav = chapterNav();
+  const layout = el("div", "layout", nav.node, main);
+  root.append(bar.node, notice, layout, el("footer", "footer", provenance(context())));
+  const nodes = sections.map((entry) => {
+    const slot = el("div", "section-slot");
+    slot.dataset.slot = entry.id;
+    return slot;
+  });
+  // The answer first; then the filter panel directly above the chapters it changes.
+  const evidence = el("div", "evidence");
+  main.append(nodes[0]!, bar.lens, evidence);
+  evidence.append(...nodes.slice(1));
   const rendered = new Set<number>();
+  const motion = () =>
+    typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function render(index: number) {
+  function render(index: number, refreshed = false) {
     const target = nodes[index]!,
       descriptor = sections[index]!;
     disposeCharts(target);
     try {
-      target.replaceChildren(descriptor.renderer(context()));
+      const node = descriptor.renderer(context());
+      decorate(node, context());
+      target.replaceChildren(node);
     } catch (error) {
       target.replaceChildren(errorBox(error));
     }
     rendered.add(index);
+    // A short fade on the chapters a filter change recomputed, so the eye can follow
+    // what moved (D-131). Skipped entirely under prefers-reduced-motion.
+    if (refreshed && motion()) {
+      delete target.dataset.refreshed;
+      void target.offsetWidth;
+      target.dataset.refreshed = "";
+    }
+  }
+
+  function syncScopes() {
+    for (const tag of main.querySelectorAll<HTMLElement>(".scope-tag")) {
+      const scope = tag.dataset.scope as Scope;
+      tag.textContent = explore ? SCOPE_TEXT[scope].explore : SCOPE_TEXT[scope].signed;
+      if (explore) tag.dataset.mode = "explore";
+      else delete tag.dataset.mode;
+    }
+    for (const label of main.querySelectorAll<HTMLElement>(".takeaway__label")) {
+      const scope = label.closest<HTMLElement>(".chapter")?.dataset.scope;
+      label.textContent = explore && scope !== "fixed" ? "In short · signed-off reading" : "In short";
+    }
   }
 
   function apply(next: Filters, period?: PresetId, write = true, invalid = false) {
@@ -113,8 +148,9 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
         (kind === "range" && (rangeChanged || oldMode !== explore)) ||
         (kind === "index" && (indexChanged || oldMode !== explore))
       )
-        render(index);
+        render(index, true);
     }
+    if (oldMode !== explore) syncScopes();
   }
   function prepare(allCharts = false) {
     for (const [index] of sections.entries()) if (!rendered.has(index)) render(index);
@@ -122,6 +158,14 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   }
   render(0);
   render(1);
+  nav.watch(nodes);
+  handleInPageLinks(root);
+  // The sticky header grows when the explore band shows; the rail and the scroll offset
+  // follow its real height so nothing hides underneath it.
+  if (typeof ResizeObserver !== "undefined")
+    new ResizeObserver(() =>
+      document.documentElement.style.setProperty("--header-h", bar.node.offsetHeight + "px"),
+    ).observe(bar.node);
   const renderMs = performance.now() - t0;
   const onIdle = (callback: () => void) =>
     typeof requestIdleCallback === "function"

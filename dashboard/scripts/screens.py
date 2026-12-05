@@ -63,7 +63,9 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     )
                     focused_filters = set()
                     expected = {"preset", "start", "end", "frequency", "crude", "index", "reset"}
-                    for _ in range(30):
+                    # The chapter rail and the summary's links come before the filter
+                    # panel in reading order (D-131), so allow more Tab presses.
+                    for _ in range(60):
                         page.keyboard.press("Tab")
                         target = page.evaluate("""() => {
                           const node = document.activeElement;

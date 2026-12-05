@@ -85,6 +85,12 @@ export function segments<T extends string>(
   };
 }
 
+const crudeSummary = { usd: "Crude in USD", inr: "Crude in INR", both: "Crude in USD and INR" };
+const indexSummary = { n50: "Nifty 50", n500: "Nifty 500", both: "Both indices" };
+
+/** The app shell (D-131): a sticky app bar that always states the view and offers the way
+ *  back to the signed-off result, and the evidence filter panel placed above the chapters
+ *  it changes. Control ids and the explore label are fixed by QA_SPEC.md §2-§3. */
 export function shell(
   meta: Meta,
   facts: Facts,
@@ -95,9 +101,9 @@ export function shell(
 ) {
   let state = initial;
   const badge = el("span", "mode-badge");
-  const bar = el("header", "topbar");
-  const title = el("p", "topbar__title", meta.title);
-  const date = el("span", "topbar__asof", "Data as of ", fact(facts, meta.cutoff_fact_id));
+  const bar = el("header", "topbar appbar");
+  const title = el("p", "appbar__title", meta.title);
+  const date = el("span", "appbar__asof", "Data as of ", fact(facts, meta.cutoff_fact_id));
   const allPresets = [...PRESETS.map((p) => p.id), "custom" as const];
   const names = Object.fromEntries([...PRESETS.map((p) => [p.id, p.label]), ["custom", "Custom"]]) as Record<
     PresetId,
@@ -127,9 +133,9 @@ export function shell(
     });
     return { input, node: el("label", "control", label, input) };
   };
-  const start = dates("start", "Start date"),
-    end = dates("end", "End date");
-  const freq = segments("frequency", "Frequency", frequencies, frequencyLabels, (value) =>
+  const start = dates("start", "From"),
+    end = dates("end", "To");
+  const freq = segments("frequency", "Return frequency", frequencies, frequencyLabels, (value) =>
     update({ ...state, freq: value }),
   );
   const crude = segments("crude", "Crude priced in", ["usd", "inr", "both"], crudeLabels, (value) =>
@@ -138,46 +144,106 @@ export function shell(
   const index = segments("index", "Index", ["n50", "n500", "both"], indexLabels, (value) =>
     update({ ...state, index: value }),
   );
-  const resetButton = el("button", "", "Reset");
+  const resetButton = el("button", "button-quiet", "Reset filters");
   resetButton.id = "reset";
   resetButton.type = "button";
   resetButton.addEventListener("click", reset);
-  const resetExplore = el("button", "", "Reset to signed-off");
+  const resetExplore = el("button", "button-solid", "Reset to signed-off");
   resetExplore.type = "button";
   resetExplore.addEventListener("click", reset);
   const notice = el("div", "invalid-hash", "The shared filter view is invalid. Showing the default view.");
   notice.setAttribute("role", "status");
   notice.hidden = true;
-  const explore = el("div", "explore-bar", el("span", "", EXPLORE_LABEL), resetExplore);
+  const range = el("span", "explore-bar__range");
+  const explore = el("div", "explore-bar", el("span", "", EXPLORE_LABEL), range, resetExplore);
   explore.setAttribute("role", "status");
   explore.dataset.mode = "explore";
-  const filters = el(
-    "div",
-    "filters",
-    el("div", "filter-row", preset.label, start.node, end.node, freq.node),
-    el("div", "filter-row", crude.node, index.node, resetButton),
+  const summary = el("span", "appbar__view");
+  const jump = el(
+    "button",
+    "button-quiet appbar__jump",
+    el("span", "appbar__jump-long", "Change filters"),
+    el("span", "appbar__jump-short", "Filters"),
   );
-  const trigger = el("button", "filters-trigger", "Filters");
-  trigger.type = "button";
-  filters.id = "filters";
-  trigger.setAttribute("aria-controls", filters.id);
-  trigger.setAttribute("aria-expanded", "false");
-  trigger.addEventListener("click", () => {
-    const open = filters.classList.toggle("filters--open");
-    trigger.setAttribute("aria-expanded", String(open));
+  jump.type = "button";
+
+  // The filter panel sits above the evidence chapters, so its controls are next to what
+  // they change. The headline and decision tests never change, and the panel says so.
+  const lens = el("div", "lens");
+  lens.id = "filters";
+  lens.setAttribute("role", "region");
+  lens.setAttribute("aria-labelledby", "filters-title");
+  const lensTitle = el("h2", "lens__title", "Explore the evidence");
+  lensTitle.id = "filters-title";
+  const lensState = el("p", "lens__state");
+  lens.append(
+    el(
+      "div",
+      "lens__head",
+      el(
+        "div",
+        "",
+        lensTitle,
+        el(
+          "p",
+          "lens__hint",
+          "Change the period or frequency to recompute the charts below for your selection. The finding, the decision tests and the recommendation stay signed-off.",
+        ),
+      ),
+      lensState,
+    ),
+    el(
+      "div",
+      "filters",
+      el("div", "filter-group filter-group--period", preset.label, start.node, end.node),
+      el("div", "filter-group", freq.node),
+      el("div", "filter-group", crude.node, index.node),
+      el("div", "filter-group filter-group--reset", resetButton),
+    ),
+  );
+  jump.setAttribute("aria-controls", lens.id);
+  jump.addEventListener("click", () => {
+    const motion =
+      typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lens.scrollIntoView({ behavior: motion ? "smooth" : "auto", block: "start" });
+    preset.input.focus({ preventScroll: true });
+    lens.classList.remove("lens--called");
+    void lens.offsetWidth;
+    lens.classList.add("lens--called");
   });
   bar.append(
-    el("div", "topbar__inner", el("div", "topbar-row", title, date, badge, trigger), filters),
+    el(
+      "div",
+      "appbar__inner",
+      el("div", "appbar__brand", title, date),
+      el("div", "appbar__state", badge, summary, jump),
+    ),
     explore,
     notice,
   );
   return {
     node: bar,
+    lens,
     sync(filters: Filters, period: PresetId, invalid = false) {
       state = filters;
       const active = isExplore(state, defaults);
       badge.dataset.mode = active ? "explore" : "signed-off";
       badge.textContent = active ? "Exploring" : "Signed-off view";
+      const periodText =
+        period === "custom" || !names[period] ? state.start + " to " + state.end : names[period];
+      const parts = [
+        periodText,
+        frequencyLabels[state.freq],
+        crudeSummary[state.crude],
+        indexSummary[state.index],
+      ];
+      summary.textContent = parts.join(" · ");
+      range.textContent = state.start + " to " + state.end + " · " + frequencyLabels[state.freq];
+      lensState.textContent = active
+        ? "Exploring: " + state.start + " to " + state.end + ", " + frequencyLabels[state.freq].toLowerCase()
+        : "Showing the signed-off view";
+      lensState.dataset.mode = active ? "explore" : "signed-off";
+      lens.dataset.mode = active ? "explore" : "signed-off";
       explore.hidden = !active;
       notice.hidden = !invalid;
       preset.input.value = period;

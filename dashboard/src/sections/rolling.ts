@@ -1,4 +1,4 @@
-import { disposeCharts, renderChart } from "../charts/base";
+import { disposeCharts, renderChart, updateChart } from "../charts/base";
 import { lineHeaders, lineOptions, lineRows, type Curve } from "../charts/options";
 import { seriesColour, token } from "../charts/theme";
 import { chartData, disclosure, el, fact, insufficient, table } from "../components/dom";
@@ -31,6 +31,7 @@ export function renderRolling(context: Context): HTMLElement {
   const current = factorPairs(filters);
   let pair: PairId = current.includes("brent_usd__n500") ? "brent_usd__n500" : current[0]!;
   let window: 60 | 180 = 60;
+  let selectedEvent: number | null = null;
   const output = el("div");
   const windowSelect = choose(
     "rolling-window",
@@ -165,37 +166,44 @@ export function renderRolling(context: Context): HTMLElement {
     // Pin numbers a few sessions apart collide (FIX-LOOP-003). Stagger close pins over
     // three rows; on narrow screens show hairlines only, since the list below names each pin.
     const narrow = (globalThis.innerWidth ?? 1440) < 700;
+    let eventsBlock: HTMLElement | null = null;
     const rowEnds: number[] = [-Infinity, -Infinity, -Infinity];
     const gap = Math.max(1, Math.round(dates.length * 0.025));
-    const marks = events.flatMap((event, i) => {
+    const placed = events.flatMap((event, i) => {
       if (!dates.length || event.date < dates[0]! || event.date > dates.at(-1)!) return [];
       const nearest = dates.find((date) => date >= event.date);
       const at = nearest ? dates.indexOf(nearest) : 0;
       let level = rowEnds.findIndex((end) => at - end >= gap);
       if (level < 0) level = rowEnds.indexOf(Math.min(...rowEnds));
       rowEnds[level] = at;
-      return [
-        {
+      return [{ event, i, nearest, level }];
+    });
+    // The selected pin is drawn in the accent colour and always labelled (D-131).
+    const buildMarks = (selected: number | null) =>
+      placed.map(({ event, i, nearest, level }) => {
+        const on = i === selected;
+        return {
           xAxis: nearest,
           name: event.label + " (" + event.date + ") · " + event.category + " · " + event.source_url,
-          lineStyle: { color: token("axis"), width: 1 },
+          lineStyle: { color: token(on ? "accent" : "axis"), width: on ? 2 : 1, type: "solid" },
           label: {
-            show: !narrow,
+            show: on || !narrow,
             formatter: String(i + 1),
             distance: level === 0 ? 5 : -6 - 20 * level,
-            backgroundColor: token("surface"),
-            color: token("ink"),
-            borderColor: token("axis"),
+            backgroundColor: token(on ? "accent" : "surface"),
+            color: on ? token("surface") : token("ink"),
+            borderColor: token(on ? "accent" : "axis"),
             borderWidth: 1,
             borderRadius: 8,
             padding: [2, 4],
             position: "end",
+            fontWeight: on ? 600 : 400,
           },
-        },
-      ];
-    });
-    const pins = events.map((event, i) => {
-      const note =
+        };
+      });
+    const noteFor = (i: number) => {
+      const event = events[i]!;
+      return (
         event.label +
         " (" +
         event.date +
@@ -206,40 +214,110 @@ export function renderRolling(context: Context): HTMLElement {
         " (grade " +
         event.source_grade +
         (event.source_grade === "C" ? ", context" : "") +
-        ")";
-      const node = el("button", "event-pin", String(i + 1) + ". " + event.label);
-      node.type = "button";
-      node.dataset.eventPin = event.event_id;
-      node.title = note;
-      const text = el("p", "source", note);
-      text.hidden = true;
-      node.addEventListener("click", () => {
-        text.hidden = !text.hidden;
-      });
-      return el("div", "", node, text);
-    });
-    renderChart(output, {
+        ")"
+      );
+    };
+    const motion =
+      typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const options = curves.length
+      ? {
+          ...lineOptions(dates, curves, "Correlation", "correlation", {
+            correlation: true,
+            zoom: true,
+            areas,
+            marks: buildMarks(selectedEvent),
+          }),
+          // Only updates move (the pin highlight); the first draw is immediate.
+          animation: motion,
+          animationDuration: 0,
+          animationDurationUpdate: motion ? 260 : 0,
+          animationEasingUpdate: "cubicOut" as const,
+        }
+      : undefined;
+    const block = renderChart(output, {
       id: "rolling-chart",
       title,
       source: path,
       caption: source(context, path, true, Boolean(holdout)),
       explore,
       ...(message || !curves.length ? { message: message ?? UNAVAILABLE } : {}),
-      ...(curves.length
-        ? {
-            options: lineOptions(dates, curves, "Correlation", "correlation", {
-              correlation: true,
-              zoom: true,
-              areas,
-              marks,
-            }),
-          }
-        : {}),
+      ...(options ? { options } : {}),
       headers: lineHeaders("Date", curves),
       rows: () => lineRows(dates, curves, "correlation"),
     });
-    if (pins.length) output.append(chartData(el("div", "event-pins", ...pins), "events.json#events"));
-    else if (data["events.json"]._meta.placeholder)
+    if (events.length) {
+      const detail = el("div", "event-detail");
+      detail.setAttribute("aria-live", "polite");
+      const buttons = events.map((event, i) => {
+        const node = el("button", "event-pin", el("span", "event-pin__n", String(i + 1)), " " + event.label);
+        node.type = "button";
+        node.dataset.eventPin = event.event_id;
+        node.title = noteFor(i);
+        node.setAttribute("aria-pressed", "false");
+        node.addEventListener("click", () => select(selectedEvent === i ? null : i));
+        return node;
+      });
+      const step = (delta: number) => {
+        const next = selectedEvent === null ? (delta > 0 ? 0 : events.length - 1) : selectedEvent + delta;
+        select((next + events.length) % events.length);
+      };
+      const prev = el("button", "button-quiet", "‹ Previous event");
+      prev.type = "button";
+      prev.addEventListener("click", () => step(-1));
+      const next = el("button", "button-quiet", "Next event ›");
+      next.type = "button";
+      next.addEventListener("click", () => step(1));
+      const select = (i: number | null) => {
+        selectedEvent = i;
+        for (const [k, button] of buttons.entries()) button.setAttribute("aria-pressed", String(k === i));
+        if (options && curves.length)
+          updateChart(block, {
+            series: [{ id: "curve-0", markLine: { data: [{ yAxis: 0 }, ...buildMarks(i)] } }],
+          });
+        if (i === null) {
+          detail.replaceChildren(
+            el(
+              "p",
+              "event-detail__empty",
+              "Select an event, or step through them, to highlight it on the chart.",
+            ),
+          );
+          return;
+        }
+        const event = events[i]!;
+        const inRange = placed.some((entry) => entry.i === i);
+        detail.replaceChildren(
+          el(
+            "p",
+            "event-detail__count",
+            "Event " + (i + 1) + " of " + events.length + " · " + event.category,
+          ),
+          el("p", "event-detail__title", event.label, el("span", "event-detail__date", " " + event.date)),
+          el("p", "source", noteFor(i)),
+        );
+        if (!inRange) detail.append(el("p", "source", "This event falls outside the selected period."));
+        if (motion) {
+          delete detail.dataset.refreshed;
+          void detail.offsetWidth;
+          detail.dataset.refreshed = "";
+        }
+      };
+      const pins = el(
+        "div",
+        "events",
+        el(
+          "div",
+          "events__head",
+          el("h4", "events__title", "Events on the timeline"),
+          el("div", "events__step", prev, next),
+        ),
+        detail,
+        el("div", "event-pins", ...buttons),
+      );
+      eventsBlock = chartData(pins, "events.json#events");
+      output.append(eventsBlock);
+      select(selectedEvent);
+    } else if (data["events.json"]._meta.placeholder)
       output.append(el("p", "source", "Pending: events are produced after event verification."));
     if (anomalies.length)
       output.append(
@@ -298,6 +376,8 @@ export function renderRolling(context: Context): HTMLElement {
       ribbon.append(el("div", "ribbon-row", el("span", "", label), points));
     }
     output.append(ribbon);
+    // Keep the ribbon directly under the chart's time axis; the events panel follows it.
+    if (eventsBlock) output.append(eventsBlock);
     if (message && !curves.length && !output.querySelector("[data-insufficient]"))
       output.append(insufficient(message));
   }

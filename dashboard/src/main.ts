@@ -2,6 +2,7 @@ import "./styles/fonts.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/dashboard.css";
+import "./styles/shell.css";
 import { data } from "./data/bundle";
 import { mountApp } from "./components/app";
 

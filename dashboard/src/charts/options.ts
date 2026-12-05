@@ -63,6 +63,7 @@ export function lineOptions(
   const series = curves.flatMap((curve, index) => {
     const line = {
       type: "line",
+      id: "curve-" + index,
       name: curve.label,
       data: curve.values,
       symbol: "none",

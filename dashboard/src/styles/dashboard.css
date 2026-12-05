@@ -28,10 +28,6 @@ button:disabled {
   color: var(--ink-3);
   cursor: default;
 }
-.topbar__inner {
-  display: block;
-  padding-block: var(--sp-2);
-}
 .topbar-row {
   display: flex;
   flex-wrap: wrap;
@@ -451,12 +447,6 @@ summary {
   }
   .section {
     padding-inline: var(--sp-4);
-  }
-  .filters-trigger {
-    display: inline-block;
-  }
-  .filters:not(.filters--open) {
-    display: none;
   }
   .split-grid,
   .leadlag-grid {

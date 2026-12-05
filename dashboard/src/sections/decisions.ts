@@ -9,6 +9,22 @@ import { chartValue } from "../format/chart";
 import { seriesLabels } from "../state/selection";
 import { source, type Context } from "./context";
 import { curves, whiskers } from "./result-charts";
+import { verdicts, verdictText, type Verdict } from "./verdicts";
+
+/** A heading row for one test: anchor target for the summary links, with its verdict. */
+function testHead(verdict: Verdict, number: string): HTMLElement {
+  const status = el("span", "verdict__status", verdictText(verdict));
+  status.dataset.kind = verdict.kind;
+  const head = el(
+    "div",
+    "test-head",
+    el("p", "test-head__kicker", "Test " + number),
+    el("h3", "test-head__title", verdict.title, " ", status),
+    el("p", "test-head__question", verdict.question),
+  );
+  head.id = verdict.anchor;
+  return head;
+}
 
 // Reader names for the frozen strategy codes [D-063] (P12 QA: the letters were unexplained).
 const STRATEGY: Record<string, string> = {
@@ -76,12 +92,14 @@ export function renderDecisions(context: Context): HTMLElement {
     "Read the trigger and baseline together, then check the decision gate. The hedge and forecast panels test different ways to use the signal.",
   );
   view.body.append(fixedNote(explore) ?? el("span"));
-  const overview = el("div", "small-grid");
+  const overview = el("div", "small-grid decision-grid");
   view.body.append(overview);
+  const [shockVerdict, hedgeVerdict, modelVerdict] = verdicts(data);
   const shock = data["results/decision_shock.json"],
     shockPath = "results/decision_shock.json";
   if (shock.status === "pending") pending(overview, "Shock study", shock._meta.notes);
   else {
+    overview.append(testHead(shockVerdict!, "one"));
     const selected = shock.summary.filter(
       (row) => row.trigger === "primary" && row.index !== "n500_minus_n50",
     );
@@ -245,7 +263,8 @@ export function renderDecisions(context: Context): HTMLElement {
     hedgePath = "results/decision_hedge.json";
   if (hedge.status === "pending") pending(overview, "Hedge test", hedge._meta.notes);
   else {
-    const panel = el("div", "", el("h3", "", "Hedge comparison on unseen data"));
+    overview.append(testHead(hedgeVerdict!, "two"));
+    const panel = el("div", "span-all", el("h3", "", "Hedge comparison on unseen data"));
     panel.append(
       el(
         "div",
@@ -339,7 +358,8 @@ export function renderDecisions(context: Context): HTMLElement {
     modelPath = "results/decision_model.json";
   if (model.status === "pending") pending(overview, "Downside model", model._meta.notes);
   else {
-    const panel = el("div");
+    overview.append(testHead(modelVerdict!, "three"));
+    const panel = el("div", "span-all model-panel");
     const calibration = model.calibration;
     renderChart(panel, {
       id: "calibration",
