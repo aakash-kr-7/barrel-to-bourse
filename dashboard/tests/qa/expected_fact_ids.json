@@ -1,0 +1,61 @@
+{
+  "headline": {
+    "required_if_present": ["data.analytical_cutoff.daily.core", "data.native_latest.daily.brent_usd"]
+  },
+  "metrics": {
+    "required_if_present": [
+      "kpi.level.native.brent_usd",
+      "kpi.level.native_date.brent_usd",
+      "kpi.ytd.cy2026.brent_usd",
+      "kpi.ytd.fy27.brent_usd",
+      "kpi.level.native.brent_inr",
+      "kpi.level.native_date.brent_inr",
+      "kpi.ytd.cy2026.brent_inr",
+      "kpi.ytd.fy27.brent_inr",
+      "kpi.level.native.usdinr",
+      "kpi.level.native_date.usdinr",
+      "kpi.ytd.cy2026.usdinr",
+      "kpi.ytd.fy27.usdinr",
+      "kpi.level.native.n50_pri",
+      "kpi.level.native_date.n50_pri",
+      "kpi.ytd.cy2026.n50_pri",
+      "kpi.ytd.fy27.n50_pri",
+      "kpi.level.native.n500_pri",
+      "kpi.level.native_date.n500_pri",
+      "kpi.ytd.cy2026.n500_pri",
+      "kpi.ytd.fy27.n500_pri"
+    ],
+    "prefixes": ["^kpi\\.corr60\\.", "^q5\\.beta\\.daily\\.n50"]
+  },
+  "heatmap": {
+    "required_if_present": [],
+    "prefixes": ["^q1\\.corr\\.daily\\."]
+  },
+  "rolling": {
+    "required_if_present": [
+      "q2.rolling60_min.daily.brent_usd__n500_tri.full",
+      "q2.rolling60_max.daily.brent_usd__n500_tri.full"
+    ],
+    "prefixes": []
+  },
+  "leadlag": {
+    "required_if_present": [],
+    "prefixes": ["^q3\\."]
+  },
+  "rupees": {
+    "required_if_present": ["q5.beta.daily.n500_tri.usdinr_two_factor"],
+    "prefixes": ["^q5\\.r2\\.daily\\.", "^q5\\.aic\\.daily\\.", "^q5\\.var"]
+  },
+  "spread": {
+    "required_if_present": [],
+    "prefixes": ["^q4\\.beta_diff\\.", "^context\\.sector_weight\\."]
+  },
+  "regimes": {
+    "required_if_present": [],
+    "prefixes": ["^h3\\.", "^h6\\."]
+  },
+  "decisions": {
+    "required_if_present": [],
+    "prefixes": ["^decision\\.holdout\\."]
+  }
+}

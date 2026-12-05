@@ -19,7 +19,7 @@ Work top to bottom. Tick each item in the P06 pass log with its evidence: the co
    - *Accept:* the bundle contains no unused chart types (`npx vite build` size report: JS ≤ 1.2 MB); a jsdom test mounts and disposes a chart without leaks (no listener left).
 3. **State.** Filter state with defaults from `src/state/mode.ts`; `src/state/presets.ts` drives the preset select; URL hash read and write (§5.2); mode derived through `isExplore`. Disable the shock-type filter in explore mode and show the availability note from the contract [D-088].
    - *Accept:* Vitest hash round trip for all presets and a custom range; an invalid hash falls back with a notice.
-4. **Shell.** Banners (fixture, unfrozen, placeholders), the sticky top bar with all controls (§5.2), the explore label with Reset (§5.4), and the footer with sha256, n facts, build time and commit.
+4. **Shell.** Banners (fixture, unfrozen, placeholders), the sticky top bar with all controls (§5.2), the explore label with Reset (§5.4), and the footer with sha256, build time and commit.
    - *Accept:* a jsdom test shows that changing the period shows the exact label text and Reset restores the defaults; a keyboard-only screenshot shows the focus ring on each control.
 5. **Narrative renderer** `src/format/markdown.ts`. It renders the narrative blocks (h, p, ul, ol, table) as text nodes only, with sentinels turned into `data-fact-id` spans through `parseSentinels`.
    - *Accept:* Vitest shows `<script>` text is rendered inert and a tampered sentinel throws.

@@ -1,0 +1,127 @@
+"""Capture dashboard screenshots and a printable signed-off PDF."""
+
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+from pypdf import PdfReader
+from qa_common import arguments, explore_filters, input_folder, report
+
+from crn.verify.parity import isolated_html, offline_page, read_json, write_json
+
+VIEWPORTS = ((1440, 900), (1280, 800), (390, 844))
+SECTIONS = (
+    "headline",
+    "metrics",
+    "heatmap",
+    "rolling",
+    "leadlag",
+    "rupees",
+    "spread",
+    "regimes",
+    "decisions",
+    "commentary",
+    "audit",
+)
+
+
+def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
+    """Capture every expected view and verify the files and print page count."""
+    figures.mkdir(parents=True, exist_ok=True)
+    files: list[Path] = []
+    issues: list[str] = []
+    pdf = figures / "signed_off.pdf"
+    folder = input_folder(fixture)
+    expected_events = len(read_json(folder / "events.json")["events"])
+    with isolated_html(html) as url, sync_playwright() as pw:
+        for width, height in VIEWPORTS:
+            with offline_page(pw.chromium, url, viewport=(width, height)) as (
+                page,
+                requests,
+                errors,
+            ):
+                page.evaluate("window.__crn.prepare(true)")
+                page.evaluate("document.fonts.ready")
+                if page.locator("[data-event-pin]").count() != expected_events:
+                    issues.append(f"Event pin count differs from the source at {width}px")
+                if page.evaluate("document.documentElement.scrollWidth") > width:
+                    issues.append(f"Horizontal page overflow at {width}px")
+                full = figures / f"{width}_full.png"
+                page.screenshot(path=full, full_page=True)
+                files.append(full)
+                for section in SECTIONS:
+                    screenshot = figures / f"{width}_{section}.png"
+                    page.locator(f"section#{section}").screenshot(
+                        path=screenshot, style=".topbar { visibility: hidden !important; }"
+                    )
+                    files.append(screenshot)
+                if width == 1440:
+                    page.evaluate(
+                        "filters => window.__crn.setFilters(filters)", explore_filters(folder)
+                    )
+                    focused_filters = set()
+                    expected = {"preset", "start", "end", "frequency", "crude", "index", "reset"}
+                    for _ in range(30):
+                        page.keyboard.press("Tab")
+                        target = page.evaluate("""() => {
+                          const node = document.activeElement;
+                          return node.closest('[role="radiogroup"]')?.id ?? node.id;
+                        }""")
+                        if target not in expected or target in focused_filters:
+                            continue
+                        focused_filters.add(target)
+                        focus = figures / f"1440_keyboard_{target}.png"
+                        page.screenshot(path=focus)
+                        files.append(focus)
+                        if focused_filters == expected:
+                            break
+                    if focused_filters != expected:
+                        issues.append("Could not capture all filter focus states")
+                    page.locator("#reset").click()
+                    page.emulate_media(media="print")
+                    page.evaluate("window.__crn.prepare(true)")
+                    page.pdf(
+                        path=pdf,
+                        format="A4",
+                        landscape=True,
+                        print_background=True,
+                        prefer_css_page_size=True,
+                    )
+                    files.append(pdf)
+                    page.emulate_media(media="screen")
+                page.evaluate(
+                    "filters => window.__crn.setFilters(filters)",
+                    explore_filters(folder),
+                )
+                page.evaluate("window.__crn.prepare(true)")
+                if page.evaluate("document.documentElement.scrollWidth") > width:
+                    issues.append(f"Explore overflow at {width}px")
+                explore = figures / f"{width}_explore_full.png"
+                page.screenshot(path=explore, full_page=True)
+                files.append(explore)
+                issues.extend([*requests, *errors, *page.locator(".error-box").all_text_contents()])
+    pages = len(PdfReader(pdf).pages)
+    index = [
+        {
+            "name": file.name,
+            "sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+            "size": file.stat().st_size,
+        }
+        for file in files
+        if file.is_file() and file.stat().st_size
+    ]
+    write_json(figures / "index.json", {"files": index, "pdf_pages": pages})
+    ok = len(index) == len(files) and pages >= 4 and not issues
+    return report(
+        out,
+        "screens",
+        {"ok": ok, "files": index, "pages": pages, "issues": issues},
+        f"{len(index)} files; {pages} PDF pages",
+    )
+
+
+if __name__ == "__main__":
+    args = arguments(__doc__ or "Dashboard screenshots", figures=True).parse_args()
+    raise SystemExit(check(args.html, args.out, args.figures, args.fixture))

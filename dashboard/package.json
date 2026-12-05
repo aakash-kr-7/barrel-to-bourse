@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate:data && tsc --noEmit && vite build && node scripts/check_single_file.mjs",
+    "build": "npm run validate:data && tsc --noEmit && vite build && node scripts/check_single_file.mjs && node scripts/check_budget.mjs",
     "build:fixture": "node scripts/run_with_env.mjs CRN_DASHBOARD_DATA=fixture npm run build",
     "validate:data": "node scripts/validate_data.mjs",
     "test": "vitest run",

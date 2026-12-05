@@ -41,6 +41,13 @@ strip_patterns:
   - name: url
     pattern: 'https?://\S+'                                  # links carry IDs, not claims
 
+  - name: dashboard_source_path
+    pattern: '\bresults/q[1-5]_[a-z_]+\.json(?:#[a-z_\.]+)?\b'
+  - name: dashboard_method_and_clock_labels
+    pattern: '(?<!\w)(?:2024–26|(?:60|180|252) sessions|t[+−-][15]|EV\d{3}|30 Nov 2026)(?!\w)'
+  - name: dashboard_fixed_units_and_threshold_labels
+    pattern: 'USD/INR is INR per 1 USD; a positive return means the rupee weakens\.|For every 1% the rupee weakens|Lower 95% bound of the risk difference|Same direction at P90 and P97\.5 triggers|Log returns x 100 on common trading dates'
+
 # Line-prefix patterns (anchored at line start).
 context_patterns:
   - name: section_number

@@ -1,0 +1,454 @@
+import type { CustomSeriesOption } from "echarts/charts";
+import { renderChart } from "../charts/base";
+import { seriesColour, token } from "../charts/theme";
+import { actionChip, chartData, disclosure, el, estimate, fact, table } from "../components/dom";
+import { fixedNote, section } from "../components/section";
+import { chartValue } from "../format/chart";
+import { seriesLabels } from "../state/selection";
+import { source, type Context } from "./context";
+import { curves, whiskers } from "./result-charts";
+
+function pending(root: HTMLElement, title: string, message: string | null): void {
+  root.append(
+    el(
+      "article",
+      "result-table",
+      el("h3", "", title),
+      el("p", "source", message ?? "Pending: this test is produced after the holdout run."),
+    ),
+  );
+}
+
+export function renderDecisions(context: Context): HTMLElement {
+  const { data, facts, explore } = context;
+  const view = section(
+    "decisions",
+    "If the committee had followed a rule fixed in advance, would it have helped on unseen 2024–26 data?",
+    "Three tests were written down before the 2024–26 data were opened. They are reported whether they passed or not.",
+    "Read the trigger and baseline together, then check the decision gate. The hedge and forecast panels test different ways to use the signal.",
+  );
+  view.body.append(fixedNote(explore) ?? el("span"));
+  const overview = el("div", "small-grid");
+  view.body.append(overview);
+  const shock = data["results/decision_shock.json"],
+    shockPath = "results/decision_shock.json";
+  if (shock.status === "pending") pending(overview, "Shock study", shock._meta.notes);
+  else {
+    const selected = shock.summary.filter(
+      (row) => row.trigger === "primary" && row.index !== "n500_minus_n50",
+    );
+    const marks = selected.flatMap((row) => {
+      const index = row.index === "n50" ? "n50" : "n500";
+      return [
+        { label: seriesLabels[index] + " · Trigger", entry: row.p_loss_trigger },
+        { label: seriesLabels[index] + " · Baseline", entry: row.p_loss_baseline },
+      ];
+    });
+    const intervals: CustomSeriesOption = {
+      type: "custom",
+      silent: true,
+      encode: { x: 0, y: [1, 2] },
+      data: marks.map(({ entry }, i) => [i, entry.ci_lo, entry.ci_hi]),
+      renderItem: (params, api) => {
+        const entry = marks[params.dataIndex]?.entry;
+        if (!entry || entry.ci_lo === null || entry.ci_hi === null) return;
+        const [x, lo] = api.coord([api.value(0), entry.ci_lo]);
+        const [, hi] = api.coord([api.value(0), entry.ci_hi]);
+        const style = { stroke: token("ink"), lineWidth: 1 };
+        return {
+          type: "group",
+          children: [
+            { type: "line", shape: { x1: x!, x2: x!, y1: lo!, y2: hi! }, style },
+            { type: "line", shape: { x1: x! - 4, x2: x! + 4, y1: lo!, y2: lo! }, style },
+            { type: "line", shape: { x1: x! - 4, x2: x! + 4, y1: hi!, y2: hi! }, style },
+          ],
+        };
+      },
+    };
+    const shockChart = el("div");
+    renderChart(shockChart, {
+      id: "loss-probability",
+      title: "Loss probability after a trigger and at baseline",
+      source: shockPath + "#summary",
+      caption: source(context, shockPath, true),
+      options: {
+        grid: { left: 58, right: 20, top: 32, bottom: 60 },
+        xAxis: {
+          type: "category",
+          data: marks.map((row) => row.label),
+          axisLabel: { interval: 0, width: 74, overflow: "break" },
+        },
+        yAxis: {
+          type: "value",
+          min: 0,
+          axisLabel: { formatter: (value: number) => chartValue("probability", value) },
+        },
+        tooltip: {
+          trigger: "item",
+          renderMode: "richText",
+          valueFormatter: (value: number) => chartValue("probability", value),
+        },
+        series: [
+          {
+            type: "bar",
+            barMaxWidth: "70%",
+            data: marks.map((row, i) => ({
+              value: row.entry.value,
+              itemStyle: {
+                color: seriesColour(i < 2 ? "n50" : "n500"),
+                opacity: i % 2 ? 0.55 : 1,
+                borderRadius: [4, 4, 0, 0],
+              },
+            })),
+            label: {
+              show: true,
+              position: "top",
+              color: token("ink"),
+              formatter: (item: { dataIndex: number }) => {
+                const id = marks[item.dataIndex]?.entry.fact_id;
+                return id ? facts.display(id) : "—";
+              },
+            },
+          },
+          intervals,
+        ],
+      },
+      headers: ["Group", "Loss probability", "Interval"],
+      rows: () =>
+        marks.map((row) => [row.label, estimate(facts, row.entry), fact(facts, row.entry.fact_id, true)]),
+    });
+    const episodes = selected.find((row) => row.index === "n500");
+    shockChart.append(
+      el(
+        "p",
+        "",
+        "Holdout ",
+        shock.holdout.start,
+        " to ",
+        shock.holdout.end,
+        episodes ? el("span", "", " · Episodes ", estimate(facts, episodes.n_episodes)) : null,
+      ),
+    );
+    const gate = el("article", "result-table", el("h3", "", "Decision gate"));
+    gate.append(
+      el(
+        "div",
+        "table-scroll",
+        table(
+          "Gate conditions",
+          ["Condition", "Threshold", "Value", "Outcome"],
+          shock.gate.map((row) => [
+            row.label,
+            chartData(el("span", "", row.threshold_text), shockPath + "#gate"),
+            estimate(facts, row.value),
+            el(
+              "span",
+              row.passed === null ? "" : row.passed ? "gate-pass" : "gate-fail",
+              row.passed === null ? "Pending" : row.passed ? "✓ Pass" : "✗ Fail",
+            ),
+          ]),
+        ),
+      ),
+      el("p", "", actionChip(shock.gate_status.value)),
+    );
+    const events = chartData(
+      disclosure(
+        "Trigger events",
+        el(
+          "div",
+          "table-scroll",
+          table(
+            "Holdout trigger events",
+            [
+              "Trigger date",
+              "Episode",
+              "Magnitude",
+              "Nifty 50",
+              "Nifty 500",
+              "Nifty 50 loss",
+              "Nifty 500 loss",
+            ],
+            shock.events.map((row) => [
+              row.trigger_date,
+              row.episode_id,
+              chartValue("statistic", row.magnitude),
+              chartValue("return", row.outcome_n50),
+              chartValue("return", row.outcome_n500),
+              row.loss_n50 === null ? "—" : row.loss_n50 ? "Yes" : "No",
+              row.loss_n500 === null ? "—" : row.loss_n500 ? "Yes" : "No",
+            ]),
+          ),
+        ),
+      ),
+      shockPath + "#events",
+    );
+    shockChart.append(events);
+    overview.append(shockChart, gate);
+  }
+  const hedge = data["results/decision_hedge.json"],
+    hedgePath = "results/decision_hedge.json";
+  if (hedge.status === "pending") pending(overview, "Hedge test", hedge._meta.notes);
+  else {
+    const panel = el("div", "", el("h3", "", "Equal-notional hedge comparison"));
+    panel.append(
+      el(
+        "div",
+        "table-scroll",
+        table(
+          "Hedge metrics",
+          [
+            "Strategy",
+            "Annualised volatility",
+            "Five-day tail loss",
+            "Maximum drawdown",
+            "Cost drag",
+            "Turnover",
+            "Average notional",
+          ],
+          hedge.metrics.map((row) => [
+            row.strategy,
+            ...[row.ann_vol, row.cvar5, row.max_dd, row.cost_drag, row.turnover, row.avg_notional].map(
+              (entry) => estimate(facts, entry),
+            ),
+          ]),
+        ),
+      ),
+      el(
+        "p",
+        "",
+        "Equal-notional comparison: C and S hedge the same amount on average, so any difference comes from timing.",
+      ),
+    );
+    whiskers(
+      panel,
+      context,
+      "hedge-diff",
+      "Hedge differences with bootstrap intervals",
+      hedgePath + "#diffs",
+      hedge.diffs.map((row) => ({
+        label: row.comparison.replace("-", " − ") + " · " + row.metric.replaceAll("_", " "),
+        value: row.diff.value,
+        lo: row.diff.ci_lo,
+        hi: row.diff.ci_hi,
+        factId: row.diff.fact_id,
+        colour: token("accent"),
+      })),
+      "pp_difference",
+      "Difference (pp)",
+    );
+    if (hedge.paths.dates.length) {
+      curves(
+        panel,
+        context,
+        "hedge-path",
+        "Cumulative strategy value",
+        hedgePath + "#paths",
+        hedge.paths.dates,
+        (["U", "S", "C"] as const).map((id, i) => ({
+          label: id,
+          colour: seriesColour((["n50", "n500", "brent_usd"] as const)[i]!),
+          values: hedge.paths[id],
+          dashed: id === "S",
+        })),
+        "level",
+        "Indexed value",
+      );
+    } else panel.append(el("p", "source", "Paths not exported."));
+    if (hedge.hedge_ratio.months.length) {
+      curves(
+        panel,
+        context,
+        "hedge-ratio",
+        "Monthly hedge ratio",
+        hedgePath + "#hedge_ratio",
+        hedge.hedge_ratio.months,
+        (["S", "B", "C"] as const).map((id, i) => ({
+          label: id,
+          colour: seriesColour((["n50", "n500", "brent_usd"] as const)[i]!),
+          values: hedge.hedge_ratio[id],
+          step: true,
+          dashed: id === "S",
+        })),
+        "ratio",
+        "Hedge ratio",
+        false,
+        "Month",
+        hedge.hedge_ratio.months.flatMap((month, i) =>
+          hedge.hedge_ratio.stress_on[i]
+            ? [
+                [
+                  { xAxis: month, itemStyle: { color: token("holdout-wash") } },
+                  { xAxis: hedge.hedge_ratio.months[i + 1] ?? month },
+                ],
+              ]
+            : [],
+        ),
+      );
+    }
+    overview.append(panel);
+  }
+
+  const model = data["results/decision_model.json"],
+    modelPath = "results/decision_model.json";
+  if (model.status === "pending") pending(overview, "Downside model", model._meta.notes);
+  else {
+    const panel = el("div");
+    const calibration = model.calibration;
+    renderChart(panel, {
+      id: "calibration",
+      title: "Observed versus estimated loss frequency",
+      source: modelPath + "#calibration",
+      caption: source(context, modelPath),
+      options: {
+        grid: { left: 66, right: 22, top: 32, bottom: 54 },
+        xAxis: {
+          type: "value",
+          min: 0,
+          max: 1,
+          name: "Estimated frequency",
+          nameLocation: "middle",
+          nameGap: 32,
+          axisLabel: { formatter: (value: number) => chartValue("probability", value) },
+        },
+        yAxis: {
+          type: "value",
+          min: 0,
+          max: 1,
+          name: "Observed frequency",
+          axisLabel: { formatter: (value: number) => chartValue("probability", value) },
+        },
+        tooltip: {
+          trigger: "item",
+          renderMode: "richText",
+          confine: true,
+          formatter: ({ value }: { value: number[] }) =>
+            "Estimated " +
+            chartValue("probability", value[0]) +
+            " · Observed " +
+            chartValue("probability", value[1]) +
+            " · n " +
+            chartValue("count", value[2]),
+        },
+        series: [
+          {
+            type: "line",
+            symbol: "none",
+            silent: true,
+            data: [
+              [0, 0],
+              [1, 1],
+            ],
+            lineStyle: { color: token("axis"), type: "dashed" },
+          },
+          {
+            type: "scatter",
+            symbolSize: 8,
+            itemStyle: { color: seriesColour("n500") },
+            data: calibration.map((row) => [row.p_mean, row.obs_rate, row.n]),
+          },
+        ],
+      },
+      headers: ["Decile", "Estimated frequency", "Observed frequency", "Observations"],
+      rows: () =>
+        calibration.map((row) => [
+          chartValue("count", row.bin),
+          chartValue("probability", row.p_mean),
+          chartValue("probability", row.obs_rate),
+          chartValue("count", row.n),
+        ]),
+    });
+    whiskers(
+      panel,
+      context,
+      "brier-skill",
+      "Incremental Brier skill",
+      modelPath + "#bss",
+      model.bss.map((row) => ({
+        label: row.vs === "vol_only" ? "Versus volatility only" : "Versus climatology",
+        value: row.value.value,
+        lo: row.value.ci_lo,
+        hi: row.value.ci_hi,
+        factId: row.value.fact_id,
+        colour: token("ink"),
+      })),
+      "statistic",
+      "Brier skill",
+    );
+    panel.append(
+      el(
+        "p",
+        "",
+        model.verdict.value === "no_incremental_skill"
+          ? "No incremental skill on the holdout."
+          : model.verdict.value === "skill"
+            ? "The decision rule found incremental skill on the holdout."
+            : "Verdict pending.",
+      ),
+    );
+    overview.append(panel);
+  }
+  const replay = data["results/decision_replay.json"],
+    replayPath = "results/decision_replay.json";
+  if (replay.status === "pending") pending(view.body, "Decision replay", replay._meta.notes);
+  else {
+    const path = replay.path;
+    view.body.append(
+      el("h3", "", "Decision replay"),
+      el(
+        "ol",
+        "timeline",
+        ...replay.timeline.map((row) =>
+          el(
+            "li",
+            "",
+            chartData(
+              el("span", "", row.label + " · " + row.ts_ist + " · " + row.known),
+              replayPath + "#timeline",
+            ),
+            row.value.fact_id ? estimate(facts, row.value) : null,
+          ),
+        ),
+      ),
+    );
+    if (path.sessions.length)
+      curves(
+        view.body,
+        context,
+        "replay-path",
+        "Realised returns against the baseline fan",
+        replayPath + "#path",
+        path.sessions,
+        [
+          {
+            label: "Baseline",
+            values: path.baseline_p50,
+            lo: path.baseline_p05,
+            hi: path.baseline_p95,
+            colour: token("ink-3"),
+          },
+          {
+            label: "Middle baseline range",
+            values: path.sessions.map(() => null),
+            lo: path.baseline_p25,
+            hi: path.baseline_p75,
+            colour: token("ink"),
+          },
+          { label: "Nifty 50", values: path.realised_n50, colour: seriesColour("n50") },
+          { label: "Nifty 500", values: path.realised_n500, colour: seriesColour("n500"), dashed: true },
+        ],
+        "return",
+        "Cumulative return",
+        false,
+        "Session",
+      );
+    else view.body.append(el("p", "source", "Paths not exported."));
+    view.body.append(
+      el(
+        "p",
+        "source",
+        "Selected by a rule fixed before the holdout: the holdout episode with the largest trigger.",
+      ),
+    );
+  }
+  return view.node;
+}

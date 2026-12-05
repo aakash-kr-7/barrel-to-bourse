@@ -217,7 +217,7 @@ Banned words anywhere in the UI: proves, causes, caused by, drives, guaranteed, 
 
 ### 5.4 The two modes [D-081]
 
-- **Signed-off view (default).** Renders only `facts.json` values and precomputed results. Filters at their defaults: Full sample, Daily, crude USD, index Both. The footer shows the facts sha256. Crude unit, index and the heatmap frequency toggle switch between precomputed signed-off results and do **not** enter explore mode.
+- **Signed-off view (default).** Renders only `facts.json` values and precomputed results. Filters at their defaults: Full sample, Daily, crude USD, index Both. The footer shows the facts sha256, build time and commit. Crude unit, index and the heatmap frequency toggle switch between precomputed signed-off results and do **not** enter explore mode.
 - **Explore mode.** Entered when the date range or the top-bar frequency leaves its default (`isExplore` in `src/state/mode.ts`). Then:
   - The badge turns amber, "Exploring".
   - A persistent amber label is pinned under the top bar: "Exploring selected period — not the signed-off result" with a [Reset to signed-off] button. It is never dismissible while exploring.
@@ -361,7 +361,7 @@ Nifty 500     +0.04    −0.27    +0.97        —
 - **Regime ribbon underneath** (24px tall, same x-axis): three thin rows (oil trend, rupee trend, volatility) coloured by state with neutral greys and hatch for the second state. They are not series colours; each row is labelled at the left.
 - **Zoom:** a dataZoom slider under the ribbon; the default view is the full sample. Explore filters the x-range and recomputes with `rollingCorr` on the selected returns, so a window needs full data inside the range (insufficient message otherwise).
 - **Takeaway title template:** "The 60-day correlation of <pair> has ranged from <q2.rolling60_min.daily.<pair>.full> to <q2.rolling60_max.daily.<pair>.full>" when both facts exist (engine_api.md guarantees them for Brent (USD) and Nifty 500); otherwise "The 60-day correlation of <pair> since 2016".
-- **How to read:** "Each point is the correlation over the previous 60 trading days. The shaded band is its 95% interval; where it crosses zero the link is not distinguishable from none. Amber areas are statistically unusual stretches found by a rule fixed in advance. Pins mark verified events that happened at the same time; they are not claimed as causes."
+- **How to read:** "Each point is the correlation over the previous 60 trading days. The shaded band is its 95% interval; where it crosses zero the link is not distinguishable from none. Amber areas are statistically unusual stretches found by a rule fixed in advance. Pins mark verified events coincident with the highlighted periods."
 - **Wireframe:**
 
 ```

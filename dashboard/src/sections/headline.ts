@@ -1,67 +1,64 @@
-// Section 1: headline banner (DESIGN_SPEC.md §6.1). Scaffold version: the
-// sentence, action chip, confidence line and data-as-of from narrative.json and
-// facts.json. P06 adds the interval glyph and the "how to read" tooltip.
-import { Facts, formatCI, parseSentinels, renderSegments } from "../format/facts";
-import type { Meta, Narrative } from "../types/contract";
+import { actionChip, chartData, el, fact, prose } from "../components/dom";
+import { interval } from "../components/interval";
+import { section } from "../components/section";
+import type { Context } from "./context";
 
-const ACTION_TEXT: Record<Narrative["headline"]["action"], string> = {
-  ACT: "Act",
-  REVIEW: "Review",
-  MONITOR: "Monitor",
-  "NO-ACTION": "No action",
-  PENDING: "Pending",
-};
+export const headlineHelp =
+  "The sentence is the study's main finding. The bar under it shows the 95% confidence interval: if it does not touch the zero line, the relationship is distinguishable from no relationship at the 5% level. The action comes from a rule fixed before the 2024–26 data were examined.";
 
-export function renderHeadline(root: HTMLElement, n: Narrative, facts: Facts, meta: Meta): void {
-  const sec = document.createElement("section");
-  sec.className = "headline";
-  sec.id = "headline";
-  sec.setAttribute("aria-labelledby", "headline-sentence");
-
-  const h = document.createElement("h1");
-  h.className = "headline__sentence";
-  h.id = "headline-sentence";
-  renderSegments(h, parseSentinels(n.headline.sentence, facts));
-  sec.append(h);
-
-  const row = document.createElement("p");
-  row.className = "headline__row";
-  const chip = document.createElement("span");
-  chip.className = "action-chip";
-  chip.dataset.action = n.headline.action;
-  chip.textContent = `Action: ${ACTION_TEXT[n.headline.action]}`;
-  row.append(chip);
-
-  if (n.headline.key_fact_id) {
-    const f = facts.get(n.headline.key_fact_id);
-    const ci = formatCI(f);
-    if (ci) {
-      const s = document.createElement("span");
-      s.className = "num";
-      s.dataset.factId = f.id;
-      s.dataset.factPart = "ci";
-      s.textContent = `95% CI ${ci}`;
-      row.append(s);
+export function renderHeadline({ data, facts }: Context): HTMLElement {
+  const n = data["narrative.json"],
+    meta = data["meta.json"];
+  const view = section(
+    "headline",
+    "What should the committee do, and how sure are we?",
+    "The finding, its uncertainty and the proposed action.",
+    headlineHelp,
+  );
+  view.node.classList.add("headline");
+  const pending = n._meta.placeholder || n.headline.action === "PENDING";
+  const heading = prose(
+    "h1",
+    pending
+      ? "Headline pending: it is chosen by the pre-registered rule at sign-off (H3)"
+      : n.headline.sentence,
+    facts,
+  );
+  heading.className = "headline__sentence";
+  view.node.prepend(heading);
+  if (n.headline.key_fact_id && !pending) {
+    const entry = facts.get(n.headline.key_fact_id);
+    if (entry.ci_low !== null && entry.ci_high !== null && typeof entry.value === "number") {
+      heading.after(
+        el(
+          "div",
+          "headline__row headline-interval",
+          interval(entry.ci_low, entry.ci_high, entry.value),
+          fact(facts, entry.id, true),
+        ),
+      );
     }
   }
-  const conf = document.createElement("span");
-  renderSegments(conf, parseSentinels(n.headline.confidence_line, facts));
-  row.append(conf);
-  sec.append(row);
-
-  const act = document.createElement("p");
-  renderSegments(act, parseSentinels(n.headline.action_sentence, facts));
-  sec.append(act);
-
-  const asof = document.createElement("p");
-  asof.className = "headline__row";
-  asof.append("Data as of ");
-  const d = document.createElement("span");
-  d.className = "fact";
-  if (meta.cutoff_fact_id) d.dataset.factId = meta.cutoff_fact_id;
-  d.textContent = meta.cutoff_fact_id ? facts.display(meta.cutoff_fact_id) : meta.analytical_cutoff;
-  asof.append(d, " (last date common to all four series).");
-  sec.append(asof);
-
-  root.append(sec);
+  view.body.append(
+    el(
+      "p",
+      "headline__row",
+      actionChip(n.headline.action),
+      pending ? null : prose("span", n.headline.confidence_line, facts),
+    ),
+  );
+  if (!pending) view.body.append(prose("p", n.headline.action_sentence, facts));
+  const brent = meta.native_latest.find((row) => row.series === "brent_usd");
+  view.body.append(
+    el(
+      "p",
+      "source",
+      "Data as of ",
+      fact(facts, meta.cutoff_fact_id),
+      " (last date common to all four series). Brent latest ",
+      fact(facts, brent?.fact_id),
+    ),
+  );
+  chartData(view.help, "narrative.json#headline");
+  return view.node;
 }

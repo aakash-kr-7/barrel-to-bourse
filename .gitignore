@@ -166,3 +166,7 @@ Desktop.ini
 /build/rendered/
 /build/rendered_check/
 /build/facts/facts.json
+
+# P06 dashboard QA reports and figures can include restricted result values [D-085]
+/build/qa/dashboard/
+/build/figures/dashboard/

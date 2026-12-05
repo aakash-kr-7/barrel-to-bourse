@@ -1,0 +1,155 @@
+import { init, use, type EChartsCoreOption } from "echarts/core";
+import { BarChart, CustomChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
+import {
+  AriaComponent,
+  DataZoomSliderComponent,
+  GridComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
+  TooltipComponent,
+  VisualMapPiecewiseComponent,
+} from "echarts/components";
+import { SVGRenderer } from "echarts/renderers";
+import { chartData, disclosure, el, errorBox, insufficient, table, type Child } from "../components/dom";
+import { chartTheme } from "./theme";
+
+use([
+  BarChart,
+  CustomChart,
+  HeatmapChart,
+  LineChart,
+  ScatterChart,
+  AriaComponent,
+  DataZoomSliderComponent,
+  GridComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
+  TooltipComponent,
+  VisualMapPiecewiseComponent,
+  SVGRenderer,
+]);
+
+const mounts = new WeakMap<
+  HTMLElement,
+  { dispose: () => void; ensure: () => void; resize: () => void; option: EChartsCoreOption }
+>();
+
+export interface ChartSpec {
+  id: string;
+  title: string;
+  source: string;
+  titleValue?: Node;
+  caption: string;
+  options?: EChartsCoreOption;
+  message?: string;
+  headers?: string[];
+  rows?: () => Child[][];
+  explore?: boolean;
+  compact?: boolean;
+}
+
+export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
+  const block = el("article", "chart");
+  block.id = spec.id;
+  block.append(el("h3", "", spec.title, spec.titleValue ? el("span", "", " (", spec.titleValue, ")") : null));
+  if (spec.message) block.append(chartData(insufficient(spec.message), spec.source, spec.explore));
+  if (spec.options) {
+    const plot = chartData(
+      el("div", spec.compact ? "plot plot--compact" : "plot"),
+      spec.source,
+      spec.explore,
+    );
+    plot.setAttribute("role", "img");
+    plot.setAttribute("aria-label", spec.title);
+    block.append(plot);
+    const details = chartData(disclosure("Show data table"), spec.source, spec.explore);
+    const alternative = el("div", "table-scroll");
+    alternative.id = spec.id + "-table";
+    details.append(alternative);
+    details.addEventListener("toggle", () => {
+      details.firstElementChild?.setAttribute("aria-expanded", String(details.open));
+      if (details.open && !alternative.children.length) {
+        try {
+          const dataTable = table(spec.title, spec.headers ?? [], spec.rows?.() ?? []);
+          alternative.append(dataTable);
+        } catch (error) {
+          alternative.append(errorBox(error));
+        }
+      }
+    });
+    details.firstElementChild?.setAttribute("aria-expanded", "false");
+    details.firstElementChild?.setAttribute("aria-controls", spec.id + "-table");
+    block.append(details);
+    const option = {
+      animation: false,
+      aria: { enabled: true, label: { description: spec.title } },
+      ...spec.options,
+    };
+    let chart: ReturnType<typeof init> | undefined;
+    let ro: ResizeObserver | undefined;
+    let io: IntersectionObserver | undefined;
+    let disposed = false;
+    let failed = false;
+    const ensure = () => {
+      if (chart || disposed || failed || !plot.isConnected) return;
+      io?.disconnect();
+      try {
+        chart = init(plot, chartTheme(), { renderer: "svg", useDirtyRect: false });
+        chart.setOption(option);
+        if (typeof ResizeObserver !== "undefined") {
+          ro = new ResizeObserver(() => chart?.resize());
+          ro.observe(plot);
+        }
+      } catch (error) {
+        failed = true;
+        chart?.dispose();
+        chart = undefined;
+        plot.replaceWith(errorBox(error));
+      }
+    };
+    mounts.set(block, {
+      ensure,
+      option,
+      resize: () => chart?.resize(),
+      dispose: () => {
+        disposed = true;
+        io?.disconnect();
+        ro?.disconnect();
+        chart?.dispose();
+      },
+    });
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) ensure();
+        },
+        { rootMargin: "100% 0px" },
+      );
+      io.observe(plot);
+    } else queueMicrotask(ensure);
+  }
+  block.append(el("p", "source", spec.caption));
+  parent.append(block);
+  return block;
+}
+
+export function disposeCharts(root: ParentNode): void {
+  for (const node of root.querySelectorAll<HTMLElement>(".chart")) {
+    mounts.get(node)?.dispose();
+    mounts.delete(node);
+  }
+}
+
+export function prepareCharts(root: ParentNode): void {
+  for (const node of root.querySelectorAll<HTMLElement>(".chart")) {
+    mounts.get(node)?.ensure();
+    mounts.get(node)?.resize();
+  }
+}
+
+export function chartOptions(root: ParentNode): EChartsCoreOption[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(".chart")).flatMap((node) => {
+    const mount = mounts.get(node);
+    return mount ? [mount.option] : [];
+  });
+}

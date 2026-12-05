@@ -360,9 +360,26 @@ def verify_code_hash(
 
 
 @verify_app.command("parity")
-def verify_parity() -> None:
-    """JavaScript-vs-Python correlation parity on preset ranges."""
-    _pending("P14")
+def verify_parity(
+    fixture: Annotated[
+        bool, typer.Option("--fixture", help="Verify synthetic fixture facts.")
+    ] = False,
+    html: Annotated[Path | None, typer.Option(help="Dashboard HTML path.")] = None,
+    out: Annotated[Path | None, typer.Option(help="QA report directory.")] = None,
+) -> None:
+    """Verify dashboard fact labels and JavaScript-vs-Python parity."""
+    from crn.verify.parity import HTML, OUT
+    from crn.verify.parity import verify_parity as scan
+
+    result = scan(html or HTML, out or OUT, fixture=fixture)
+    cases = result["parity_cases"]
+    console.print(
+        f"parity: {result['n_elements']} elements, {result['n_facts_shown']} facts; "
+        f"{sum(case['ok'] for case in cases)}/{len(cases)} cases matched"
+    )
+    if not result["ok"]:
+        console.print(f"parity: failed; see {out or OUT}/parity.json")
+        raise typer.Exit(1)
 
 
 @verify_app.command("all")
