@@ -178,6 +178,48 @@ def decision(
     )
 
 
+@app.command("decision-report")
+def decision_report(
+    phase: Annotated[
+        str,
+        typer.Option(
+            "--phase",
+            help=(
+                "development or holdout. Reads the JSON written by `crn decision --phase` for "
+                "the same phase, reloads the data through the same guard, stops if any "
+                "recomputed number differs, then writes descriptive tables and facts."
+            ),
+        ),
+    ] = "development",
+) -> None:
+    """Descriptive tables, model artefact, replay timeline and cost table [D-101]."""
+    from crn.decision_report.runner import ReportMismatch
+    from crn.decision_report.runner import run as run_report
+    from crn.guard import HoldoutSealError
+
+    if phase not in ("development", "holdout"):
+        console.print("[red]--phase must be development or holdout[/red]")
+        raise typer.Exit(2)
+    try:
+        rep = run_report(phase)  # type: ignore[arg-type]
+    except (HoldoutSealError, ReportMismatch, FileNotFoundError) as e:
+        console.print(f"[red]decision-report {phase} refused[/red]: {e}", highlight=False)
+        raise typer.Exit(1) from e
+    console.print(
+        f"decision-report {phase}: {rep['n_checks']} consistency checks, "
+        f"{rep['n_failed']} failed; {len(rep['fact_ids'])} facts staged; "
+        f"tables in build/results/decision/{phase}/"
+    )
+    if phase == "holdout":
+        from crn import facts as fact_registry
+        from crn.decision_report.docs import render as render_docs
+
+        merged = fact_registry.merge()
+        for p in render_docs(fact_registry.FactStore.load()):
+            console.print(f"rendered {p.relative_to(paths.ROOT).as_posix()}")
+        console.print(f"facts.json: {len(merged)} facts after merge")
+
+
 def decision_all() -> None:
     """`crn all` stage: development phase always; holdout only once the seal is signed.
 

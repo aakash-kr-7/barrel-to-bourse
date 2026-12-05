@@ -45,6 +45,20 @@ def _csv(data: DashboardData, relative: str) -> tuple[str, list[Record]]:
     return rel, pd.read_csv(path).to_dict("records") if path.exists() else []
 
 
+def _parquet(data: DashboardData, relative: str) -> pd.DataFrame | None:
+    """A decision-report table, or None before it is produced [D-101]."""
+    path = data.ctx.results_dir / HOLDOUT / relative
+    return pd.read_parquet(path) if path.exists() else None
+
+
+def _dates(values: Any) -> list[str]:
+    return [pd.Timestamp(v).date().isoformat() for v in values]
+
+
+def _floats(values: Any) -> list[float | None]:
+    return [None if pd.isna(v) else float(v) for v in values]
+
+
 def _shock(data: DashboardData) -> Record:
     rel, raw = _load(data, "shock_study.json")
     ep_rel, episodes = _csv(data, "episodes_primary.csv")
@@ -233,6 +247,18 @@ def _hedge(data: DashboardData) -> Record:
             costs.append({"scenario": scenario, "cvar5_diff_c_s": diff})
         paths = model.get("paths", paths)
         proportions = model.get("hedge_ratio", proportions)
+        wealth = _parquet(data, "local/hedge_paths.parquet")
+        if not paths["dates"] and wealth is not None:
+            w = wealth[wealth["portfolio"] == portfolio]
+            paths = {"dates": _dates(w["date"])} | {k: _floats(w[k]) for k in ("U", "S", "B", "C")}
+        ratio = _parquet(data, "hedge_ratio_monthly.parquet")
+        if not proportions["months"] and ratio is not None:
+            r = ratio[ratio["portfolio"] == portfolio]
+            proportions = {
+                "months": _dates(r["month_end"]),
+                **{k: _floats(r[f"h_{k}"]) for k in ("S", "B", "C")},
+                "stress_on": [bool(v) for v in r["stress_on"]],
+            }
     return data.blob(
         "decision_hedge",
         rel,
@@ -290,11 +316,33 @@ def _model(data: DashboardData) -> Record:
             }
             for row in hold["calibration"]
         ]
+        coef_ci = _parquet(data, "downside_coefficients.parquet")
+        ci = (
+            {}
+            if coef_ci is None
+            else {
+                r["feature"]: (r["ci_lo"], r["ci_hi"])
+                for r in coef_ci[coef_ci["index"] == "n500"].to_dict("records")
+            }
+        )
         coefficients = [
-            {"feature": key, "coef": val, "ci_lo": None, "ci_hi": None}
+            {
+                "feature": key,
+                "coef": val,
+                "ci_lo": _floats([ci[key][0]])[0] if key in ci else None,
+                "ci_hi": _floats([ci[key][1]])[0] if key in ci else None,
+            }
             for key, val in model["coefficients"].items()
         ]
         path = hold.get("path", path)
+        prob = _parquet(data, "local/downside_path.parquet")
+        if not path["dates"] and prob is not None:
+            pr = prob[prob["index"] == "n500"]
+            path = {
+                "dates": _dates(pr["date"]),
+                "p": _floats(pr["p_model"]),
+                "outcome": [int(v) for v in pr["loss"]],
+            }
     return data.blob(
         "decision_model",
         rel,
@@ -405,6 +453,21 @@ def _replay(data: DashboardData) -> Record:
             episode["magnitude"],
         )
         path = raw.get("path", path)
+        replay_path = _parquet(data, "local/replay_path.parquet")
+        if not path["sessions"] and replay_path is not None:
+            path = {
+                "sessions": [int(v) for v in replay_path["session"]],
+                "realised_n50": _floats(replay_path["realised_n50"]),
+                "realised_n500": _floats(replay_path["realised_n500"]),
+                **{
+                    f"baseline_{q}": _floats(replay_path[f"baseline_{q}_n500"])
+                    for q in ("p05", "p25", "p50", "p75", "p95")
+                },
+            }
+        prob_id = f"{BASE}.replay_prob.n500.t"
+        for step in timeline:
+            if step["clock"] == "nse_open" and prob_id in data.store:
+                step["value"] = data.est(prob_id)
     return data.blob(
         "decision_replay",
         f"{rel} {timeline_rel}",
