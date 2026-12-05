@@ -39,18 +39,18 @@ const statuses = {
 export function renderCommentary({ data, facts }: Context): HTMLElement {
   const view = section(
     "commentary",
-    "What does this mean for the committee?",
-    "Read the takeaways and compare the possible committee responses.",
+    "Monitoring playbook",
+    "What to watch and how the committee can respond.",
     "The playbook pairs each signal state with evidence and an action. The scorecard links each hypothesis to its evidence.",
   );
   const n = data["narrative.json"];
-  // The document's own title repeats the section heading (P12 QA); start at its first section.
-  renderMarkdown(view.body, n.commentary.slice(n.commentary[0]?.type === "h" ? 1 : 0), facts);
   if (n.playbook.header.length) {
     const p = el("div", "table-scroll");
     renderMarkdown(p, [{ type: "table", ...n.playbook }], facts);
     view.body.append(p);
   }
+  // Bring the committee's responses into view before the full research commentary.
+  renderMarkdown(view.body, n.commentary.slice(n.commentary[0]?.type === "h" ? 1 : 0), facts);
   view.body.append(
     el("h3", "", "Hypothesis scorecard"),
     el(
@@ -62,10 +62,6 @@ export function renderCommentary({ data, facts }: Context): HTMLElement {
         data["results/hypotheses.json"].rows.map((row) => {
           const link = el("a", "", row.id);
           link.href = "#" + (links[row.id] ?? "commentary");
-          link.addEventListener("click", (event) => {
-            event.preventDefault();
-            document.querySelector(link.hash)?.scrollIntoView();
-          });
           return [
             link,
             row.claim,

@@ -24,6 +24,7 @@ SECTIONS = (
     "decisions",
     "commentary",
     "audit",
+    "dictionary",
 )
 
 
@@ -52,6 +53,14 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 page.screenshot(path=full, full_page=True)
                 files.append(full)
                 for section in SECTIONS:
+                    if width > 950:
+                        page.locator(f'.rail__link[data-target="{section}"]').click()
+                    else:
+                        page.locator(".rail__picker select").select_option(section)
+                    if page.locator("main > .section-slot:visible").count() != 1:
+                        issues.append(f"More than one chapter is open in {section} at {width}px")
+                    if page.evaluate("document.documentElement.scrollWidth") > width:
+                        issues.append(f"Horizontal overflow in {section} at {width}px")
                     screenshot = figures / f"{width}_{section}.png"
                     page.locator(f"section#{section}").screenshot(
                         path=screenshot, style=".topbar { visibility: hidden !important; }"
@@ -61,10 +70,10 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     page.evaluate(
                         "filters => window.__crn.setFilters(filters)", explore_filters(folder)
                     )
+                    page.locator(".appbar__jump").click()
                     focused_filters = set()
                     expected = {"preset", "start", "end", "frequency", "crude", "index", "reset"}
-                    # The chapter rail and the summary's links come before the filter
-                    # panel in reading order (D-131), so allow more Tab presses.
+                    page.keyboard.press("Shift+Tab")
                     for _ in range(60):
                         page.keyboard.press("Tab")
                         target = page.evaluate("""() => {
@@ -82,6 +91,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     if focused_filters != expected:
                         issues.append("Could not capture all filter focus states")
                     page.locator("#reset").click()
+                    page.locator('.rail__link[data-target="headline"]').click()
                     # Lay the charts out at the printable width of A4 landscape (297 mm less
                     # two 12 mm margins, about 1032 CSS px); charts drawn at the 1440 px
                     # screen width were clipped on the right in print (P12 QA).
@@ -103,6 +113,10 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     "filters => window.__crn.setFilters(filters)",
                     explore_filters(folder),
                 )
+                if width > 950:
+                    page.locator('.rail__link[data-target="heatmap"]').click()
+                else:
+                    page.locator(".rail__picker select").select_option("heatmap")
                 page.evaluate("window.__crn.prepare(true)")
                 if page.evaluate("document.documentElement.scrollWidth") > width:
                     issues.append(f"Explore overflow at {width}px")

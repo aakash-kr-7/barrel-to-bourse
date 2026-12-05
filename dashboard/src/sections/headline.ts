@@ -3,24 +3,15 @@
 // is signed-off and never changes with the filters. A first-time reader should be able to
 // state the finding, the action and where the evidence is from this block alone.
 import { seriesColour } from "../charts/theme";
-import { say } from "../components/chapters";
 import { actionChip, chartData, el, fact, prose } from "../components/dom";
 import { forest, type ForestRow } from "../components/forest";
 import { section } from "../components/section";
-import { FactLookupError } from "../format/facts";
 import { seriesLabels } from "../state/selection";
 import type { Context } from "./context";
 import { verdicts, verdictText } from "./verdicts";
 
 export const headlineHelp =
-  "The sentence is the study's main finding. The bar chart beside the action shows each slope with its 95% confidence interval: if an interval does not touch the zero line, the relationship is distinguishable from no relationship at the 5% level. The action comes from a rule fixed before the 2024–26 data were examined.";
-
-const PATHS = [
-  ["metrics", "Market snapshot", "Latest levels and whether today's links are unusual"],
-  ["rolling", "Relationships over time", "How the links shift, with events marked on the timeline"],
-  ["decisions", "Decision tests", "Three rules fixed in advance, tested on unseen 2024–26 data"],
-  ["audit", "Sources and methods", "Where every number comes from, and the limits"],
-] as const;
+  "Each dot shows a slope and each line its 95% confidence interval. An interval that crosses zero leaves the direction uncertain. The action follows a rule fixed before the 2024–26 data were examined.";
 
 function jump(href: string, ...children: (Node | string)[]): HTMLAnchorElement {
   const link = el("a", "", ...children);
@@ -77,11 +68,11 @@ function whyChart(context: Context): HTMLElement | null {
   return el(
     "figure",
     "answer-chart",
-    el("h3", "answer-chart__title", "Equities move with the rupee, not with crude"),
+    el("h3", "answer-chart__title", "How equities moved with the rupee and crude"),
     el(
       "p",
       "answer-chart__sub",
-      "Same-day change in each index, in per cent, for each move below with the other held fixed. Lines are 95% intervals; a line that crosses zero means no detectable link.",
+      "Estimated same-day index change, holding the other factor fixed. A line crossing zero indicates uncertainty about the direction.",
     ),
     forest(rows, "% change in the index on the same day", path),
     el(
@@ -98,12 +89,7 @@ export function renderHeadline(context: Context): HTMLElement {
   const { data, facts } = context;
   const n = data["narrative.json"],
     meta = data["meta.json"];
-  const view = section(
-    "headline",
-    "What should the committee do, and how sure are we?",
-    "The finding, its uncertainty and the proposed action.",
-    headlineHelp,
-  );
+  const view = section("headline", "Finding and action", "", headlineHelp);
   view.node.classList.add("headline");
   // The help text names the 5% level, a fixed method label rather than a result.
   chartData(view.help, "narrative.json#headline");
@@ -131,8 +117,7 @@ export function renderHeadline(context: Context): HTMLElement {
         el(
           "div",
           "headline__certainty",
-          el("span", "headline__certainty-label", "How sure"),
-          fact(facts, entry.id, true),
+          el("span", "headline__certainty-label", "95% confidence interval"),
           prose("span", n.headline.confidence_line, facts),
         ),
       );
@@ -148,53 +133,17 @@ export function renderHeadline(context: Context): HTMLElement {
   if (!pending) action.append(prose("p", n.headline.action_sentence, facts));
   const tests = el("ul", "verdicts");
   for (const verdict of verdicts(data)) {
-    let reading: HTMLElement | null = null;
-    try {
-      reading = verdict.reading ? say(facts, verdict.reading, "span") : null;
-    } catch (error) {
-      if (!(error instanceof FactLookupError)) throw error;
-    }
     const status = el("span", "verdict__status", verdictText(verdict));
     status.dataset.kind = verdict.kind;
     tests.append(
-      el(
-        "li",
-        "verdict",
-        el("span", "verdict__head", jump(verdict.anchor, verdict.title), status),
-        el("span", "verdict__question", verdict.question),
-        reading ? el("span", "verdict__reading", reading) : null,
-      ),
+      el("li", "verdict", el("span", "verdict__head", jump(verdict.anchor, verdict.title), status)),
     );
   }
-  action.append(el("p", "action-card__sub", "Why: the decision tests on unseen 2024–26 data"), tests);
-  try {
-    action.append(
-      say(
-        facts,
-        "The shock test could detect the required effect only {decision.dev.power_at_min_rd.n500.primary} of the time, so “no action” means the bar was not met, not that shocks are harmless.",
-      ),
-    );
-    action.lastElementChild!.className = "action-card__note";
-  } catch (error) {
-    if (!(error instanceof FactLookupError)) throw error;
-  }
+  action.append(el("p", "action-card__sub", "Decision tests on unseen 2024–26 data"), tests);
+  action.append(el("p", "action-card__next", jump("commentary", "Open the monitoring playbook →")));
   const why = pending ? null : whyChart(context);
   view.body.append(el("div", "answer-grid", action, why));
 
-  // Paths into the evidence.
-  const paths = el("nav", "paths");
-  paths.setAttribute("aria-label", "Read the evidence");
-  paths.append(
-    el("p", "paths__label", "Read the evidence"),
-    el(
-      "ul",
-      "paths__list",
-      ...PATHS.map(([id, title, text]) =>
-        el("li", "", jump(id, el("span", "paths__title", title), el("span", "paths__text", text))),
-      ),
-    ),
-  );
-  view.body.append(paths);
   const brent = meta.native_latest.find((row) => row.series === "brent_usd");
   view.body.append(
     el(

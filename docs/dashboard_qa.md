@@ -32,6 +32,11 @@ rail and the summary's links come first in reading order.
 `uv run python dashboard/scripts/qa_all.py`, run on the rebuilt dashboard after every fix
 below. Results are written to `build/qa/dashboard/`.
 
+The presentation update [D-132] adds browser checks for single-section navigation,
+direct links to decision tests, Back, filter retention, and dictionary search. The
+screenshot check opens each section at each viewport, and axe checks the finding,
+dictionary and correlations in dark mode.
+
 | Gate | Result |
 |---|---|
 | Single-file build and size budget | Pass. HTML, data and script within budget |

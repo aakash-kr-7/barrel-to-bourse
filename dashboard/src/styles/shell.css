@@ -5,7 +5,7 @@
 :root {
   --appbar-h: 56px;
   --strip-h: 0px;
-  --rail-w: 232px;
+  --rail-w: 208px;
   --radius-lg: 10px;
   --border: #e1e7ed;
   --surface-2: #f7f9fb;
@@ -14,6 +14,28 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur-1: 140ms;
   --dur-2: 240ms;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111923;
+  --surface: #1a2532;
+  --surface-2: #202e3d;
+  --ink: #edf4fb;
+  --ink-2: #c1cedb;
+  --ink-3: #a6b7c8;
+  --border: #38495b;
+  --hairline: #344457;
+  --rule: #617388;
+  --axis: #8196ac;
+  --grid: #334358;
+  --accent: #a4d4f7;
+  --accent-wash: #29455c;
+  --focus: #c0e3ff;
+  --explore-wash: #42351b;
+  --explore-line: #c99c3e;
+  --good: #95dfa8;
+  --bad: #ffb3af;
+  --holdout-wash: rgba(164, 212, 247, 0.12);
 }
 html {
   scroll-padding-top: calc(var(--header-h, var(--appbar-h)) + var(--strip-h) + var(--sp-4));
@@ -42,6 +64,10 @@ button:not(:disabled):hover {
 }
 .button-quiet {
   font-size: var(--fs-sm);
+}
+.theme-toggle[aria-pressed="true"] {
+  background: var(--accent-wash);
+  color: var(--accent);
 }
 
 /* ---- app bar ------------------------------------------------------------------ */
@@ -90,9 +116,6 @@ button:not(:disabled):hover {
   align-items: center;
   gap: var(--sp-3);
   min-width: 0;
-}
-.appbar__jump-short {
-  display: none;
 }
 .appbar__view {
   color: var(--ink-2);
@@ -172,6 +195,9 @@ main,
   margin: 0;
   padding: 0;
 }
+.rail__picker {
+  display: none;
+}
 .rail__group {
   margin: var(--sp-4) 0 var(--sp-1);
   padding-left: var(--sp-3);
@@ -191,10 +217,6 @@ main,
   text-decoration: none;
   font-size: var(--fs-sm);
   line-height: 1.35;
-  transition:
-    background-color var(--dur-1) var(--ease),
-    color var(--dur-1) var(--ease),
-    border-color var(--dur-1) var(--ease);
 }
 .rail__link:hover {
   background: var(--surface);
@@ -222,7 +244,7 @@ main,
   max-width: 48ch;
 }
 .section h2:focus {
-  outline: none;
+  outline-offset: 4px;
 }
 .section > .subtitle {
   margin-top: 0;
@@ -232,15 +254,9 @@ main,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--sp-2) var(--sp-3);
   margin-bottom: var(--sp-2);
-}
-.kicker {
-  margin: 0;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--accent);
 }
 .scope-tag {
   margin: 0;
@@ -297,7 +313,6 @@ main,
   border-color: var(--accent);
 }
 .read-panel:not([hidden]),
-details[open] > :not(summary),
 .event-detail[data-refreshed] {
   animation: reveal var(--dur-2) var(--ease);
 }
@@ -369,15 +384,6 @@ details > summary:hover {
 .lens[data-mode="explore"] {
   border-color: var(--explore-line);
   box-shadow: inset 4px 0 0 var(--explore-bg);
-}
-.lens--called {
-  animation: called 900ms var(--ease);
-}
-@keyframes called {
-  0%,
-  30% {
-    box-shadow: 0 0 0 4px var(--accent-wash);
-  }
 }
 .lens__head {
   display: flex;
@@ -531,7 +537,7 @@ input[type="date"] {
   color: var(--ink-2);
 }
 .action-card__sub {
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-4);
 }
 .action-card__chip .action-chip {
   margin: var(--sp-2) 0 var(--sp-1);
@@ -540,9 +546,8 @@ input[type="date"] {
   border-radius: 999px;
   border-width: 2px;
 }
-.action-card__note {
+.action-card__next {
   font-size: var(--fs-sm);
-  color: var(--ink-2);
   margin-bottom: 0;
 }
 .verdicts {
@@ -581,9 +586,6 @@ input[type="date"] {
 }
 .verdict__status[data-kind="neutral"],
 .verdict__status[data-kind="pending"] {
-  color: var(--ink-2);
-}
-.verdict__question {
   color: var(--ink-2);
 }
 .answer-chart__title {
@@ -710,55 +712,6 @@ input[type="date"] {
   max-width: none;
 }
 
-/* paths into the evidence */
-.paths {
-  margin-top: var(--sp-5);
-}
-.paths__label {
-  margin: 0 0 var(--sp-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.paths__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-3);
-}
-.paths__list a {
-  display: grid;
-  gap: var(--sp-1);
-  height: 100%;
-  padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  text-decoration: none;
-  color: var(--ink);
-  transition:
-    border-color var(--dur-1) var(--ease),
-    transform var(--dur-1) var(--ease),
-    background-color var(--dur-1) var(--ease);
-}
-.paths__list a:hover {
-  border-color: var(--accent);
-  background: var(--surface-2);
-  transform: translateY(-1px);
-}
-.paths__title {
-  font-weight: 600;
-}
-.paths__title::after {
-  content: " →";
-  color: var(--accent);
-}
-.paths__text {
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
-
 /* ---- decision tests ----------------------------------------------------------- */
 .decision-grid {
   margin-top: var(--sp-4);
@@ -771,12 +724,6 @@ input[type="date"] {
   border-top: 1px solid var(--hairline);
   padding-top: var(--sp-5);
   scroll-margin-top: calc(var(--header-h, var(--appbar-h)) + var(--strip-h) + var(--sp-4));
-}
-.is-target:is(.test-head, .chart, .section) {
-  animation: called 1200ms var(--ease);
-}
-.test-head.is-target {
-  border-radius: var(--radius-md);
 }
 .decision-grid > .test-head:first-child {
   border-top: 0;
@@ -892,16 +839,31 @@ input[type="date"] {
   color: var(--accent);
 }
 
-/* ---- footer ------------------------------------------------------------------- */
-.footer {
-  max-width: 1480px;
-  padding: var(--sp-5);
+/* Keep the dictionary's search box in view while its rows scroll. */
+#dictionary .dictionary-search {
+  width: min(100%, 24rem);
+  margin-bottom: var(--sp-4);
+}
+.dictionary-search input {
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+}
+.dictionary-grid {
+  max-height: min(58vh, 36rem);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.dictionary-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
 }
 
 /* ---- narrower screens ---------------------------------------------------------- */
-@media (max-width: 1099px) {
+@media (max-width: 950px) {
   :root {
-    --strip-h: 46px;
+    --strip-h: 52px;
   }
   .layout {
     display: block;
@@ -917,24 +879,20 @@ input[type="date"] {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
-  .rail__list {
+  .rail__picker {
     display: flex;
-    gap: var(--sp-1);
-    overflow-x: auto;
-    scrollbar-width: none;
+    align-items: center;
+    gap: var(--sp-3);
     padding: var(--sp-2) var(--sp-4);
+    color: var(--ink-2);
+    font-weight: 600;
   }
-  .rail__group {
+  .rail__picker select {
+    width: 100%;
+    max-width: 24rem;
+  }
+  .rail__list {
     display: none;
-  }
-  .rail__link {
-    white-space: nowrap;
-    border-left: 0;
-    border-radius: 999px;
-    padding: 4px var(--sp-3);
-  }
-  .rail__link[aria-current] {
-    background: var(--accent-wash);
   }
   .layout > main {
     padding: var(--sp-4) var(--sp-4) var(--sp-8);
@@ -953,9 +911,6 @@ input[type="date"] {
   }
   .answer-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .paths__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .headline__lead {
     font-size: 2rem;
@@ -991,17 +946,8 @@ input[type="date"] {
   .mode-badge {
     padding-inline: var(--sp-2);
   }
-  .appbar__jump-long {
-    display: none;
-  }
-  .appbar__jump-short {
-    display: inline;
-  }
   .explore-bar {
     padding-inline: var(--sp-4);
-  }
-  .paths__list {
-    grid-template-columns: minmax(0, 1fr);
   }
   .forest__row,
   .forest__axis {
@@ -1015,7 +961,16 @@ input[type="date"] {
     display: none;
   }
   .headline .section-heading {
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .headline h2.headline__question {
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  .headline .read-button {
+    flex: none;
   }
   .lens .filters,
   .filter-group {
@@ -1037,7 +992,6 @@ input[type="date"] {
   .appbar,
   .rail,
   .lens,
-  .paths,
   .events__step,
   .event-detail,
   .scope-tag {
@@ -1049,6 +1003,13 @@ input[type="date"] {
   }
   .layout > main {
     padding: 0;
+  }
+  .dictionary-grid {
+    max-height: none;
+    overflow: visible;
+  }
+  .dictionary-grid th {
+    position: static;
   }
   .section,
   .section.headline {

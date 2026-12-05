@@ -87,9 +87,9 @@ export function renderDecisions(context: Context): HTMLElement {
   const { data, facts, explore } = context;
   const view = section(
     "decisions",
-    "If the committee had followed a rule fixed in advance, would it have helped on unseen 2024–26 data?",
-    "Three tests were written down before the 2024–26 data were opened. They are reported whether they passed or not.",
-    "Read the trigger and baseline together, then check the decision gate. The hedge and forecast panels test different ways to use the signal.",
+    "Decision tests",
+    "Would the three rules set before the 2024–26 holdout have helped?",
+    "Each test shows the result against its baseline and the threshold for acting.",
   );
   view.body.append(fixedNote(explore) ?? el("span"));
   const overview = el("div", "small-grid decision-grid");

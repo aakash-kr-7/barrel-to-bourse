@@ -13,8 +13,6 @@ export interface Verdict {
   question: string;
   kind: VerdictKind;
   word: string;
-  /** Sentence template with {fact.id} tokens for `say` (chapters.ts). */
-  reading: string | null;
 }
 
 const icon: Record<VerdictKind, string> = { pass: "✓", fail: "✗", neutral: "?", pending: "…" };
@@ -27,10 +25,6 @@ export function verdicts(data: DataBundle): Verdict[] {
   const shockDone = shock.status !== "pending";
   const passed = shockDone && shock.gate.length > 0 && shock.gate.every((row) => row.passed);
   const answer = hedge.confirmatory.answer;
-  const bss = model.bss.find((row) => row.vs === "vol_only")?.value.fact_id ?? null;
-  const bssPct = bss?.replace("downside_bss_vs_vol.", "downside_bss_vs_vol_pct.") ?? null;
-  const hedgeFact = hedge.confirmatory.fact_id;
-  const rd = shock.gate.find((row) => row.condition_id.endsWith("_rd"))?.value.fact_id ?? null;
   return [
     {
       id: "shock",
@@ -39,7 +33,6 @@ export function verdicts(data: DataBundle): Verdict[] {
       question: "After a sharp crude-in-rupees move, did losses become more likely?",
       kind: !shockDone ? "pending" : passed ? "pass" : "fail",
       word: !shockDone ? "Pending" : passed ? "Gate passed" : "Gate not passed",
-      reading: rd ? "Next-week loss risk changed by {" + rd + "} ({" + rd + "#ci})." : null,
     },
     {
       id: "hedge",
@@ -62,13 +55,6 @@ export function verdicts(data: DataBundle): Verdict[] {
             : answer === "no"
               ? "Not supported"
               : "Inconclusive",
-      reading: hedgeFact
-        ? "Its five-day tail loss was worse than a static hedge by {" +
-          hedgeFact +
-          "} pp ({" +
-          hedgeFact +
-          "#ci})."
-        : null,
     },
     {
       id: "model",
@@ -87,9 +73,6 @@ export function verdicts(data: DataBundle): Verdict[] {
           : model.verdict.value === "skill"
             ? "Skill found"
             : "No added skill",
-      reading: bssPct
-        ? "Brier skill against a volatility-only model {" + bssPct + "} ({" + bssPct + "#ci})."
-        : null,
     },
   ];
 }

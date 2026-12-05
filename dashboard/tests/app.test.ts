@@ -17,8 +17,34 @@ afterEach(() => {
   disposeCharts(document.body);
   document.body.replaceChildren();
   window.history.replaceState(null, "", location.pathname);
+  delete document.documentElement.dataset.theme;
+  localStorage.clear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+test("opens one chapter at a time and gives the dictionary its own view", () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  mountApp(document.body, fixture()).prepare();
+  const visible = () =>
+    [...document.querySelectorAll(".section-slot:not([hidden])")].map(
+      (node) => (node as HTMLElement).dataset.slot,
+    );
+  expect(visible()).toEqual(["headline"]);
+  document.querySelector<HTMLAnchorElement>('.rail a[href="#dictionary"]')!.click();
+  expect(visible()).toEqual(["dictionary"]);
+  expect(location.hash).toBe("#dictionary");
+  expect(document.activeElement?.id).toBe("dictionary-title");
+  expect(document.querySelector("#dictionary-query")).not.toBeNull();
+  document.querySelector<HTMLButtonElement>(".theme-toggle")!.click();
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(visible()).toEqual(["dictionary"]);
 });
 
 test("only date and frequency changes enter explore", () => {

@@ -103,29 +103,41 @@ function snapshot({ data, facts }: Context): HTMLElement | null {
 const crudeVar = (data: Context["data"]) => data["results/q5_variance.json"].share_oil.fact_id ?? "missing";
 
 export const CHAPTERS: readonly Chapter[] = [
-  { id: "headline", group: "The answer", nav: "Finding and action", scope: "fixed" },
+  { id: "headline", group: "Committee briefing", nav: "Finding and action", scope: "fixed" },
+  {
+    id: "decisions",
+    group: "Committee briefing",
+    nav: "Decision tests",
+    scope: "fixed",
+    takeaway: ({ facts }) =>
+      sentences(
+        facts,
+        "No test on unseen 2024–26 data supported acting. The shock test had only a {decision.dev.power_at_min_rd.n500.primary} chance of detecting the effect the gate required.",
+      ),
+  },
+  { id: "commentary", group: "Committee briefing", nav: "Monitoring playbook", scope: "fixed" },
   {
     id: "metrics",
-    group: "Market snapshot",
-    nav: "Where markets stand",
+    group: "Market evidence",
+    nav: "Market snapshot",
     scope: "filters",
     takeaway: snapshot,
   },
   {
     id: "heatmap",
-    group: "Relationships",
-    nav: "How they move together",
+    group: "Market evidence",
+    nav: "Correlations",
     scope: "filters",
     takeaway: ({ facts }) =>
       sentences(
         facts,
-        "Day to day, the rupee is the series most closely tied to equities: {q1.corr.daily.usdinr__n500_tri.pearson} with the Nifty 500, against {q1.corr.daily.brent_usd__n500_tri.pearson} for crude in dollars. The negative sign means equities have tended to fall on days the rupee weakened.",
-        "The two indices move almost as one ({q1.corr.daily.n50_tri__n500_tri.pearson}), so the broad market and large caps tell a similar story.",
+        "The Nifty 500 has tended to fall when the rupee weakens. Its daily correlation with USD/INR is {q1.corr.daily.usdinr__n500_tri.pearson}, versus {q1.corr.daily.brent_usd__n500_tri.pearson} with Brent in dollars.",
+        "The Nifty 50 and Nifty 500 move closely together (correlation {q1.corr.daily.n50_tri__n500_tri.pearson}).",
       ),
   },
   {
     id: "rolling",
-    group: "Relationships",
+    group: "Market evidence",
     nav: "Change over time",
     scope: "filters",
     takeaway: ({ facts }) =>
@@ -137,8 +149,8 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "leadlag",
-    group: "Relationships",
-    nav: "Who moves first",
+    group: "Market evidence",
+    nav: "Timing and lags",
     scope: "filters",
     takeaway: ({ facts }) =>
       sentences(
@@ -149,7 +161,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "spread",
-    group: "Relationships",
+    group: "Market evidence",
     nav: "Broad market vs large caps",
     scope: "partial",
     takeaway: ({ facts }) =>
@@ -161,8 +173,8 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "rupees",
-    group: "Relationships",
-    nav: "Crude in rupees or dollars",
+    group: "Market evidence",
+    nav: "Crude and rupee effects",
     scope: "partial",
     takeaway: ({ data, facts }) =>
       sentences(
@@ -175,8 +187,8 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "regimes",
-    group: "Relationships",
-    nav: "When it breaks down",
+    group: "Market evidence",
+    nav: "Volatility and shocks",
     scope: "index",
     takeaway: ({ facts }) =>
       sentences(
@@ -185,36 +197,8 @@ export const CHAPTERS: readonly Chapter[] = [
         "Crude's correlation flips sign with the type of shock: {h3.corr.daily.brent_usd__n500_tri.demand} on demand-led days and {h3.corr.daily.brent_usd__n500_tri.supply} on supply-led or risk-off days. Those labels are known only after the close, so they describe the past and cannot trigger a trade.",
       ),
   },
-  {
-    id: "decisions",
-    group: "Decision",
-    nav: "Decision tests",
-    scope: "fixed",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "No test on unseen 2024–26 data supported acting. After a rupee-priced crude shock, next-week loss risk changed by {decision.holdout.shock_rd.n500.primary} ({decision.holdout.shock_rd.n500.primary#ci}), so the evidence gate failed. A hedge switched on in rupee stress had a worse five-day tail than a static hedge matched to its average size, by {decision.holdout.hedge_cvar_c_minus_s.n500_tri.base} pp. The loss model added no skill beyond recent volatility.",
-        "The shock test had only a {decision.dev.power_at_min_rd.n500.primary} chance of detecting the effect the gate required, so “no action” means the evidence bar was not met, not that shocks are harmless.",
-      ),
-  },
-  { id: "commentary", group: "Decision", nav: "Recommendation and playbook", scope: "fixed" },
-  {
-    id: "audit",
-    group: "Sources and methods",
-    nav: "Sources, methods and limits",
-    scope: "fixed",
-    takeaway: () => {
-      const node = el("div", "takeaway__text");
-      node.append(
-        el(
-          "p",
-          "",
-          "Every number on this page is read from one frozen register of facts, whose checksum is shown below. Each fact names the method decision and the raw source file behind it. Open the audit drawer to follow any value back to its source, or search the data dictionary for a column.",
-        ),
-      );
-      return node;
-    },
-  },
+  { id: "audit", group: "Reference", nav: "Sources and methods", scope: "fixed" },
+  { id: "dictionary", group: "Reference", nav: "Data dictionary", scope: "fixed" },
 ];
 
 export const chapter = (id: string): Chapter | undefined => CHAPTERS.find((entry) => entry.id === id);
@@ -247,7 +231,6 @@ export function decorate(node: HTMLElement, context: Context): void {
   node.classList.add("chapter");
   node.dataset.scope = entry.scope;
   const heading = node.querySelector(".section-heading");
-  const kicker = el("p", "kicker", entry.group);
   const scope = el(
     "p",
     "scope-tag",
@@ -255,7 +238,8 @@ export function decorate(node: HTMLElement, context: Context): void {
   );
   scope.dataset.scope = entry.scope;
   if (context.explore) scope.dataset.mode = "explore";
-  heading?.before(el("div", "chapter-meta", kicker, scope));
+  // The rail already names the group. Show filter scope when it matters.
+  if (entry.scope !== "fixed") heading?.before(el("div", "chapter-meta", scope));
   const text = entry.takeaway?.(context);
   if (!text) return;
   const box = el(

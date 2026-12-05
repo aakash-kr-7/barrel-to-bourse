@@ -98,6 +98,8 @@ export function shell(
   initial: Filters,
   update: (f: Filters, preset?: PresetId) => void,
   reset: () => void,
+  toggleFilters: () => void,
+  toggleTheme: () => void,
 ) {
   let state = initial;
   const badge = el("span", "mode-badge");
@@ -159,21 +161,19 @@ export function shell(
   explore.setAttribute("role", "status");
   explore.dataset.mode = "explore";
   const summary = el("span", "appbar__view");
-  const jump = el(
-    "button",
-    "button-quiet appbar__jump",
-    el("span", "appbar__jump-long", "Change filters"),
-    el("span", "appbar__jump-short", "Filters"),
-  );
+  const jump = el("button", "button-quiet appbar__jump", "Filters");
   jump.type = "button";
+  const theme = el("button", "button-quiet theme-toggle", "Dark");
+  theme.type = "button";
+  theme.setAttribute("aria-label", "Dark mode");
+  theme.addEventListener("click", toggleTheme);
 
-  // The filter panel sits above the evidence chapters, so its controls are next to what
-  // they change. The headline and decision tests never change, and the panel says so.
   const lens = el("div", "lens");
   lens.id = "filters";
+  lens.hidden = true;
   lens.setAttribute("role", "region");
   lens.setAttribute("aria-labelledby", "filters-title");
-  const lensTitle = el("h2", "lens__title", "Explore the evidence");
+  const lensTitle = el("h2", "lens__title", "Evidence filters");
   lensTitle.id = "filters-title";
   const lensState = el("p", "lens__state");
   lens.append(
@@ -187,7 +187,7 @@ export function shell(
         el(
           "p",
           "lens__hint",
-          "Change the period or frequency to recompute the charts below for your selection. The finding, the decision tests and the recommendation stay signed-off.",
+          "Use these filters to explore the charts. The finding and decision tests stay signed-off.",
         ),
       ),
       lensState,
@@ -202,21 +202,14 @@ export function shell(
     ),
   );
   jump.setAttribute("aria-controls", lens.id);
-  jump.addEventListener("click", () => {
-    const motion =
-      typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    lens.scrollIntoView({ behavior: motion ? "smooth" : "auto", block: "start" });
-    preset.input.focus({ preventScroll: true });
-    lens.classList.remove("lens--called");
-    void lens.offsetWidth;
-    lens.classList.add("lens--called");
-  });
+  jump.setAttribute("aria-expanded", "false");
+  jump.addEventListener("click", toggleFilters);
   bar.append(
     el(
       "div",
       "appbar__inner",
       el("div", "appbar__brand", title, date),
-      el("div", "appbar__state", badge, summary, jump),
+      el("div", "appbar__state", badge, summary, jump, theme),
     ),
     explore,
     notice,
@@ -224,6 +217,16 @@ export function shell(
   return {
     node: bar,
     lens,
+    showFilters(open: boolean) {
+      lens.hidden = !open;
+      jump.setAttribute("aria-expanded", String(open));
+    },
+    focusFilters() {
+      preset.input.focus({ preventScroll: true });
+    },
+    syncTheme(dark: boolean) {
+      theme.setAttribute("aria-pressed", String(dark));
+    },
     sync(filters: Filters, period: PresetId, invalid = false) {
       state = filters;
       const active = isExplore(state, defaults);

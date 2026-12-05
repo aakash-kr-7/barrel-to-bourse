@@ -50,7 +50,7 @@ Implemented in `src/crn/verify/parity.py` (replaces the P00 stub in `cli.py` wit
 
 1. **Grid.** All 6 presets × frequencies {daily, weekly, monthly, annual_fy} × crude {usd, inr, both} × index {n50, n500, both} = 216 states. Plus 200 random date ranges seeded from `config/study.yaml` `seed`: uniform start and end within [analysis_start, cutoff], with 30 of them forced to exactly 5, 20 and 59 sessions (10 each) and 10 to a single day. Each range is crossed with a random frequency, crude and index.
 2. **For every state**, apply `__crn.setFilters(...)` and wait, then:
-   - The rendered text of `main` contains none of `NaN`, `undefined`, `Infinity`, `null`, `[object`.
+   - The rendered analysis contains none of `NaN`, `undefined`, `Infinity`, `null`, `[object`. The separate data dictionary documents `NaN` as a missing-value encoding.
    - No `.error-box` and no page errors.
    - If the state differs from the default: `__crn.mode() == "explore"`, the amber label with the exact text "Exploring selected period — not the signed-off result" is visible, and a Reset button is present.
    - `__crn.headlineText()` equals its signed-off value, character for character. The same holds for `#commentary`.
@@ -64,9 +64,9 @@ Implemented in `src/crn/verify/parity.py` (replaces the P00 stub in `cli.py` wit
 
 ## 3. Accessibility: `uv run python dashboard/scripts/a11y.py`
 
-1. Inject axe-core and run it on the signed-off page, on one explore state (Russia–Ukraine 2022, weekly) and with every data table expanded. Zero violations of impact `serious` or `critical`. Others are listed but do not fail.
+1. Inject axe-core and run it on each signed-off view, one explore state (Russia–Ukraine 2022, weekly), the expanded tables and the finding, correlation and dictionary views in dark mode. Zero violations of impact `serious` or `critical`. Others are listed but do not fail.
 2. **Keyboard traversal:**
-   - From the top of the page, press Tab repeatedly and record the focused elements.
+   - Open Filters, then press Tab through the panel and record the focused elements.
    - Every filter control (preset select, two date inputs, frequency, crude, index, Reset) must be reached in visual order.
    - Each must show a visible focus outline (computed `outline-style` is not `none` and the width is ≥ 2px).
    - Arrow keys change radiogroup values.

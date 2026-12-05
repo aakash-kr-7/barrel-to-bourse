@@ -620,23 +620,15 @@ It is toggled by `prefers-color-scheme` and a `[data-theme]` override. Print is 
 | Missing fact | render-time error box "A required number (<fact id>) is missing from facts.json." and `console.error`; QA fails on any such box |
 | Render failure in one chart | an error box in that chart only; the rest of the page continues |
 
-## 13. Self-guided layout (D-131, P13)
+## 13. Presentation and navigation [D-132]
 
-This section supersedes §2 (no cards), §5.1 to §5.2 (filters in the top bar), the §6.1 wireframe and §7 rule 9 (animation off) for the shell and the summary. Everything else above stands: tokens, series colours, the correlation scale, the two modes (D-081), every section's charts, tables, guards and wording rules.
+The shell and navigation here govern the reading order and filter placement.
 
-**Reading order.** Summary → filter panel → Market snapshot → Relationships (Q1 heatmap, Q2 rolling, Q3 lead-lag, Q4 broad vs large caps, Q5 crude in rupees, regimes) → Decision tests → Recommendation and playbook → Sources, methods and limits. Section ids are unchanged.
+The first view shows the finding, confidence interval, recommended action, decision-test verdicts and the comparison chart. Each verdict opens its supporting test. The monitoring playbook is the next stop for the committee. Market evidence follows the assignment's question order.
 
-**App bar** (`header.topbar.appbar`, sticky): title, "Data as of" fact, the mode badge, the view in words ("Full sample · Daily · Crude in USD · Both indices") and "Change filters", which moves to the filter panel and focuses the period select. While exploring, a full-width amber band holds the fixed explore label, the selected range and "Reset to signed-off".
+The desktop sidebar opens one section at a time and builds it on first visit. A section picker serves the same views on narrow screens. Section links preserve the selected filters, and browser Back returns to the previous view. The Filters button opens the controls above the market evidence. The app bar keeps the explore label and a path back to the signed-off view. Dark mode uses the same series identities and correlation scale.
 
-**Chapter rail** (`nav.rail`): grouped links, `aria-current="location"` on the chapter being read. Under 1100 px it becomes a sticky, sideways-scrolling strip. In-page links scroll smoothly only for short distances, then move focus to the target.
+The data dictionary has a separate search view with a scrollable table and a fixed header. Sources and methods retains the provenance checksum and audit tables. Printing assembles the signed-off report in light mode, with the dictionary included when it was the active view.
 
-**Summary** (`section#headline`): the heading question with "How to read"; the headline as a lead sentence and its detail; a "How sure" line (fact CI and the confidence line); an action card (chip, action sentence, the three decision-test verdicts with their key facts, each linking to `#decision-shock`, `#decision-hedge`, `#decision-model`, and the power caveat); the "why" chart, a dot-and-interval plot of the four two-factor daily betas drawn in HTML (`.forest`, values printed as facts, N500 dashed, the headline row marked); four paths into the evidence; the data-as-of line and the FX sign phrase.
-
-**Filter panel** (`div.lens#filters`): placed above the evidence chapters, with the controls of §5.2 (same ids), a state pill and the sentence that the finding, the decision tests and the recommendation stay signed-off.
-
-**Chapters.** Every section is a card with a kicker (its group), a scope tag ("Follows the evidence filters", "Signed-off tables · rolling charts follow the period", "Signed-off result · follows the index filter" or "Signed-off result · filters do not apply") and an "In short" takeaway. Takeaways are signed-off readings; every number in them is a fact bound by ID, and a takeaway is left out if a fact is missing. In explore, chapters that recompute get an amber edge and their tag says so; fixed chapters read identically in both modes. Decision tests carry numbered headings with their verdict (✓/✗ plus a word).
-
-**Events.** Under the rolling chart, an "Events on the timeline" panel: previous/next stepping, a detail line (label, date, category, coincident wording, source and grade) and the numbered event buttons (`data-event-pin`, `aria-pressed`). The selected pin is drawn in the accent colour.
-
-**Motion.** Only to help a reader follow a change: a ring on chapters a filter change recomputed (never a fade, so text keeps its contrast), the explore band sliding in, panels and disclosures revealing, the selected pin's highlight. Durations 140 to 700 ms. All motion is off under `prefers-reduced-motion` and in print; chart first draws stay instant.
+Charts, facts, the two analysis modes [D-081], and the wording rules apply across the views. The rolling chart keeps its event stepper. Motion respects the browser's reduced-motion setting.
 

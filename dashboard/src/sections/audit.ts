@@ -33,9 +33,9 @@ export function renderAudit(context: Context): HTMLElement {
   const { data, facts, explore } = context;
   const view = section(
     "audit",
-    "Where does every number come from, and what are the limits?",
-    "Source series, cutoffs and the checks behind the analytical dataset.",
-    "Open the audit tables to trace a value back to its source and method. Look up a column in the dictionary.",
+    "Sources and methods",
+    "Where the data came from, which dates it covers, and what the study can tell us.",
+    "Open the audit tables to trace a value back to its source and method.",
   );
   const meta = data["meta.json"],
     n = data["narrative.json"],
@@ -144,37 +144,6 @@ export function renderAudit(context: Context): HTMLElement {
     "Brent–rupee return identity",
     el("p", "", "Maximum absolute residual ", estimate(facts, audit.identity_max_abs)),
   );
-  const search = el("input");
-  search.type = "search";
-  search.id = "dictionary-query";
-  const dictionaryBody = chartData(el("div", "table-scroll"), path + "#dictionary");
-  const dictionary = disclosure(
-    "Data dictionary",
-    el("label", "control", "Filter dictionary", search),
-    dictionaryBody,
-  );
-  function filterDictionary() {
-    const query = search.value.trim().toLowerCase();
-    const rows = audit.dictionary.filter((entry) =>
-      Object.values(entry).some((value) => value?.toLowerCase().includes(query)),
-    );
-    dictionaryBody.replaceChildren(
-      table(
-        "Data dictionary",
-        ["Column", "File", "Unit", "Source", "Derivation", "Timestamp"],
-        rows.map((row) => [
-          row.column,
-          row.file,
-          row.unit ?? "—",
-          row.source ?? "—",
-          row.derivation ?? "—",
-          row.timestamp ?? "—",
-        ]),
-      ),
-    );
-  }
-  search.addEventListener("input", filterDictionary);
-  filterDictionary();
   const robustness = data["results/robustness.json"];
   const robustnessDetails = disclosure(
     "Robustness battery",
@@ -248,13 +217,65 @@ export function renderAudit(context: Context): HTMLElement {
     outliers,
     gaps,
     identity,
-    dictionary,
     robustnessDetails,
     controlsDetails,
     events,
     methods,
     ai,
     license,
+  );
+  return view.node;
+}
+
+export function renderDictionary({ data }: Context): HTMLElement {
+  const view = section(
+    "dictionary",
+    "Data dictionary",
+    "Look up a column’s source, unit, or calculation.",
+    "Search for a field name or a term within its definition.",
+  );
+  const search = el("input");
+  search.type = "search";
+  search.id = "dictionary-query";
+  const rows = data["results/data_audit.json"].dictionary;
+  const grid = chartData(el("div", "table-scroll dictionary-grid"), "results/data_audit.json#dictionary");
+  grid.tabIndex = 0;
+  grid.setAttribute("role", "region");
+  grid.setAttribute("aria-label", "Dictionary results");
+  const empty = el("p", "dictionary-empty", "No matching columns.");
+  empty.setAttribute("role", "status");
+  const entries = table(
+    "Data dictionary",
+    ["Column", "File", "Unit", "Source", "Derivation", "Timestamp"],
+    rows.map((row) => [
+      row.column,
+      row.file,
+      row.unit ?? "—",
+      row.source ?? "—",
+      row.derivation ?? "—",
+      row.timestamp ?? "—",
+    ]),
+  );
+  const tableRows = Array.from(entries.querySelectorAll<HTMLTableRowElement>("tbody tr"));
+  const keys = rows.map((row) => Object.values(row).join(" ").toLowerCase());
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+    let found = false;
+    for (const [index, row] of tableRows.entries()) {
+      row.hidden = !keys[index]!.includes(query);
+      found ||= !row.hidden;
+    }
+    grid.hidden = !found;
+    empty.hidden = found;
+    grid.scrollTop = 0;
+  });
+  grid.append(entries);
+  empty.hidden = true;
+  view.body.append(
+    el("label", "control dictionary-search", "Search columns", search),
+    empty,
+    grid,
+    el("p", "source", data["meta.json"].fx_sign_phrase),
   );
   return view.node;
 }

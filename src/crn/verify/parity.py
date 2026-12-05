@@ -234,7 +234,7 @@ def default_fact_ids(folder: Path) -> dict[str, set[str]]:
 
 
 def provenance_mismatches(page: Page, meta: dict[str, Any]) -> list[str]:
-    """Compare both provenance copies to the source metadata (SA-1, SA-2)."""
+    """Compare the provenance shown in Sources and methods to the source metadata."""
     values = page.locator("[data-provenance]").evaluate_all(
         "nodes => nodes.map(n => [n.dataset.provenance, n.textContent])"
     )
@@ -294,12 +294,15 @@ def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, 
         sync_playwright() as pw,
         offline_page(pw.chromium, url) as (page, requests, errors),
     ):
-        page.evaluate("window.__crn.prepare(true)")
+        page.evaluate("window.__crn.prepare()")
         page.locator("details[data-chart-data]").evaluate_all(
             "nodes => nodes.forEach(n => n.open = true)"
         )
         page.wait_for_function("""[...document.querySelectorAll('.chart details[open]')]
             .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
+        for chapter in ("decisions", "spread"):
+            page.locator(f'.rail__link[data-target="{chapter}"]').click()
+            page.evaluate("window.__crn.prepare(true)")
         matches, seen, count = fact_mismatches(page, facts)
         provenance = provenance_mismatches(page, meta)
         chart_labels = chart_label_mismatches(page)

@@ -32,11 +32,51 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                   id, impact, description, targets: nodes.map(n => n.target)
                 }))""")
 
-        scan("signed_off")
-        page.evaluate("f => window.__crn.setFilters(f)", explore_filters(input_folder(fixture)))
+        def navigate(chapter: str) -> None:
+            page.locator(f'.rail__link[data-target="{chapter}"]').click()
+
+        chapters = page.locator(".rail__link").evaluate_all(
+            "links => links.map(n => n.dataset.target)"
+        )
+        for chapter in chapters:
+            navigate(chapter)
+            scan(f"signed_off_{chapter}")
+
+        navigate("headline")
+        page.locator("#headline a[href='#decision-shock']").click()
+        if (
+            not page.locator("#decision-shock").is_visible()
+            or page.locator("#headline").is_visible()
+        ):
+            issues.append("A finding link did not open its decision test")
+        page.go_back()
+        if not page.locator("#headline").is_visible():
+            issues.append("Browser Back did not restore the finding")
+        navigate("dictionary")
+        search = page.locator("#dictionary-query")
+        search.fill("zzzz_no_matching_column")
+        if not page.get_by_text("No matching columns.", exact=True).is_visible():
+            issues.append("Dictionary search did not show an empty state")
+        search.clear()
+        if not page.get_by_role("region", name="Dictionary results").is_visible():
+            issues.append("Clearing the dictionary search did not restore its rows")
+        page.get_by_role("button", name="Dark mode").click()
+        scan("dark_dictionary")
+        navigate("headline")
+        scan("dark_headline")
+        navigate("heatmap")
         page.evaluate("window.__crn.prepare(true)")
+        scan("dark_heatmap")
+        page.get_by_role("button", name="Dark mode").click()
+
+        page.evaluate("f => window.__crn.setFilters(f)", explore_filters(input_folder(fixture)))
+        navigate("heatmap")
+        if "&v=heatmap" not in page.url or page.evaluate("window.__crn.mode()") != "explore":
+            issues.append("Opening a chapter lost the selected filters")
+        page.evaluate("window.__crn.prepare(true)")
+        page.locator(".appbar__jump").click()
         scan("explore")
-        page.evaluate("() => document.activeElement?.blur()")
+        page.keyboard.press("Shift+Tab")
         reached = []
         for _ in range(45):
             page.keyboard.press("Tab")
@@ -61,6 +101,8 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.keyboard.press("ArrowRight")
         if page.locator("#crude [aria-checked='true']").get_attribute("data-value") == before:
             issues.append("The crude radiogroup did not respond to ArrowRight")
+        page.locator("#reset").click()
+        navigate("headline")
         button = page.locator("#headline .read-button")
         button.focus()
         page.keyboard.press("Enter")
@@ -69,12 +111,13 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.keyboard.press("Escape")
         if page.locator("#headline-help").is_visible():
             issues.append("Escape did not close the chart help panel")
-        page.locator("#reset").click()
-        page.evaluate("window.__crn.prepare(true)")
         page.locator(".chart details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
         page.wait_for_function("""[...document.querySelectorAll('.chart details')]
           .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
-        scan("tables_expanded")
+        for chapter in chapters:
+            navigate(chapter)
+            scan(f"tables_expanded_{chapter}")
+        navigate("heatmap")
         checks = page.evaluate("""() => {
           const charts = [...document.querySelectorAll('.chart:has(.plot)')];
           const options = window.__crn.chartOptions();

@@ -227,6 +227,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         offline_page(pw.chromium, url) as (page, requests, errors),
     ):
         page.evaluate("window.__crn.prepare()")
+        page.locator(".section-slot").evaluate_all("nodes => nodes.forEach(n => n.hidden = false)")
         headline = page.evaluate("window.__crn.headlineText()")
         commentary = page.locator("#commentary").text_content()
         for i, filters in enumerate(grid):
@@ -238,7 +239,9 @@ def check(html: Path, out: Path, fixture: bool) -> int:
               return {
                 mode: qa.mode(), headline: qa.headlineText(),
                 commentary: main.querySelector('#commentary').textContent,
-                bad_text: main.innerText
+                // The dictionary intentionally names NaN as a missing-value encoding.
+                bad_text: [...main.querySelectorAll('.section-slot:not([data-slot="dictionary"])')]
+                  .map(n => n.innerText).join(' ')
                   .match(/(?:\\b(?:NaN|undefined|Infinity|null)\\b|\\[object)/g) ?? [],
                 errors: main.querySelectorAll('.error-box').length,
                 label: document.querySelector('.explore-bar:not([hidden]) > span')
@@ -292,12 +295,13 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                 )
             if failures:
                 issues.append({"state": i, "filters": filters, "failures": sorted(set(failures))})
-        page.locator("#reset").click()
+        page.get_by_role("button", name="Reset to signed-off").click()
         mismatches, _, _ = fact_mismatches(page, facts)
         reset_ok = (
             page.evaluate("window.__crn.mode() === 'signed-off' && location.hash === ''")
             and not mismatches
         )
+        page.locator('.rail__link[data-target="heatmap"]').click()
         page.locator("#heatmap-frequency").select_option("annual_fy")
         fy_ok = (
             page.locator("#heatmap").get_by_text(meta["annual_caveat"], exact=False).is_visible()
