@@ -261,16 +261,155 @@ def ai() -> None:
     console.print(f"ai events: {reviewed} reviewed candidates, {displayed} dashboard events")
 
 
+@ai_app.command("commentary")
+def ai_commentary(
+    request: Annotated[
+        bool,
+        typer.Option("--request", help="Only write the rendered request for a new session."),
+    ] = False,
+) -> None:
+    """Replay the commentary session through the five number-safety gates [D-116]."""
+    from crn.ai import commentary as C
+    from crn.facts import FactStore
+
+    store = FactStore.load()
+    if request:
+        path = C.write_request(store)
+        console.print(f"commentary request written to {path.relative_to(paths.ROOT).as_posix()}")
+        return
+    try:
+        out = C.run(store)
+    except (C.CommentaryError, FileNotFoundError, ValueError) as exc:
+        console.print(f"[red]commentary failed[/red]: {exc}", highlight=False)
+        raise typer.Exit(1) from exc
+    final_errors = C.check_final(store)
+    for e in final_errors:
+        console.print(f"[red]FINAL[/red] {e}", highlight=False)
+    console.print(
+        f"commentary: attempt "
+        f"{out.accepted_attempt + 1 if out.accepted_attempt is not None else '-'}"
+        f" passed all five gates after {out.retries} retr{'y' if out.retries == 1 else 'ies'}; "
+        f"final text {'passes' if not final_errors else 'FAILS'} the same gates"
+    )
+    if final_errors:
+        raise typer.Exit(1)
+
+
 from crn.dashboard_cmd import dashboard_app, dashboard_stage  # noqa: E402 - P04 sub-command
 
 app.add_typer(dashboard_app, name="dashboard")
 dashboard = dashboard_stage  # the `crn all` stage
 
 
-@app.command()
+docs_app = typer.Typer(help="Render the number-checked docs, brief and figures from facts.json.")
+app.add_typer(docs_app, name="docs")
+
+
+def _docs_store() -> object:
+    from crn.facts import FactStore, verify_lock
+
+    if paths.FACTS_LOCK_JSON.exists() and not verify_lock():
+        console.print("[red]docs: facts.json no longer matches facts.lock.json[/red]")
+        raise typer.Exit(1)
+    return FactStore.load()
+
+
+@docs_app.callback(invoke_without_command=True)
+def docs_main(ctx: typer.Context) -> None:
+    """Default: error table, explain sheet, figures, every template, numcheck, print test."""
+    if ctx.invoked_subcommand is None:
+        docs()
+
+
+@docs_app.command("errors")
+def docs_errors() -> None:
+    """Regenerate docs/ai/error_catch_table.md from the AI error log [D-119]."""
+    from crn.report import errors_table
+
+    if not paths.AI_ERROR_LOG_MD.exists():
+        console.print("docs errors: AI error log is local-only; keeping the tracked table")
+        return
+    out, n = errors_table.write()
+    console.print(f"error-catch table: {out.relative_to(paths.ROOT).as_posix()} ({n} log entries)")
+
+
+@docs_app.command("explain")
+def docs_explain() -> None:
+    """Regenerate docs/explain_every_number.md (template) from facts and the glossary."""
+    from crn.report import explain
+
+    out, n = explain.write(_docs_store())  # type: ignore[arg-type]
+    console.print(f"explain sheet: {out.relative_to(paths.ROOT).as_posix()} ({n} cards)")
+
+
+@docs_app.command("figures")
+def docs_figures() -> None:
+    """Render the static slide and brief figures into build/figures/static/."""
+    from crn.export import figures
+
+    written = figures.render_all(_docs_store())  # type: ignore[arg-type]
+    console.print(f"figures: {len(written)} written to build/figures/static/")
+
+
+@docs_app.command("render")
+def docs_render() -> None:
+    """Render every template (release and check mode) and number-check the result."""
+    from crn.report.render import render_all
+
+    res = render_all(_docs_store())  # type: ignore[arg-type]
+    nc = res.numcheck
+    assert nc is not None
+    for v in nc.violations:
+        console.print(f"[red]VIOLATION[/red] {v}", highlight=False)
+    for e in nc.sentinel_errors:
+        console.print(f"[red]SENTINEL[/red] {e}", highlight=False)
+    console.print(
+        f"docs: {len(res.rendered)} rendered; numcheck {nc.files_scanned} file(s), "
+        f"{nc.facts_seen} fact(s), {len(nc.violations)} violation(s), "
+        f"{len(nc.sentinel_errors)} sentinel error(s)"
+    )
+    if not res.ok:
+        raise typer.Exit(1)
+
+
+@docs_app.command("brief")
+def docs_brief(
+    print_check: Annotated[
+        bool, typer.Option("--print-check/--no-print-check", help="A4 one-page print test.")
+    ] = True,
+) -> None:
+    """Render brief/brief.html and test that it prints on one A4 page."""
+    from crn.report import brief
+    from crn.report.render import render_all
+
+    res = render_all(_docs_store(), only=("brief_template.html.j2",))  # type: ignore[arg-type]
+    assert res.numcheck is not None
+    if not res.ok:
+        for v in res.numcheck.violations:
+            console.print(f"[red]VIOLATION[/red] {v}", highlight=False)
+        for e in res.numcheck.sentinel_errors:
+            console.print(f"[red]SENTINEL[/red] {e}", highlight=False)
+        raise typer.Exit(1)
+    console.print("brief: brief/brief.html rendered; numcheck clean")
+    if print_check:
+        result = brief.print_test()
+        console.print(result.message, highlight=False)
+        if not result.ok:
+            raise typer.Exit(1)
+
+
 def docs() -> None:
-    """Render the number-checked docs, brief and commentary from facts.json."""
-    _pending("P11")
+    """The `crn all` stage: errors, explain, figures, render + numcheck, brief print test."""
+    docs_errors()
+    docs_explain()
+    docs_figures()
+    docs_render()
+    from crn.report import brief
+
+    result = brief.print_test()
+    console.print(result.message, highlight=False)
+    if not result.ok and not result.skipped:
+        raise typer.Exit(1)
 
 
 @app.command()

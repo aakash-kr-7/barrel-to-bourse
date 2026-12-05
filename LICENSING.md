@@ -1,5 +1,11 @@
 # Licensing and data terms
 
+**Use.** The evaluator package is supplied for non-commercial evaluation use only: to
+assess this project. It is not a data product. Recipients may not redistribute the
+publisher data it contains, use it for trading or valuation, or use it to train or
+develop software or models; each publisher's own terms, summarised below, continue to
+apply.
+
 The acquisition snapshot was reviewed on 4 December 2026. The public repository contains code, source metadata, synthetic test fixtures and the Federal Reserve Board download. The manifest and hand-download log identify the restricted originals. The rights decisions below apply to the private evaluator package as well as public hosting. [D-027]
 
 | Source | Local research and model use | Private evaluator package and public hosting |
@@ -21,3 +27,23 @@ The dashboard bundles IBM Plex Sans (weights 400, 500, 600) and IBM Plex Mono (w
 The charting library Apache ECharts 6.1.0 is licensed under the Apache License 2.0. Build and test tools (Vite, TypeScript, Vitest, ESLint, Prettier, ajv, axe-core) are development-only and are not part of the delivered file, except as compiled into it by the build.
 
 The built dashboard (`dashboard/dist/index.html`) embeds daily returns and levels derived from NSE, FBIL and EIA data. It therefore inherits their restrictions, is kept out of the public repository and ships only in the private evaluator package. The synthetic fixture in `dashboard/fixtures/out/` contains no publisher data. [D-085]
+
+## Python libraries
+
+The pipeline runs on open-source Python libraries installed from PyPI at exact,
+locked versions (`pyproject.toml`, `uv.lock`), none of which is redistributed in the
+repository: pandas, SciPy, statsmodels, scikit-learn, python-dateutil, pypdf, xlrd and
+Jinja2 (BSD); NumPy (BSD-3-Clause with bundled permissive components); pandera, Typer,
+Rich, PyYAML, openpyxl, python-pptx, holidays and pdfplumber (MIT); arch (NCSA);
+PyArrow, Requests, exchange-calendars and Playwright (Apache 2.0; Playwright's
+separately downloaded Chromium build is used only to test that the brief prints on one
+page); Matplotlib (its PSF-based licence), as declared in each package's metadata. Development tools (pytest,
+Hypothesis, Ruff, mypy, Jupyter, pre-commit) are not part of any output.
+
+## Brief, slides and static figures
+
+The brief names IBM Plex Sans first and falls back to system fonts; it embeds no font
+file. The static figures in `build/figures/static/` are drawn with Matplotlib in the
+dashboard palette, using Segoe UI where installed and DejaVu Sans (Bitstream Vera
+licence) otherwise. The figures show registered estimates and intervals, not row-level
+publisher data.

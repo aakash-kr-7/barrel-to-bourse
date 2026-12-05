@@ -1,0 +1,379 @@
+# docs/fact_glossary.yaml: plain-English meanings of the facts a committee reader meets.
+#
+# Used by crn.ai.commentary (the fact catalog given to the commentary prompt) and by
+# crn.report.explain (the explain-every-number sheet). It holds words only: every number
+# comes from build/facts/facts.json. `polish: true` marks the hand-polished cards (top 25)
+# whose "how" and "inputs" text replaces the generated wording. Sign convention: USD/INR is
+# INR per 1 USD; a positive return means the rupee weakens.
+
+facts:
+  # --- headline -------------------------------------------------------------------------
+  q5.beta.daily.n500_tri.usdinr_two_factor:
+    catalog: true
+    polish: true
+    meaning: >-
+      Headline number. The Nifty 500 total-return move, in per cent, that coincided with a
+      one per cent rupee weakening on the same trading date, with Brent in dollars held fixed.
+    how: >-
+      Ordinary least squares of the daily Nifty 500 total-return log return on the daily
+      Brent-USD and USD/INR log returns (both times one hundred), on common trading dates. The
+      USD/INR slope is the number. The interval uses Newey-West standard errors, which allow
+      for autocorrelation and changing volatility.
+    inputs: >-
+      Nifty 500 TRI (NSE), Brent spot in USD (EIA), USD/INR reference rate (RBI to
+      2018-07-09, FBIL after); daily, inner join on common sessions, analysis start to the
+      analytical cutoff.
+  headline.key_ci_lo.daily.n500_tri.usdinr_two_factor:
+    catalog: true
+    polish: true
+    meaning: Lower end of the headline number's ninety-five per cent Newey-West interval.
+    how: >-
+      The lower bound of the HAC interval of the headline coefficient, registered as its own
+      fact at the headline freeze so that the brief and slides can quote it.
+    inputs: Same model and rows as the headline coefficient.
+  headline.key_ci_hi.daily.n500_tri.usdinr_two_factor:
+    catalog: true
+    polish: true
+    meaning: Upper end of the headline number's ninety-five per cent Newey-West interval.
+    how: >-
+      The upper bound of the HAC interval of the headline coefficient, registered as its own
+      fact at the headline freeze.
+    inputs: Same model and rows as the headline coefficient.
+  data.panel.rows.daily.in_sample:
+    catalog: true
+    polish: true
+    meaning: Number of daily observations (common trading dates) in the analysis sample.
+    how: >-
+      Count of aligned dates on which every core series has a value, from the analysis start
+      to the analytical cutoff, after the inner join. No date is filled forward.
+    inputs: The aligned daily panel (data/final/dataset_daily).
+  data.analytical_cutoff.daily.core:
+    catalog: true
+    polish: true
+    meaning: The analytical cutoff, the last date on which all four core series exist.
+    how: >-
+      The earliest of the four core series' latest native dates. The USD/INR reference-rate
+      file ends first, so it sets the cutoff.
+    inputs: Native latest dates of Brent-USD, USD/INR, Nifty 50 TRI and Nifty 500 TRI.
+  data.native_latest.daily.brent_usd:
+    catalog: false
+    polish: false
+    meaning: Last Brent observation published by EIA in the acquired file.
+  # --- Q5 and H1/H2 -----------------------------------------------------------------------
+  q5.beta.daily.n500_tri.brent_usd_two_factor:
+    catalog: true
+    polish: true
+    meaning: >-
+      The Nifty 500 move that coincided with a one per cent rise in Brent in dollars, with the
+      rupee held fixed, in the same two-factor model as the headline.
+    how: >-
+      The Brent-USD slope of the headline regression, with a Newey-West interval.
+    inputs: Same rows as the headline coefficient.
+  q5.wald_p.daily.n500_tri.two_factor:
+    catalog: true
+    polish: true
+    meaning: >-
+      p-value of the test that crude and the rupee carry the same coefficient, the
+      restriction that pricing crude in rupees imposes.
+    how: >-
+      Newey-West Wald test of equal Brent-USD and USD/INR slopes in the two-factor model.
+      Because the Brent-INR return equals the Brent-USD return plus the USD/INR return, the
+      Brent-INR-only model is the two-factor model with this restriction.
+    inputs: Same rows as the headline coefficient.
+  q5.wald_p.weekly.n500_tri.two_factor:
+    catalog: true
+    meaning: The same equal-slope test on weekly returns.
+  q5.wald_p.monthly.n500_tri.two_factor:
+    catalog: true
+    meaning: The same equal-slope test on monthly returns.
+  h1.r2_diff.daily.n500_tri.fx_minus_oil:
+    catalog: true
+    polish: true
+    meaning: >-
+      How much more of the daily Nifty 500 variance the rupee alone accounts for than crude in
+      dollars alone (difference in R-squared).
+    how: >-
+      R-squared of the USD/INR-only regression minus R-squared of the Brent-USD-only
+      regression on the same rows; the interval is a stationary block bootstrap that redraws
+      both fits on the same resampled dates.
+    inputs: Same rows as the headline coefficient.
+  q5.r2.daily.n500_tri.two_factor:
+    catalog: true
+    meaning: Share of daily Nifty 500 return variance the two-factor model accounts for.
+  q5.var.daily.brent_usd__usdinr.ratio:
+    catalog: true
+    polish: true
+    meaning: How many times larger the daily variance of Brent in dollars is than that of USD/INR.
+    how: Sample variance of daily Brent-USD log returns divided by that of USD/INR log returns.
+    inputs: Daily aligned returns over the analysis sample.
+  q5.var.daily.brent_inr.share_fx:
+    catalog: true
+    meaning: >-
+      Share of the variance of rupee-priced Brent that comes from the exchange rate, under the
+      covariance allocation; the rest comes from crude in dollars.
+  q1.corr.daily.usdinr__n500_tri.pearson:
+    catalog: true
+    polish: true
+    meaning: Daily correlation between USD/INR returns and Nifty 500 total returns.
+    how: Pearson correlation of daily log returns on common dates; Fisher-z interval.
+    inputs: USD/INR reference rate and Nifty 500 TRI, daily, analysis sample.
+  q1.corr.daily.brent_usd__n500_tri.pearson:
+    catalog: true
+    polish: true
+    meaning: Daily correlation between Brent-in-dollars returns and Nifty 500 total returns.
+    how: Pearson correlation of daily log returns on common dates; Fisher-z interval.
+    inputs: Brent spot in USD and Nifty 500 TRI, daily, analysis sample.
+  q1.corr.daily.brent_inr__n500_tri.pearson:
+    catalog: true
+    meaning: Daily correlation between rupee-priced Brent returns and Nifty 500 total returns.
+  q1.corr.annual_fy.usdinr__n500_tri.pearson:
+    catalog: true
+    meaning: >-
+      Financial-year correlation between USD/INR and Nifty 500 returns; ten observations,
+      descriptive only.
+  # --- regimes and stability -------------------------------------------------------------
+  h3.corr.daily.brent_usd__n500_tri.demand:
+    catalog: true
+    polish: true
+    meaning: >-
+      Daily crude-Nifty 500 correlation on days labelled demand-led (oil and US implied
+      volatility moved in opposite directions).
+    how: >-
+      Pearson correlation on classified days only. A day is demand-led when the sign of the
+      Brent-USD return is opposite to the sign of the change in VIX, outside fixed development
+      dead-bands. The labels use same-day data known only after the NSE close, so they are
+      descriptive buckets, not a real-time classifier.
+    inputs: Brent-USD, Nifty 500 TRI, Cboe VIX (local research copy, aggregates only).
+  h3.corr.daily.brent_usd__n500_tri.supply:
+    catalog: true
+    polish: true
+    meaning: >-
+      Daily crude-Nifty 500 correlation on days labelled supply-led or risk-off (oil and VIX
+      moved in the same direction).
+    how: Same rule as the demand bucket, opposite sign condition.
+    inputs: Brent-USD, Nifty 500 TRI, Cboe VIX.
+  h3.corr_diff.daily.brent_usd__n500_tri.demand_minus_supply:
+    catalog: true
+    polish: true
+    meaning: Demand-day correlation minus supply-day correlation.
+    how: Difference of the two bucket correlations; stationary block bootstrap interval.
+    inputs: Same as the two bucket correlations.
+  decision.holdout.shocktype_corr_diff.n500_tri.holdout:
+    catalog: true
+    meaning: >-
+      The same demand-minus-supply difference measured only on the holdout years, a
+      descriptive out-of-sample check.
+  regime.diff.vol.usdinr__n500.beta:
+    catalog: true
+    polish: true
+    meaning: >-
+      How much stronger (more negative) the rupee-Nifty 500 slope was in high-volatility
+      regimes than in low-volatility regimes.
+    how: >-
+      High-volatility minus low-volatility USD/INR slope. A day is high-volatility when the
+      trailing twenty-session Nifty 50 volatility, known the day before, is above its own
+      expanding median. Interval from a stationary bootstrap that keeps each day's regime label.
+    inputs: USD/INR, Brent-USD, Nifty 500 TRI and Nifty 50 TRI, daily.
+  q5.beta.daily.n500_tri.usdinr_two_factor__vol_1:
+    catalog: true
+    meaning: The headline slope estimated on high-volatility days only.
+  q5.beta.daily.n500_tri.usdinr_two_factor__vol_0:
+    catalog: true
+    meaning: The headline slope estimated on low-volatility days only.
+  kpi.corr60.latest.usdinr__n500_tri:
+    catalog: true
+    polish: true
+    meaning: Correlation between USD/INR and Nifty 500 returns over the latest sixty sessions.
+    how: Pearson correlation over the sixty common sessions ending at the analytical cutoff.
+    inputs: USD/INR and Nifty 500 TRI, daily.
+  kpi.corr60.histmean.usdinr__n500_tri:
+    catalog: true
+    meaning: Average of all sixty-session USD/INR-Nifty 500 correlations in the sample.
+  q2.rolling60_min.daily.brent_usd__n500_tri.full:
+    catalog: true
+    meaning: Lowest sixty-session crude-Nifty 500 correlation in the sample.
+  q2.rolling60_max.daily.brent_usd__n500_tri.full:
+    catalog: true
+    meaning: Highest sixty-session crude-Nifty 500 correlation in the sample.
+  h6.abs_beta_diff.daily.n500_tri.brent_usd_2022_minus_2026:
+    catalog: true
+    meaning: >-
+      Size of the crude slope in calendar 2022 minus its size in calendar 2026 to the cutoff;
+      a positive value would mean policy dampening in 2026.
+  # --- controls ----------------------------------------------------------------------------
+  controls.beta.daily.usdinr__n500.vix_t_beta_raw:
+    catalog: true
+    polish: true
+    meaning: >-
+      The rupee-Nifty 500 slope on the dates where VIX data exist, before adding the global
+      risk controls.
+    how: >-
+      Two-factor regression (Brent-USD and USD/INR) on the common rows that also have VIX and
+      broad-dollar data; Newey-West interval.
+    inputs: Nifty 500 TRI, Brent-USD, USD/INR on rows with VIX and the US broad dollar index.
+  controls.beta.daily.usdinr__n500.vix_t_beta_controlled:
+    catalog: true
+    polish: true
+    meaning: >-
+      The same rupee slope after adding the same-day change in VIX and in the broad dollar
+      index as controls.
+    how: >-
+      The raw regression plus the same-day VIX log change and the broad-dollar log change;
+      same rows; Newey-West interval.
+    inputs: As the raw regression, plus Cboe VIX (local copy) and the Federal Reserve Board broad dollar index.
+  # --- Q3 and Q4 ---------------------------------------------------------------------------
+  q3.leadlag.daily.brent_usd__n500_tri.lag1:
+    catalog: true
+    meaning: >-
+      Correlation of today's crude return with the next aligned Nifty 500 return (lag +1);
+      it reflects the time-zone gap, not a tradable lead.
+  q3.leadlag_maxabs.daily.brent_usd__n500_tri.lags_2_20:
+    catalog: true
+    meaning: Largest crude-Nifty 500 cross-correlation at lags two to twenty sessions.
+  q3.leadlag_band.daily.brent_usd__n500_tri.max_stat:
+    catalog: true
+    meaning: >-
+      The family-wise band for that maximum: the size a lag correlation must exceed to count
+      when all lags are scanned together.
+  q4.beta_diff.daily.n500_minus_n50.usdinr:
+    catalog: true
+    polish: true
+    meaning: >-
+      Difference between the Nifty 500 and Nifty 50 rupee slopes: does the broad market move
+      differently from large caps?
+    how: >-
+      Slope of the paired daily spread (Nifty 500 TRI minus Nifty 50 TRI return) on Brent-USD
+      and USD/INR; by linearity it equals the difference of the two slopes. The interval
+      resamples dates jointly so both indices share each resampled day.
+    inputs: Nifty 500 TRI, Nifty 50 TRI, Brent-USD, USD/INR, daily.
+  q4.beta_diff.daily.n500_minus_n50.brent_usd:
+    catalog: true
+    meaning: Difference between the Nifty 500 and Nifty 50 crude slopes.
+  # --- decision layer (holdout, confirmatory) --------------------------------------------
+  decision.holdout.gate_code.n500.primary:
+    catalog: true
+    polish: true
+    meaning: >-
+      Outcome code of the pre-registered evidence gate (three act, two review, one monitor,
+      zero no action).
+    how: >-
+      Six conditions on the holdout shock study (episodes, size, interval, threshold
+      robustness, largest episode removed, leave one year out); the frozen mapping turns them
+      into an outcome code.
+    inputs: Holdout shock-study results, Nifty 500, primary trigger.
+  decision.holdout.shock_rd.n500.primary:
+    catalog: true
+    polish: true
+    meaning: >-
+      Change in the chance of a two per cent or larger Nifty 500 loss over the next week after
+      a rupee-priced crude shock, versus ordinary days, on unseen data.
+    how: >-
+      Share of trigger days followed by a loss minus the share of baseline days followed by a
+      loss, in percentage points. The outcome runs from the next NSE open to the close five
+      sessions later. The interval resamples whole episodes of clustered triggers.
+    inputs: Brent-INR daily return (trigger), Nifty 500 price index opens and closes, holdout years.
+  decision.holdout.shock_episodes.n500.primary:
+    catalog: true
+    polish: true
+    meaning: Number of independent trigger episodes in the holdout.
+    how: Trigger days whose outcome windows overlap are chained into one episode.
+    inputs: Holdout trigger days on the native NSE calendar.
+  decision.holdout.shock_trig_days.n500.primary:
+    catalog: true
+    meaning: Number of holdout days on which the primary trigger fired.
+  decision.holdout.shock_p_trig.n500.primary:
+    catalog: true
+    meaning: Share of trigger days followed by a next-week loss of two per cent or more.
+  decision.holdout.shock_p_base.n500.primary:
+    catalog: true
+    meaning: Share of ordinary (non-trigger) days followed by such a loss.
+  decision.holdout.hedge_cvar_c_minus_s.n500_tri.base:
+    catalog: true
+    polish: true
+    meaning: >-
+      Tail loss of the stress-conditioned hedge minus that of a static hedge matched to the
+      conditioned hedge's average development notional; positive means the conditioned hedge
+      did worse.
+    how: >-
+      Five-session expected shortfall (mean of the worst twentieth of overlapping five-session
+      returns), net of dated STT and the base non-STT cost assumption, on the holdout. The
+      interval is a stationary bootstrap of sessions with all strategies resampled together.
+    inputs: Nifty 500 TRI portfolio, Nifty 50 price index as the futures proxy, holdout sessions.
+  decision.holdout.hedge_stress_share.n500_tri.eval:
+    catalog: true
+    meaning: Share of holdout sessions on which the rupee or crude stress state was on.
+  decision.holdout.hedge_var_reduction.n500_tri.b_vs_u:
+    catalog: true
+    meaning: >-
+      Percentage cut in return variance from holding a full rolling beta hedge all the time
+      (reference strategy, not a signal).
+  decision.holdout.downside_bss_vs_vol_pct.n500.holdout:
+    catalog: true
+    polish: true
+    meaning: >-
+      Brier skill score of the crude-and-rupee loss model against a volatility-only model, in
+      per cent; above zero would mean added skill.
+    how: >-
+      One minus the ratio of the two models' Brier scores on holdout rows, times one hundred;
+      stationary bootstrap interval. The model was fitted once on development data.
+    inputs: Trailing Brent-USD and USD/INR returns and Nifty 500 volatility; holdout loss events.
+  decision.holdout.downside_auc.n500.holdout:
+    catalog: true
+    polish: true
+    meaning: >-
+      How well the loss model ranked loss weeks above other weeks on unseen data (one half is
+      no better than chance).
+    how: Area under the ROC curve of the model's holdout probabilities.
+    inputs: Holdout predictions and realised loss events.
+  decision.holdout.downside_events.n500.holdout:
+    catalog: true
+    meaning: Number of next-week loss events in the holdout rows.
+  decision.dev.power_at_min_rd.n500.primary:
+    catalog: true
+    meaning: >-
+      Stated before the holdout was read: the chance the shock study would detect a true ten
+      point rise in loss risk.
+  decision.dev.mde_pp_80pct_power.n500.primary:
+    catalog: true
+    meaning: >-
+      Stated before the holdout was read: the smallest rise in loss risk the shock study could
+      detect four times in five.
+  context.cost.roundtrip_stt_bps.index_future.current:
+    catalog: true
+    meaning: Statutory STT on one Nifty futures round trip at the current rate, in basis points.
+  decision.holdout.cost_roundtrip_bps.index_future.base:
+    catalog: true
+    meaning: Base-case round-trip cost of one futures position (STT plus the labelled non-STT assumption), in basis points.
+  # --- AI event intelligence ----------------------------------------------------------------
+  ai.events.precision:
+    catalog: true
+    polish: true
+    meaning: Share of AI-proposed dated events that primary sources confirmed.
+    how: Accepted claims divided by distinct proposed claims under a binary accept or reject review.
+    inputs: The event proposal cache, the source review records and the candidate log.
+  ai.events.url_hallucination_rate:
+    catalog: true
+    polish: true
+    meaning: >-
+      Supplied-link failure rate: share of links in the AI's answer that did not open or did
+      not support the claim at review time.
+    how: >-
+      Failed supplied links divided by supplied links. The independent re-check found both
+      failures were access problems with genuine documents, not invented links; the fact keeps
+      its original identifier.
+    inputs: Links cited in the proposal answer and the review records.
+  ai.events.anchor_recall:
+    catalog: true
+    polish: true
+    meaning: Share of eligible seed events the AI proposal recovered.
+    how: Seed anchors matched by a verified same-date claim, divided by seed anchors inside a search window.
+    inputs: docs/event_anchor_list.csv and the verified candidate log.
+  ai.events.proposed:
+    catalog: true
+    meaning: Distinct dated claims the AI proposed.
+  ai.events.accepted:
+    catalog: true
+    meaning: Proposed claims confirmed by a primary source.
+  ai.events.displayed:
+    catalog: true
+    meaning: Verified events shown as pins on the dashboard timeline.

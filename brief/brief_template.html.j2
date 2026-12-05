@@ -1,0 +1,131 @@
+{%- set B = "q5.beta.daily.n500_tri.usdinr_two_factor" -%}
+{%- set OIL = "q5.beta.daily.n500_tri.brent_usd_two_factor" -%}
+{%- set H = "decision.holdout." -%}
+{%- set CUT = "data.analytical_cutoff.daily.core" -%}
+{%- set gate = fv(H ~ "gate_code.n500.primary") -%}
+{%- set hedge = fv(H ~ "hedge_verdict_code.n500_tri.c_vs_s") -%}
+{%- set skill = fv(H ~ "downside_verdict_code.n500.holdout") -%}
+{%- set no_act = gate < 2 and hedge != 1 -%}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Crude, the rupee and Indian equities: committee brief</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
+  :root {
+    --ink: #17202a; --ink2: #4b5563; --ink3: #6b7280; --hair: #d9dee5; --wash: #f4f6f8;
+    --accent: #5b3fd9; --usdinr: #1aa58a; --bad: #b42328;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 11pt; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.32;
+    font-family: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  @media screen { body { max-width: 182mm; margin: 10mm auto; } }
+  header {
+    border-bottom: 2px solid var(--accent); padding-bottom: 2.5mm; margin-bottom: 3mm;
+  }
+  h1 { font-size: 15pt; margin: 0 0 1mm; line-height: 1.15; }
+  .meta { color: var(--ink2); font-size: 11pt; display: flex; flex-wrap: wrap; gap: 0 5mm; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  h2 {
+    font-size: 11pt; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+    margin: 2.4mm 0 0.8mm; font-weight: 700;
+  }
+  p { margin: 0 0 1.4mm; }
+  ul { margin: 0; padding-left: 4.5mm; }
+  li { margin: 0 0 1mm; }
+  .answer { background: var(--wash); border-left: 3px solid var(--accent); padding: 2mm 3mm; }
+  .chip {
+    display: inline-block; font-weight: 700; color: #fff; background: var(--ink);
+    border-radius: 3px; padding: 0.3mm 2mm; margin-top: 1mm;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 11pt; }
+  th, td { text-align: left; vertical-align: top; padding: 0.8mm 1.5mm; border-bottom: 1px solid var(--hair); }
+  th { color: var(--ink2); font-weight: 600; }
+  .muted { color: var(--ink2); }
+  footer { margin-top: 2.5mm; border-top: 1px solid var(--hair); padding-top: 1.5mm; color: var(--ink2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Crude, the rupee and Indian equities</h1>
+  <div class="meta">
+    <span><b>For</b> Investment Committee</span>
+    <span><b>Date</b> {{ facts_frozen }}</span>
+    <span><b>Sample</b> 2016-04-01 to {{ f(CUT) }}, common trading days</span>
+    <span><b>Data as of</b> {{ f(CUT) }}</span>
+    <span><b>Facts</b> sha256 {{ facts_sha }}</span>
+  </div>
+</header>
+
+<h2>Question</h2>
+<p>Do crude and the rupee move with Indian equities, and should the committee act on a sharp move?</p>
+
+<h2>Answer</h2>
+<div class="answer">
+  <p><b>It is the rupee, not crude.</b> For every 1% the rupee weakens, the Nifty 500
+  moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed
+  ({{ ci(B) }}; {{ nobs(B) }} trading days). This is a descriptive association, not a
+  causal estimate. Crude's association changes sign with the type of shock.</p>
+  <span class="chip">{% if no_act %}No action; monitor rupee-led stress{% else %}Review: a decision test passed{% endif %}</span>
+</div>
+
+<h2>Evidence</h2>
+<ul>
+  <li><b>Crude adds nothing once the rupee is in.</b> In the same two-factor model the
+  Brent coefficient is {{ f(OIL) }} ({{ ci(OIL) }}), an interval that includes zero.</li>
+  <li><b>The rupee link held in every regime and was stronger in stress:</b> same sign
+  in every volatility, trend and demand split, and larger on high-volatility days by {{ f("regime.diff.vol.usdinr__n500.beta") }} ({{ ci("regime.diff.vol.usdinr__n500.beta") }}).</li>
+  <li><b>All three tests fixed before the unseen 2024–26 data failed.</b> After a crude
+  shock in rupees, the chance of a next-week return of {{ f("protocol.loss_threshold.h5.n500.outcome") }} or worse changed by
+  {{ f(H ~ "shock_rd.n500.primary") }} ({{ ci(H ~ "shock_rd.n500.primary") }}); a stress-switched
+  hedge did not beat a static one; the loss model had no skill beyond recent volatility.</li>
+</ul>
+
+<h2>Recommendation</h2>
+<table>
+  <tr><th>When this happens</th><th>Do this</th><th>Instrument</th></tr>
+  <tr><td>Brent in rupees rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% or more in a day</td>
+      <td>{% if gate == 3 %}Cut equity beta at the next session{% elif gate == 2 %}Convene a review{% else %}Monitor and stress-test only{% endif %}</td>
+      <td>None (tested: Nifty futures)</td></tr>
+  <tr><td>Rupee-led stress state is on</td>
+      <td>{% if hedge == 1 %}Hedge while the state is on{% else %}Monitor and stress-test only{% endif %}</td>
+      <td>None; watch USD/INR</td></tr>
+  <tr><td>Loss model flags elevated next-week risk</td>
+      <td>{% if skill == 1 %}Use as a review trigger{% else %}Do not use: no skill{% endif %}</td>
+      <td>None</td></tr>
+</table>
+<p class="muted" style="margin-top:1mm">Domestic INR portfolios hedge equity beta with Nifty
+derivatives and read the rupee as a signal; foreign portfolio investors may also hedge the
+currency (SEBI rule, 5 November 2026) [D-017, D-032].</p>
+
+<h2>Reliability and when it breaks</h2>
+<ul>
+  <li><b>Shock type.</b> Crude moved with equities on demand-led days
+  ({{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}) and against them on supply-led days
+  ({{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}).</li>
+  <li><b>Few episodes.</b> The holdout had {{ f(H ~ "shock_episodes.n500.primary") }} shock
+  episodes, and {{ f(H ~ "shock_trig_days_year.n500.y2026") }} of its {{ f(H ~ "shock_trig_days.n500.primary") }} trigger days fell in 2026; power to detect
+  a ten-point rise was only {{ f("decision.dev.power_at_min_rd.n500.primary") }}.</li>
+  <li><b>Policy.</b> RBI intervention damps rupee moves; its rate rise of 4 December 2026
+  came after the data end.</li>
+</ul>
+
+<h2>Limits</h2>
+<p>Association, not causation: risk-off flows move both. Closes differ (FBIL near midday
+IST, NSE 15:30, Brent at the London close), so same-date is not simultaneous. Brent ends at
+the last EIA observation ({{ f("data.native_latest.daily.brent_usd") }}). Tests were frozen
+before the 2024–26 data were read, though the period's broad history was known. Publisher
+data are licensed and not redistributed.</p>
+
+<footer>
+  <b>Data</b> EIA Brent [R-025, R-026] · FBIL and RBI USD/INR [R-028, R-029] · NSE Indices Nifty 50 and
+  Nifty 500 [R-030] · Federal Reserve Board [R-027] · Cboe VIX [R-032].
+  <b>Package</b> dashboard, dataset, methodology and evidence: see START_HERE.md.
+</footer>
+</body>
+</html>

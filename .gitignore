@@ -175,3 +175,9 @@ Desktop.ini
 /build/results/events_windows.json
 /build/results/events_anchor_audit.json
 /build/results/events_display.json
+
+# P10 rendered documents, brief and static figures carry registry values; they are
+# rebuilt by `uv run crn docs` and ship in the evaluator package [D-039, D-085, D-113]
+/docs/rendered/
+/brief/brief.html
+/build/figures/static/

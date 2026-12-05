@@ -18,7 +18,8 @@ USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 **It is the rupee, not crude.** For every 1% the rupee weakens, the Nifty 500
 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed (the
 ninety-five per cent Newey–West interval runs from {{ f(LO) }}% to {{ f(HI) }}%,
-{{ f('data.panel.rows.daily.in_sample') }} daily observations). Crude's own
+{{ f('data.panel.rows.daily.in_sample') }} daily observations). This is a descriptive
+association, not a causal estimate. Crude's own
 coefficient in the same model is {{ f('q5.beta.daily.n500_tri.brent_usd_two_factor') }}
 and its interval includes zero. Crude's association with the market
 changes sign with the type of shock: the correlation was
@@ -65,7 +66,8 @@ These three tests were fixed before the holdout was read and were run once.
   action**. The protocol's sentence for this outcome is "No action: trigger days
   were not followed by higher loss risk out of sample."
 - **Hedge test.** The stress-conditioned hedge did not reduce five-session tail
-  loss relative to a static hedge matched to its average development notional.
+  loss relative to a static hedge matched to the conditioned hedge's average
+  development notional.
 - **Downside model.** No incremental skill over the volatility-only benchmark.
 
 ## Reading limits

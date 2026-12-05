@@ -12,6 +12,18 @@ import { SCHEMA_DIR, resolveDataDir } from "./data_dir.mjs";
 const SIZE_BUDGET_BYTES = 6 * 1024 * 1024; // CONTRACT.md §5
 const SENTINEL_RE = /⟦F:([^⟧]*)⟧(.*?)⟦\/F⟧/gs;
 
+/** True when `text` shows the fact's interval bound or n, to display rounding. */
+function partMatches(fact, part, text) {
+  const raw =
+    part === "n" ? fact.n : part === "ci_low" ? fact.ci_low : part === "ci_high" ? fact.ci_high : undefined;
+  if (raw === null || raw === undefined) return false;
+  const shown = Number(text.replace(/[,+%]|pp/g, "").trim());
+  if (!Number.isFinite(shown)) return false;
+  const value = fact.kind === "probability" ? raw * 100 : raw;
+  const decimals = (text.split(".")[1] ?? "").replace(/\D/g, "").length;
+  return Math.abs(shown - value) <= 0.5 * 10 ** -decimals + 1e-9;
+}
+
 const dir = process.argv[2] ?? resolveDataDir().dir;
 const errors = [];
 const err = (m) => errors.push(m);
@@ -70,11 +82,17 @@ function walk(node, path, file) {
   }
   if (typeof node === "string" && node.includes("⟦F:")) {
     for (const m of node.matchAll(SENTINEL_RE)) {
-      const [, id, text] = m;
-      if (!FACT_RE.test(id)) err(`${file}${path}: bad sentinel id ${id}`);
+      const [, ref, text] = m;
+      // "id#part" marks an interval bound or n of the fact [D-114]; the page checks
+      // its exact text with the TypeScript formatter, this checks its value.
+      const [id, part] = ref.split("#");
+      if (!FACT_RE.test(id)) err(`${file}${path}: bad sentinel id ${ref}`);
       else if (!(id in facts)) err(`${file}${path}: sentinel fact ${id} not in facts.json`);
-      else if (facts[id].display !== text)
-        err(`${file}${path}: sentinel ${id} text "${text}" != display "${facts[id].display}"`);
+      else if (part === undefined) {
+        if (facts[id].display !== text)
+          err(`${file}${path}: sentinel ${id} text "${text}" != display "${facts[id].display}"`);
+      } else if (!partMatches(facts[id], part, text))
+        err(`${file}${path}: sentinel ${ref} text "${text}" does not match the fact's ${part}`);
     }
   }
 }

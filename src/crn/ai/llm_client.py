@@ -1,4 +1,11 @@
-"""Session transcript parser and cache writer. No provider or network client [D-105]."""
+"""Session transcript parser and cache writer. No provider or network client [D-105].
+
+Every AI layer follows the same rule: the request is rendered by code and saved in a
+transcript with the session's answers; the build replays the transcript into a cache
+fingerprinted by the request and by the transcript bytes. Nothing here opens a socket or
+reads a key. ``load_session`` and ``request_sha256`` are the shared helpers; the event
+layer (``freeze_cache``) predates them and keeps its own inline digest [D-116].
+"""
 
 from __future__ import annotations
 
@@ -7,6 +14,7 @@ import json
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 from crn.ai.windows import Window
 from crn.analysis.common import write_json
@@ -102,3 +110,18 @@ def freeze_cache(transcript: Path, output: Path) -> None:
             "proposals": proposals,
         },
     )
+
+
+def request_sha256(model: str, params: dict[str, object], request: str) -> str:
+    """Fingerprint of what was asked: model, parameters and the exact request text."""
+    payload = json.dumps([model, params, request], ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def load_session(transcript: Path, version: str) -> tuple[dict[str, Any], str]:
+    """Read a saved agent-session transcript; return it with the SHA-256 of its bytes."""
+    raw = transcript.read_bytes()
+    session = json.loads(raw)
+    if session.get("provider") != "agent-session" or session.get("prompt_version") != version:
+        raise ValueError(f"{transcript.name}: wrong transcript provider or prompt version")
+    return session, hashlib.sha256(raw).hexdigest()

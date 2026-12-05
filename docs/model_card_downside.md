@@ -31,7 +31,12 @@ volatility already says?
 * Holdout rows: eligible aligned sessions from 2024-01-01 whose outcome window
   ends on or before the analytical cutoff.
 
-## Features (all public before the NSE open of t+1)
+## Features (observation-dated)
+
+Each feature uses data dated on or before the trigger date t. The study has no
+record that the EIA Brent print for date t was public before the NSE open of t+1,
+so the holdout scores describe a retrospective timing scenario, not a signal that
+could have been traded at that open [D-110, R-057].
 
 * Brent-USD log return summed over the last 1-session, 5-session and
   20-session windows to t.

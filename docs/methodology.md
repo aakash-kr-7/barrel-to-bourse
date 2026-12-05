@@ -70,7 +70,9 @@ after the NSE close of day t (`docs/source_timing.md`).
 ### c.2 HAC lag rule
 Newey-West covariance with the Newey-West (1994) rule L = floor(4 (n/100)^(2/9))
 [R-048, D-053]. With the sample sizes here this gives about 8 lags daily, 5-6
-weekly and 4 monthly. Annual (FY) regressions are not run.
+weekly and 4 monthly. No small-sample (n/(n-k)) correction is applied to the HAC
+covariance; with it the daily standard errors would be about 0.04% larger and no
+verdict changes (independent replication). Annual (FY) regressions are not run.
 
 ### c.3 Lead-lag and the max-statistic band
 ρ(k) = corr(x_t, y_{t+k}) for k = -20..+20 on the common-session grid (k > 0: x

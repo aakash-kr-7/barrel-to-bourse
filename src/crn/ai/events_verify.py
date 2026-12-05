@@ -237,12 +237,13 @@ def _event_facts(
     }
 
 
-def rebuild(
+def audit_context(
     docs: Path = paths.DOCS_DIR,
-    build: Path = paths.BUILD_DIR,
-    staging: Path = paths.FACTS_STAGING_DIR,
-) -> tuple[int, int]:
-    """Replay the parsed cache with local verdicts, without loading data or a transcript."""
+) -> tuple[list[dict[str, str]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Joined verdict rows, the seed-anchor audit and the windows, from local evidence only.
+
+    Shared by ``rebuild`` and by ``crn docs``, which renders the event report [D-113].
+    """
     cache = json.loads((docs / "ai" / "cache" / f"{VERSION}.json").read_text(encoding="utf-8"))
     if cache["provider"] != "agent-session" or cache["prompt_version"] != VERSION:
         raise ValueError("wrong session cache")
@@ -257,13 +258,23 @@ def rebuild(
     rows = join_reviews(proposals, reviews)
     with (docs / "event_anchor_list.csv").open(encoding="utf-8", newline="") as handle:
         anchors = _audit_anchors(list(csv.DictReader(handle)), rows, windows)
+    return rows, anchors, windows
+
+
+def rebuild(
+    docs: Path = paths.DOCS_DIR,
+    build: Path = paths.BUILD_DIR,
+    staging: Path = paths.FACTS_STAGING_DIR,
+) -> tuple[int, int]:
+    """Replay the parsed cache with local verdicts, without loading data or a transcript."""
+    rows, anchors, windows = audit_context(docs)
     selected = _display(rows, windows)
     entries = _event_facts(rows, windows, anchors, selected)
     store = facts.FactStore(entries)
     rendered = {}
     for directory, check in (("rendered", False), ("rendered_check", True)):
         env = make_env(store, template_dirs=[docs], check_mode=check)
-        for name in ("event_verification.md", "ai_usage_note.md"):
+        for name in ("event_verification.md",):  # ai_usage_note: crn docs [D-113]
             rendered[build / directory / name] = env.get_template(name).render(
                 rows=rows, anchors=anchors, evidence_root="../../docs/"
             )

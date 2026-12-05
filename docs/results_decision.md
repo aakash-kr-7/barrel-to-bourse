@@ -84,7 +84,7 @@ CVaR(S) lies below zero.
 {{ f(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }} percentage points, with the
 upper end of its interval at {{ f(H ~ "hedge_cvar_c_minus_s_ci_hi.n500_tri.base") }}.
 **Answer to the confirmatory question:**
-{% if hedge == 1 %}yes, supported: the stress-conditioned hedge reduced five-session tail loss relative to the equal-notional static hedge.{% elif hedge == -1 %}no, not supported: the stress-conditioned hedge did not reduce five-session tail loss relative to the equal-notional static hedge.{% else %}inconclusive: the point estimate favours the stress-conditioned hedge but the interval includes zero.{% endif %}
+{% if hedge == 1 %}yes, supported: the stress-conditioned hedge reduced five-session tail loss relative to a static hedge matched to the conditioned hedge's average development notional.{% elif hedge == -1 %}no, not supported: the stress-conditioned hedge did not reduce five-session tail loss relative to a static hedge matched to the conditioned hedge's average development notional.{% else %}inconclusive: the point estimate favours the stress-conditioned hedge but the interval includes zero.{% endif %}
 
 The stress state was on for {{ f(H ~ "hedge_stress_share.n500_tri.eval") }} of
 holdout sessions. Expected shortfall was {{ f(H ~ "hedge_cvar.n500_tri.u") }} unhedged,
@@ -149,7 +149,9 @@ The replay episode is fixed by rule: the holdout episode with the largest single
 Brent-INR move, without regard to outcomes. It began on
 {{ f(H ~ "replay_start.primary.episode") }}; its largest move,
 {{ f(H ~ "replay_magnitude.primary.episode") }} (daily log return, percent), came on
-{{ f(H ~ "replay_trigger_date.primary.max_day") }}. At the next NSE open the
+{{ f(H ~ "replay_trigger_date.primary.max_day") }}. The replay uses observation
+dates; there is no record that the public Brent print was available before the
+next NSE open, so it is a retrospective scenario [D-110]. For the next NSE open the
 downside model put the chance of a loss at {{ f(H ~ "replay_prob.n500.t") }}, the
 stress state was {% if fv(H ~ "replay_stress_on.n500_tri.t1") == 1 %}on{% else %}off{% endif %}
 and strategy C held a short of {{ f(H ~ "replay_h_c.n500_tri.t1") }} times NAV.

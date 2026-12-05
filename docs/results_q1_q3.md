@@ -12,7 +12,7 @@ USD/INR had a negative correlation with Nifty 500 at daily, weekly and monthly f
 | Weekly | {{ f("q1.corr.weekly.brent_usd__n500_tri.pearson") }} | {{ f("q1.corr.weekly.brent_inr__n500_tri.pearson") }} | {{ f("q1.corr.weekly.usdinr__n500_tri.pearson") }} |
 | Monthly | {{ f("q1.corr.monthly.brent_usd__n500_tri.pearson") }} | {{ f("q1.corr.monthly.brent_inr__n500_tri.pearson") }} | {{ f("q1.corr.monthly.usdinr__n500_tri.pearson") }} |
 
-The annual Brent-USD and Nifty 500 correlation changed from {{ f("q1.corr.annual_fy.brent_usd__n500_tri.pearson") }} on fiscal years to {{ f("q1.corr.annual_cy.brent_usd__n500_tri.pearson") }} on calendar years. These estimates use few observations. The calendar-year interval spans zero.
+The annual Brent-USD and Nifty 500 correlation changed from {{ f("q1.corr.annual_fy.brent_usd__n500_tri.pearson") }} on fiscal years to {{ f("q1.corr.annual_cy.brent_usd__n500_tri.pearson") }} on calendar years. Annual statistics are descriptive only: n = 10 years; |r| must exceed 0.63 to be significant at 5%. The calendar-year estimate has n = 9 years, where |r| must exceed 0.67, and its interval spans zero.
 
 ## Q2 Rolling stability
 

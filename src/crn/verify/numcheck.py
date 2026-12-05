@@ -18,11 +18,16 @@ from typing import Any
 import yaml
 
 from crn import paths
-from crn.facts import FactStore
+from crn.facts import FactError, FactStore
+from crn.templating import part_display
 
 SENTINEL_RE = re.compile(r"⟦F:([^⟧]*)⟧(.*?)⟦/F⟧", re.DOTALL)
 FENCE_RE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.DOTALL | re.MULTILINE)
 HTML_TAG_RE = re.compile(r"<[^>]*>")
+# Style and script bodies and comments are not reader-visible text [D-114].
+HTML_HIDDEN_RE = re.compile(
+    r"<(style|script)\b[^>]*>.*?</\1\s*>|<!--.*?-->", re.DOTALL | re.IGNORECASE
+)
 DIGIT_TOKEN_RE = re.compile(r"[+\-−]?\d[\d,]*(?:\.\d+)?%?")
 SCANNED_SUFFIXES = (".md", ".txt", ".html", ".htm", ".csv", ".json", ".tex")
 
@@ -102,10 +107,22 @@ def scan_text(
 
     def _sentinel(m: re.Match[str]) -> str:
         fid, inner = m.group(1), m.group(2)
+        fid, _, part = fid.partition("#")  # "<id>#ci_low": a part of the fact [D-114]
         res.facts_seen += 1
         if store is not None:
             if fid not in store:
                 res.sentinel_errors.append(f"{filename}: unknown fact id {fid!r}")
+            elif part:
+                try:
+                    want = part_display(store.fact(fid), part)
+                except FactError as exc:
+                    res.sentinel_errors.append(f"{filename}: {exc}")
+                else:
+                    if inner != want:
+                        res.sentinel_errors.append(
+                            f"{filename}: fact {fid!r} part {part!r} shows {inner!r}, "
+                            f"registry says {want!r}"
+                        )
             elif inner != store.display(fid):
                 res.sentinel_errors.append(
                     f"{filename}: fact {fid!r} shows {inner!r}, registry says "
@@ -125,6 +142,7 @@ def scan_text(
     if strip_html is None:
         strip_html = filename.lower().endswith((".html", ".htm"))
     if strip_html:
+        body = HTML_HIDDEN_RE.sub(_blank_keep_newlines, body)
         body = HTML_TAG_RE.sub(_blank_keep_newlines, body)
 
     for lineno, line in enumerate(body.split("\n"), start=1):

@@ -1,0 +1,21 @@
+# Which AI error-log entries appear in the AI usage note's error-catch table, and why.
+# The table text itself is copied from build_control/ai_error_log.md by
+# `uv run crn docs errors` (crn.report.errors_table); nothing here is a table cell.
+# Selection rule [D-119]: the six most instructive catches (the note has a two-page budget), covering every maker (prior
+# research LLMs, pass prompts, GPT Astra, GPT 6.2 Sol, Claude Opus 5.5) and every way of
+# catching (cross-model review, own-work self-check, deterministic code, tests). Entries
+# whose text carries unregistered numbers are not eligible: numcheck would reject them
+# (AIERR-018, the circular hedge rule, is the most instructive one excluded this way).
+selected:
+  - id: AIERR-009
+    why: selection bias — choosing the headline after seeing the holdout
+  - id: AIERR-017
+    why: licensing — a licence-restricted input in the frozen model design
+  - id: AIERR-023
+    why: cross-model — a spec that contradicted an owner decision
+  - id: AIERR-050
+    why: timing — a retrospective scenario described as executable
+  - id: AIERR-052
+    why: wording — a template that claimed more than its test
+  - id: AIERR-058
+    why: audit of the audit — genuine links counted as failures

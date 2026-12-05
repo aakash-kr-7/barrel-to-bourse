@@ -31,22 +31,47 @@ token_patterns:
     pattern: 'lag\s*[+\-−]?\d+'                          # lag +1, lag -1
   - name: question_or_hypothesis_label
     pattern: '(?:Q[1-5]|H[1-6])'                         # Q1..Q5 (assignment), H1..H6
+  # --- added by D-115 (communication layer) ---
+  - name: date_day_month
+    pattern: '\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(?: \d{4})?'  # 4 December 2026
+  - name: clock_time
+    pattern: '\d{1,2}:\d{2}'                             # 15:30 IST; 1:30 (talk timing)
+  - name: strength_label
+    pattern: 'S[1-4]'                                    # evidence strength S1..S4 (AGENTS.md §4.2)
 
 # Removed wherever they appear, before token matching.
 strip_patterns:
+  - name: url
+    pattern: 'https?://\S+'                                  # links carry IDs, not claims
+  # D-115: URLs, then fact IDs, are stripped before any name pattern, so index_name cannot
+  # cut an ID such as q4.beta.daily.n50.brent_usd into pieces that leave a stray digit, and
+  # the ID pattern cannot cut a host name out of a URL.
+  - name: fact_id                                            # D-111: a fact's name, not a number
+    pattern: '(?<![\w.])[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}(?![\w.])'  # q5.beta.daily.n500_tri.usdinr_two_factor
   - name: index_name
     pattern: '(?i)\b(?:nifty\s*500?|n500?)\b(?:\s*(?:TRI|PRI))?'  # "Nifty 50", "NIFTY 500", "N500"
   - name: ledger_reference
     pattern: '\b(?:D|R|AIERR)-\d{3}\b|\bCR-P\d{2}-\d{2}\b'   # [D-014], R-007, CR-P05-01
-  - name: url
-    pattern: 'https?://\S+'                                  # links carry IDs, not claims
-  - name: fact_id                                            # D-111: a fact's name, not a number
-    pattern: '(?<![\w.])[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}(?![\w.])'  # q5.beta.daily.n500_tri.usdinr_two_factor
 
   - name: dashboard_source_path
     pattern: '\bresults/q[1-5]_[a-z_]+\.json(?:#[a-z_\.]+)?\b'
   - name: dashboard_method_and_clock_labels
     pattern: '(?<!\w)(?:2024–26|(?:60|180|252) sessions|t[+−-][15]|EV\d{3}|30 Nov 2026)(?!\w)'
+  # --- added by D-115 (communication layer): names, labels and references, not claims ---
+  - name: annual_caveat                                    # invariant 10's mandated caveat, FY and CY forms
+    pattern: 'n = (?:10|9) years(?:;|,) (?:where )?\|r\| must exceed 0\.6[37](?: to be significant at 5%)?'
+  - name: confidence_level_label                           # the study's fixed interval level
+    pattern: '95% (?:CI|confidence interval|interval)'
+  - name: model_name                                       # exact model names in the AI usage note
+    pattern: 'Claude Opus 5\.5|GPT 6\.2 Sol|claude-opus-5-5'
+  - name: code_reference                                   # crn.analysis.q5:run, src/crn/stats/corr.py
+    pattern: '\bcrn(?:\.[a-z0-9_]+)+(?::[a-z_][a-z0-9_]*)?|(?<![\w/.])(?:src|docs|build|config|data|dashboard|brief|slides|tests|notebooks)/[\w./\-]*'
+  - name: prompt_version                                   # commentary_v1, events_propose_v1
+    pattern: '\b[a-z][a-z_]*_v\d+\b'
+  - name: series_id                                        # n500_tri, n50_pri
+    pattern: '\bn500?_(?:tri|pri)\b'
+  - name: provenance_hash                                  # facts sha256 19a2f818 (a checksum, not a number)
+    pattern: '(?i)sha-?256(?: [0-9a-f]{8,64})?'
   - name: dashboard_fixed_units_and_threshold_labels
     pattern: 'USD/INR is INR per 1 USD; a positive return means the rupee weakens\.|For every 1% the rupee weakens|Lower 95% bound of the risk difference|Same direction at P90 and P97\.5 triggers|Log returns x 100 on common trading dates'
 

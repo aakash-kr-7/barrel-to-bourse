@@ -1,0 +1,69 @@
+{%- set H = "decision.holdout." -%}
+{%- set gate = fv(H ~ "gate_code.n500.primary") -%}
+{%- set hedge = fv(H ~ "hedge_verdict_code.n500_tri.c_vs_s") -%}
+{%- set skill = fv(H ~ "downside_verdict_code.n500.holdout") -%}
+{%- set gate_name = {3: "act", 2: "review", 1: "monitor", 0: "no action"}[gate] -%}
+{%- macro act(passed, text) -%}{% if passed %}{{ text }}{% else %}Monitor and stress-test; no mechanical action{% endif %}{%- endmacro -%}
+{%- macro gate_act() -%}{% if gate == 3 %}Cut equity beta with Nifty futures at the next NSE open, sized by the walk-forward beta{% elif gate == 2 %}Convene a review when it fires; no mechanical rule{% else %}Monitor and stress-test; no mechanical action{% endif %}{%- endmacro -%}
+# Conditional playbook
+
+USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+
+This playbook turns the pre-registered decision tests into what the committee
+does when each signal fires. It is built only from the three confirmatory tests
+on unseen data (2024-01-01 to the analytical cutoff,
+{{ f("data.analytical_cutoff.daily.core") }}) and the cost and regulatory table.
+A row whose test failed its gate says "monitor and stress-test"; it does not
+prescribe a trade [D-062, D-068, D-112].
+
+**Standing recommendation: no action; monitor rupee-led stress.** The decision
+tests do not support a mechanical hedge or rebalance.
+
+## Playbook
+
+| Signal state | Evidence on unseen data | Action | Instrument | Cost and regulatory note |
+|---|---|---|---|---|
+| Rupee-priced crude shock: the Brent-INR daily log return reaches the development ninety-fifth percentile ({{ f("protocol.threshold.daily.brent_inr.q95") }}) | Next-week loss risk changed by {{ f(H ~ "shock_rd.n500.primary") }} versus ordinary days ({{ ci(H ~ "shock_rd.n500.primary") }}; {{ f(H ~ "shock_episodes.n500.primary") }} episodes). Gate outcome: {{ gate_name }} | {{ gate_act() }} | None triggered. The tested instrument is Nifty 50 index futures | Futures STT on the sell leg is {{ f("context.cost.stt_sell_pct.index_future.from_2026_04_01") }}% of turnover from 2026-04-01; base round trip {{ f(H ~ "cost_roundtrip_bps.index_future.base") }} bp including a labelled non-STT assumption |
+| Rupee-led stress state: the twenty-session USD/INR log return reaches its development ninetieth percentile ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}), or a crude shock fired in the last five sessions | A hedge switched on in this state had a worse five-session tail than a static hedge matched to the conditioned hedge's average development notional, by {{ f(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }} pp ({{ ci(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }}); the state was on for {{ f(H ~ "hedge_stress_share.n500_tri.eval") }} of holdout sessions | {{ act(hedge == 1, "Hedge rupee-led drawdowns with Nifty futures while the state is on") }} | None triggered. Watch USD/INR alongside the portfolio | Cost drag of the conditioned hedge was {{ f(H ~ "hedge_cost_drag.n500_tri.c") }}% of NAV a year, against {{ f(H ~ "hedge_cost_drag.n500_tri.s") }}% for the static hedge |
+| Elevated next-week loss probability from the crude-and-rupee model | Brier skill score against a volatility-only model {{ f(H ~ "downside_bss_vs_vol_pct.n500.holdout") }} ({{ ci(H ~ "downside_bss_vs_vol_pct.n500.holdout") }}); ranking score {{ f(H ~ "downside_auc.n500.holdout") }} | {{ act(skill == 1, "Use the probability as a review trigger") }} | None. The model adds no skill beyond recent volatility | None |
+
+## What each row rests on
+
+- **Crude shock row.** Facts `decision.holdout.shock_rd.n500.primary`,
+  `decision.holdout.shock_episodes.n500.primary`,
+  `decision.holdout.gate_code.n500.primary` and the six
+  `decision.holdout.gate_pass.n500.*` conditions. Only the episode-count
+  condition passed. A stated-in-advance power calculation gave the test a
+  {{ f("decision.dev.power_at_min_rd.n500.primary") }} chance of detecting a
+  true ten-point rise, so "no action" means the evidence was not met, not that
+  crude shocks are harmless [D-060, D-061, D-062, D-103].
+- **Rupee stress row.** Facts `decision.holdout.hedge_cvar_c_minus_s.n500_tri.base`,
+  `decision.holdout.hedge_stress_share.n500_tri.eval` and the cost-drag facts.
+  The result held under the low and high non-STT cost assumptions
+  ({{ f(H ~ "hedge_cvar_c_minus_s_point.n500_tri.low") }} and
+  {{ f(H ~ "hedge_cvar_c_minus_s_point.n500_tri.high") }} pp) [D-063, D-064, D-066].
+- **Model row.** Facts `decision.holdout.downside_bss_vs_vol_pct.n500.holdout`
+  and `decision.holdout.downside_auc.n500.holdout`; the model card is in
+  `docs/model_card_downside.md` [D-065].
+- **Timing.** The tests use observation dates. The study has no evidence that
+  the public Brent print was available before the next NSE open, so no row
+  claims a signal that could have been traded at that open [D-110].
+
+## Domestic committee or foreign portfolio investor
+
+| Committee type | Instrument for equity risk | Currency instruments | Rule that applies |
+|---|---|---|---|
+| Domestic, INR-denominated portfolio (the study's assumption) | Nifty index futures or options hedge the equity beta directly | The rupee is a risk signal, not a currency exposure. Exchange-traded or OTC USD/INR positions above the documentation threshold need an underlying exposure that a domestic equity portfolio does not have | RBI circulars of 10 October 2026 and SEBI circular of 5 November 2026 [D-032, R-039, R-040] |
+| Foreign portfolio investor holding Indian equities | The same Nifty derivatives for equity beta | The INR equity holding is an underlying exposure, so a currency hedge is a separate, eligible decision. FPI short USD/INR positions are capped and larger long positions need underlying exposure | SEBI circular of 5 November 2026 [D-032, R-040] |
+
+The study tested only the equity-index hedge for a domestic committee. Currency
+hedging was not tested and is outside this playbook [D-017, D-032].
+
+## Regulatory dates the committee should know
+
+- RBI foreign-exchange measures of 10 October 2026, and the cash FX risk reserve clarified on 12 October 2026 [R-039].
+- SEBI currency-derivatives exposure rule: 5 November 2026 [R-040].
+- STT on index futures and options rose on 1 April 2026 [R-037].
+- RBI raised the policy repo rate on 4 December 2026, after the analytical cutoff,
+  so the study's data cannot show how the relationships behave under the new
+  policy stance [R-041].

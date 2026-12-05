@@ -57,7 +57,11 @@ def blocks(markdown: str) -> list[Record]:
 
 
 def _read(doc: Path, store: FactStore) -> str:
-    return templating.render_string(doc.read_text(encoding="utf-8"), store, check_mode=True)
+    """Render one template in check mode, with includes and the shared doc context [D-113]."""
+    from crn.report.render import doc_context
+
+    env = templating.make_env(store, check_mode=True, template_dirs=[doc.parent])
+    return env.get_template(doc.name).render(**doc_context(doc.parent.parent))
 
 
 def narrative(store: FactStore, doc_dir: Path = paths.DOCS_DIR) -> Record:
@@ -98,7 +102,13 @@ def narrative(store: FactStore, doc_dir: Path = paths.DOCS_DIR) -> Record:
             "Brent ends at the last observation available on the aligned calendar."
         )
     playbook: Record = {"header": ["Signal state", "Evidence", "Action"], "rows": []}
-    for i, record in enumerate(docs["commentary"]):
+    playbook_file = doc_dir / "playbook.md"  # D-117: the playbook has its own template
+    if playbook_file.exists():
+        for record in blocks(_read(playbook_file, store)):
+            if record["type"] == "table":
+                playbook = {"header": record["header"], "rows": record["rows"]}
+                break
+    for i, record in enumerate([] if playbook["rows"] else docs["commentary"]):
         if (
             record["type"] == "table"
             and "playbook" in str(docs["commentary"][i - 1].get("text", "")).lower()

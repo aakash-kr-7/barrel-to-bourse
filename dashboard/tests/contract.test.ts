@@ -2,7 +2,7 @@
 // cross-file rules; TS fact formatting equals Python's for every fact.
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { formatValue } from "../src/format/facts";
+import { Facts, formatValue, parseSentinels } from "../src/format/facts";
 import type { FactsFile } from "../src/types/contract";
 import { dataDir, load } from "./load";
 
@@ -20,6 +20,29 @@ describe("data contract", () => {
       if (got !== f.display) bad.push(`${f.id}: ${got} != ${f.display}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it("fact-part sentinels show interval bounds and n in the fact's format", () => {
+    const facts = new Facts({
+      facts: {
+        "q5.beta.daily.n500_tri.usdinr_two_factor": {
+          id: "q5.beta.daily.n500_tri.usdinr_two_factor",
+          value: -1.14,
+          display: "-1.14",
+          kind: "beta",
+          ci_low: -1.4352,
+          ci_high: -0.8447,
+          n: 2524,
+        },
+      },
+    } as unknown as FactsFile);
+    const id = "q5.beta.daily.n500_tri.usdinr_two_factor";
+    const segs = parseSentinels(
+      `⟦F:${id}⟧-1.14⟦/F⟧ (⟦F:${id}#ci_low⟧-1.44⟦/F⟧ to ⟦F:${id}#ci_high⟧-0.84⟦/F⟧; ⟦F:${id}#n⟧2,524⟦/F⟧)`,
+      facts,
+    );
+    expect(segs.map((s) => s.text).join("")).toBe("-1.14 (-1.44 to -0.84; 2,524)");
+    expect(() => parseSentinels(`⟦F:${id}#ci_low⟧-1.50⟦/F⟧`, facts)).toThrow();
   });
 
   it("Python half-even ties are reproduced", () => {

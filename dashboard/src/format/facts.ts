@@ -83,25 +83,43 @@ export class Facts {
   display(id: string): string {
     return this.get(id).display;
   }
+
+  /** Display of one fact part, "ci_low", "ci_high" or "n": the twin of
+   *  crn.templating.part_display [D-114]. */
+  partDisplay(id: string, part: string): string {
+    const f = this.get(id);
+    if (part === "n") {
+      if (f.n === null || f.n === undefined) throw new FactLookupError(`fact ${id} has no n`);
+      return formatValue("count", f.n);
+    }
+    if (part !== "ci_low" && part !== "ci_high")
+      throw new FactLookupError(`fact ${id}: unknown part ${part}`);
+    const bound = part === "ci_low" ? f.ci_low : f.ci_high;
+    if (bound === null || bound === undefined)
+      throw new FactLookupError(`fact ${id} has no confidence interval`);
+    return formatValue(f.kind, bound);
+  }
 }
 
 // ---- fact sentinels in narrative text --------------------------------------------
 
 const SENTINEL_RE = /⟦F:([^⟧]*)⟧(.*?)⟦\/F⟧/gs;
 
-export type Segment = { text: string } | { factId: string; text: string };
+export type Segment = { text: string } | { factId: string; part?: string; text: string };
 
 /** Split narrative text into plain text and fact segments; checks each display. */
 export function parseSentinels(text: string, facts: Facts): Segment[] {
   const out: Segment[] = [];
   let last = 0;
   for (const m of text.matchAll(SENTINEL_RE)) {
-    const [whole, id, shown] = m as unknown as [string, string, string];
+    const [whole, ref, shown] = m as unknown as [string, string, string];
     if (m.index! > last) out.push({ text: text.slice(last, m.index) });
-    const display = facts.display(id);
+    // "id#part" marks an interval bound or n of the fact [D-114]
+    const [id, part] = ref.split("#") as [string, string | undefined];
+    const display = part === undefined ? facts.display(id) : facts.partDisplay(id, part);
     if (display !== shown)
-      throw new FactLookupError(`sentinel ${id} shows "${shown}" but facts.json says "${display}"`);
-    out.push({ factId: id, text: display });
+      throw new FactLookupError(`sentinel ${ref} shows "${shown}" but facts.json says "${display}"`);
+    out.push(part === undefined ? { factId: id, text: display } : { factId: id, part, text: display });
     last = m.index! + whole.length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });
@@ -115,6 +133,7 @@ export function renderSegments(parent: HTMLElement, segs: Segment[]): void {
       const span = document.createElement("span");
       span.className = "fact";
       span.dataset.factId = s.factId;
+      if (s.part !== undefined) span.dataset.factPart = s.part;
       span.textContent = s.text;
       parent.append(span);
     } else {

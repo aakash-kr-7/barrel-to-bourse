@@ -106,6 +106,13 @@ def fact_mismatches(
             hi = format_value(fact["kind"], fact["ci_high"])
             expected = f"{lo} to {hi}"
             matched = actual in (expected, f"95% CI {expected}")
+        elif part in ("ci_low", "ci_high", "n"):  # one part of a fact [D-114]
+            raw = fact["n"] if part == "n" else fact[part]
+            if raw is None:
+                expected, matched = f"a registered {part}", False
+            else:
+                expected = f"{int(raw):,}" if part == "n" else format_value(fact["kind"], raw)
+                matched = actual == expected
         else:
             expected = normalize(fact["display"])
             matched = part == "" and actual == expected

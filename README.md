@@ -1,53 +1,135 @@
-# Crude, Rupee and Nifty Correlation Dashboard
+# Crude, the rupee and Indian equities
 
-An investment-research tool for a committee deciding whether to hedge or rebalance
-Indian equity exposure when crude oil or the rupee moves sharply. It compiles about
-ten years of public data on Brent crude, USD/INR, the Nifty 50 and the Nifty 500,
-tests how their returns move together and how stable that relationship is, and
-presents one decision-relevant finding in an offline dashboard.
+I built this to answer one question for an investment committee: when crude oil or
+the rupee moves sharply, should we hedge or rebalance our Indian equity exposure?
 
-> Status: the project skeleton, configuration and core verification helpers are in
-> place. Data, analysis and the dashboard are being added; `START_HERE.md` will give
-> the evaluator tour once they are complete.
+The short answer is that the rupee, not crude, is what Indian equities moved with, and
+that the tests I set up in advance do not support acting on either signal. The committee
+recommendation is "no action; monitor rupee-led stress". The headline number, with its
+interval, is on the first screen of [`START_HERE.md`](START_HERE.md); evaluators should
+start there.
 
-## Principles
+## How I approached it
 
-- **Returns, not levels.** Co-movement is measured on log returns (×100) computed
-  after aligning every series on common trading dates, with no forward-fill.
-- **Traceable data.** Every raw file is hashed (`data/raw/manifest.csv`) and every
-  cleaned value carries its source file and row.
-- **Every number from one registry.** Numbers in the brief, slides, commentary and
-  dashboard are rendered from `build/facts/facts.json`; a build check fails on any
-  number that is not backed by a registered fact.
-- **Honest out-of-sample tests.** Decision experiments are designed on data to the
-  end of 2023; later data is sealed in code until the protocol is frozen.
-- **No causal claims from correlations.** Events are described as coincident with
-  moves, not as their cause.
+1. **Compile the data from the original publishers.** Brent spot from EIA, the USD/INR
+   reference rate from RBI and then FBIL, Nifty 50 and Nifty 500 price and total-return
+   indices from NSE Indices, plus the Federal Reserve's dollar index and Cboe VIX as
+   controls. Every raw file is hashed in a manifest, and every cleaned value keeps its
+   source file and row.
+2. **Align before computing returns.** Only dates on which every core series trades are
+   kept (an inner join, never a forward fill), and returns are log returns times one
+   hundred computed after alignment. Every dropped date has a recorded reason.
+3. **Describe, then decide.** The descriptive layer covers correlations at four
+   frequencies, rolling and regime-dependent relationships, lead-lag with time-zone
+   checks, broad market against large caps, and a two-factor model that separates
+   crude in dollars from the rupee. The decision layer has exactly three tests (a crude
+   shock study, a stress-conditioned hedge and a next-week loss model), designed on data
+   to the end of 2023 and frozen before the later data were read.
+4. **One registry for every number.** Each reported number is a registered fact with
+   its method, sample size and interval. The documents, the brief and the dashboard
+   render numbers from that registry, and a build check fails on any number that is not
+   backed by a fact.
+5. **Communicate for a committee.** A one-page brief, an offline dashboard, a short
+   deck, a conditional playbook and a list of when not to trust the result.
 
-## Quick start (Windows PowerShell)
+### Key decisions
+
+- **Two factors, not crude in rupees.** Brent priced in rupees adds the crude and rupee
+  legs with equal weight; they point in opposite directions, so I test them separately.
+- **Three clocks.** FBIL fixes near midday IST, NSE closes at 15:30 IST and Brent is
+  assessed at the London close. Same-date returns are not simultaneous, so the
+  one-day "lead" of crude is a time-zone gap, not a signal.
+- **Pre-registration.** Thresholds, tests and the headline rule were frozen and hashed
+  before the holdout was read, and the code refuses to read it otherwise.
+- **Associations, never causes.** Every finding is described as an association, and
+  market events are described as coinciding with moves.
+- **A domestic committee.** The tested hedge is Nifty futures for an INR portfolio; the
+  foreign-investor case is discussed but not tested.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  raw["Raw publisher files<br/>(hashed manifest)"] --> ingest["Ingest and validate"]
+  ingest --> align["Align on common dates<br/>calendar audit, returns"]
+  align --> dataset["Dataset workbook<br/>and data dictionary"]
+  align --> analysis["Descriptive analysis<br/>Q1 to Q5, regimes"]
+  align --> decision["Decision tests<br/>sealed holdout"]
+  analysis --> facts["Fact registry<br/>(frozen, hashed)"]
+  decision --> facts
+  events["AI event proposals"] --> verify["Primary-source<br/>verification"] --> facts
+  facts --> docs["Documents, brief<br/>commentary, playbook"]
+  facts --> dash["Offline dashboard"]
+  docs --> check{"Number check"}
+  dash --> check
+```
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `START_HERE.md` | The evaluator tour and the headline. |
+| `brief/` | One-page committee brief (template and rendered HTML). |
+| `dashboard/` | The offline single-file dashboard (TypeScript, ECharts). |
+| `slides/` | Slide specification and speaker script. |
+| `docs/` | Methodology, data sources, results, playbook, limitations, AI usage note, event log, as fact templates; `uv run crn docs` renders the number-checked copies into `docs/rendered/`, which ship in the evaluator package. |
+| `config/` | `study.yaml` (every study parameter), the number-check whitelist, the package manifest. |
+| `src/crn/` | The pipeline: `ingest`, `align`, `stats`, `analysis`, `decision`, `ai`, `export`, `report`, `verify`. |
+| `data/` | Raw downloads with manifest, cleaned tables, the compiled dataset. |
+| `build/` | Fact registry, result tables, figures, dashboard data. |
+| `build_control/` | Decision and research records, the AI error log. |
+| `tests/` | Unit, integration and dashboard parity tests. |
+
+## Commands
+
+Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and, for the
+dashboard, Node.js 20 or later. From the repository root in PowerShell:
 
 ```powershell
 uv sync
 uv run crn --help
-uv run pytest
+uv run crn all
 ```
 
-Requires [uv](https://docs.astral.sh/uv/) (Python 3.12 is installed by uv). The
-dashboard build additionally needs Node.js 20 or later.
-
-## Layout
-
-| Path | Contents |
+| Command | What it does |
 |---|---|
-| `config/` | `study.yaml` (every study parameter), numcheck whitelist, package manifest |
-| `src/crn/` | pipeline package: ingest, align, stats, analysis, decision, ai, export, verify |
-| `data/raw/` | raw downloads (immutable) plus manifest and download log |
-| `data/interim/`, `data/final/` | cleaned per-series tables; compiled dataset and data dictionary |
-| `build/` | facts registry, result tables, figures, dashboard data |
-| `dashboard/` | single-file offline dashboard |
-| `docs/` | methodology, data sources, limitations, AI usage and event log |
-| `tests/` | unit, integration and golden tests |
+| `uv run crn data fetch-public` / `manifest` | Fetch public sources; rebuild and check the raw-file manifest. |
+| `uv run crn align` | Build the aligned dataset, calendar audit and workbook. |
+| `uv run crn analysis` | Run the descriptive analyses. |
+| `uv run crn decision` | Run the decision tests (development; holdout once unsealed). |
+| `uv run crn facts merge` / `freeze` | Merge and freeze the fact registry. |
+| `uv run crn dashboard export` / `build` | Export the dashboard data and build the single file. |
+| `uv run crn docs` | Render every document, the brief and the figures, then number-check them. |
+| `uv run crn verify all` | Verification gates: number check, ledgers, return identity, code hash, dashboard parity. |
+| `uv run crn package` | Build the private evaluator package. |
+
+## Tests
+
+`uv run pytest` runs the unit and integration suites: the statistics engine
+against reference implementations, the data parsers and calendar audit, look-ahead and
+leakage guards, the holdout seal, the fact registry and number check, the commentary
+gates, a replication of the decision outputs, and parity between the dashboard's
+in-browser engine and the Python results. The dashboard has its own type checks and
+unit tests (`npm test --prefix dashboard`).
+
+## Decision and research records
+
+Every material choice in this project is recorded in `build_control/`: the decision
+ledger gives each decision's reasoning, alternatives, evidence and strength; the
+research ledger grades every external source; and the AI error log records each AI
+mistake that a check caught, who caught it and what it would have cost. These records
+ship in the evaluator package, so a reviewer can trace any number or design choice back
+to why it was made.
+
+## How AI was used
+
+AI tools helped with source research, coding, verification, event proposals and a
+first draft of the commentary; none produced a reported number. The
+[AI usage note](docs/ai_usage_note.md) sets out each tool's role, how each
+output was checked and the errors the checks caught.
 
 ## Data licensing
 
-The Federal Reserve Board H.10 archive is distributed with attribution. Brent, VIX and the hand-downloaded Indian source files stay local. The manifest identifies the original files for reconstruction. [Data terms](LICENSING.md)
+Publisher terms differ by series. The public repository holds code, metadata, the
+Federal Reserve download and synthetic fixtures; licensed raw data and the built
+dashboard ship only in the private evaluator package. See [LICENSING.md](LICENSING.md).

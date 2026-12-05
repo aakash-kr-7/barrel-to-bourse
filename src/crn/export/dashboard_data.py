@@ -843,6 +843,7 @@ def export(
     docs = (
         "docs/headline.md",
         "docs/commentary.md",
+        "docs/playbook.md",
         "docs/limitations.md",
         "docs/methodology.md",
         "docs/ai_usage_note.md",
