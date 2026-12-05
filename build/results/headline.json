@@ -1,0 +1,26 @@
+{
+  "branch": "rupee_not_crude",
+  "branch_letter": "A",
+  "action_key": "monitor",
+  "gate": "NO-ACTION",
+  "hedge": "not_supported",
+  "key_fact_id": "q5.beta.daily.n500_tri.usdinr_two_factor",
+  "ci_fact_ids": [
+    "headline.key_ci_lo.daily.n500_tri.usdinr_two_factor",
+    "headline.key_ci_hi.daily.n500_tri.usdinr_two_factor"
+  ],
+  "fact_ids": [
+    "q5.beta.daily.n500_tri.usdinr_two_factor"
+  ],
+  "template": "It's the rupee, not crude: a 1% rupee fall coincided with a {{ f('q5.beta.daily.n500_tri.usdinr_two_factor') }}% Nifty 500 move (95% CI shown with the fact); crude's effect changes sign with the type of shock, so monitor rupee-led stress; the decision tests do not support a mechanical rebalance.",
+  "hypotheses": {
+    "H1": "supported",
+    "H1b": "inconclusive",
+    "H2": "supported",
+    "H3": "supported",
+    "H4": "not_supported",
+    "H5": "inconclusive",
+    "H6": "not_supported"
+  },
+  "label": "descriptive headline; decision tests confirmatory"
+}
