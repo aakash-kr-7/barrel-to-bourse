@@ -5,6 +5,10 @@ import { renderMarkdown } from "../format/markdown";
 import { pairLabel } from "../state/selection";
 import { source, type Context } from "./context";
 
+function robustnessLabel(label: string): string {
+  return label.replace(/\blag_m(\d+)\b/g, "lag −$1").replace(/\blag_p(\d+)\b/g, "lag +$1");
+}
+
 export function provenance(context: Context): HTMLElement {
   const meta = context.data["meta.json"];
   const build = el("span", "num", meta.build_time_ist);
@@ -75,22 +79,19 @@ export function renderAudit(context: Context): HTMLElement {
   renderMarkdown(root, n.limitations, facts);
   const calendar = disclosure(
     "Calendar audit",
-    chartData(
-      el(
-        "div",
-        "table-scroll",
-        table(
-          "Daily alignment by year",
-          ["Year", "Union", "Aligned", "Excluded"],
-          audit.calendar.map((row) => [
-            row.year,
-            chartValue("count", row.union_rows),
-            chartValue("count", row.aligned_rows),
-            chartValue("count", row.excluded_rows),
-          ]),
-        ),
+    el(
+      "div",
+      "table-scroll calendar-totals",
+      table(
+        "Daily alignment totals",
+        ["Union", "Aligned", "Aligned in sample", "Excluded"],
+        [
+          ["union", "aligned", "aligned_in_sample", "excluded"].map((key) => {
+            const id = `data.calendar.rows.daily.${key}`;
+            return fact(facts, facts.has(id) ? id : null);
+          }),
+        ],
       ),
-      path + "#calendar",
     ),
     el(
       "div",
@@ -183,7 +184,7 @@ export function renderAudit(context: Context): HTMLElement {
         "Robustness summary",
         ["Statistic", "Variants", "Same sign"],
         robustness.summary.map((row) => [
-          row.label,
+          robustnessLabel(row.label),
           estimate(facts, row.n_variants),
           estimate(facts, row.n_same_sign),
         ]),
@@ -197,7 +198,7 @@ export function renderAudit(context: Context): HTMLElement {
           "Robustness variants",
           ["Statistic", "Variant", "Base", "Value", "Difference", "Same sign", "Within interval"],
           robustness.rows.map((row) => [
-            row.label,
+            robustnessLabel(row.label),
             row.variant,
             chartValue("statistic", row.base),
             chartValue("statistic", row.value),

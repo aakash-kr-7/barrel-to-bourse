@@ -137,7 +137,10 @@ def verify_ledgers(
     for p in files.values():
         if not p.exists():
             errors.append(f"{p.name} missing while other governance records exist")
-    if not logs_dir.is_dir():
+    # The extracted evaluator package ships the three ledgers without local pass records [D-121].
+    if not logs_dir.is_dir() and (
+        (cdir / "HANDOFF.md").exists() or not (cdir / "holdout_seal.json").is_file()
+    ):
         errors.append("pass_logs/ missing while other governance records exist")
 
     parsed: dict[str, list[Entry]] = {}

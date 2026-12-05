@@ -140,7 +140,15 @@ export function renderDecisions(context: Context): HTMLElement {
           shock.gate.map((row) => [
             row.label,
             chartData(el("span", "", row.threshold_text), shockPath + "#gate"),
-            estimate(facts, row.value),
+            row.detail_values
+              ? el(
+                  "span",
+                  "",
+                  ...row.detail_values.map((detail, i) =>
+                    el("span", "", i === 0 ? "" : " · ", detail.label + ": ", estimate(facts, detail.value)),
+                  ),
+                )
+              : estimate(facts, row.value),
             el(
               "span",
               row.passed === null ? "" : row.passed ? "gate-pass" : "gate-fail",

@@ -1,0 +1,20 @@
+# Dashboard specification answers
+
+The P09 audit answers below govern the production dashboard. The owner confirmed SA-3 in [D-122].
+
+**SA-1 (scope, D-100 wording and footer).** Accepted as built. Rationale: D-100 is an S1 owner decision; §6.4 (rolling) is the right section, and the owner's "§6.3" was a slip. Evidence: `dashboard/DESIGN_SPEC.md:364` and `dashboard/src/sections/rolling.ts:25` both carry "Pins mark verified events coincident with the highlighted periods."; the rendered footer shows checksum, IST build time and commit, with no fact count. P11 acceptance: the DOM text contains that exact sentence once in the rolling help; the footer matches `/Facts checksum [0-9a-f]{64} · Build time \(IST\) .* · Commit [0-9a-f]{40}/` and contains no fact count.
+
+**SA-2 (CI sentinels, D-099).** Accepted, with a test to add. Rationale: the interval text is checked against both Python-formatted endpoints before projection, so projection does not hide a wrong bound. D-099 names its falsifier ("a planted change to a coefficient, a confidence bound, a SHA … passes"), but the repo has no test that plants one. P11 acceptance: add a pytest that builds the fixture, edits one CI bound and one footer SHA in the HTML, and asserts that `crn verify parity` and `domtext.py` both fail; the unedited build passes.
+
+**SA-3 (model and calendar tables).** Render every numeric Q5 model-table cell through its registered fact. Use the registered `q5.adjr2.*` entries for adjusted R² at daily, weekly and monthly frequencies. Render observations from the corresponding R² fact's `n` with `data-fact-part="n"`. Show only the registered `data.calendar.*` totals, including the registered exclusion-reason counts. Run signed-off DOM numcheck over both reading tables without a `data-chart-data` exclusion. No new facts or re-freeze. [D-122]
+
+**SA-4 (SVG bar labels).** No separate DOM fact node is needed. Rationale: SVG marks are chart drawings; the matching "Show data table" carries the marked facts, which satisfies traceability (D-080). P11 acceptance: for every chart with direct value labels, each label's number equals a `data-fact-id` cell in its data table (extend `parity.py` to compare SVG `<text>` numerals with the table); 0 mismatches.
+
+**SA-5 (engine guard spells "undefined").** Change the wording. Rationale: "undefined" reads like a JS error and trips the torture text check. Files: `dashboard/src/engine/stats.ts:104,160` (engine is P04, Claude-made; the copy change is trivial and P11 may make it with a CR). New text: "No variation in one of the series in this selection, so {stat} cannot be computed." / "The factor does not vary in this selection, so a beta cannot be computed." P11 acceptance: `rg -n "is undefined" dashboard/src` returns nothing in user-facing strings; a vitest calls the guard with a constant series and asserts the new message; torture text check passes.
+
+**SA-6 (annual via the top-level filter).** Accepted as built. Rationale: D-081 says a top-bar frequency change enters explore; annual has no per-period recomputation at n ≤ 10, so the guard is correct. The signed-off FY heatmap toggle carries the caveat. P11 acceptance: torture state `freq=annual_fy` shows the explore label, `ANNUAL_MESSAGE`, and a headline identical to the default state; the signed-off FY heatmap view shows the verbatim caveat.
+
+**SA-7 (variance remainder label).** No remainder label is needed. Rationale: under the covariance allocation (D-076), share_oil + share_fx = (var_oil + var_fx + 2cov)/var_inr = 1 exactly, because r_inr = r_oil + r_fx. Claude replication gives 0.992111 + 0.007889 = 1.000000. P11 acceptance: the export asserts |share_oil + share_fx − 1| < 1e-9 (pytest on `results/q5_variance.json`), and the bar shows exactly two segments.
+
+**SA-8 (guards retained; dark theme).** Accepted. Rationale: dark theme is P2 and on the cut list (prompts §2); retaining guards keeps scientific semantics. P11 acceptance: none beyond the existing torture/a11y gates; dark theme stays out unless P12 time allows.
+

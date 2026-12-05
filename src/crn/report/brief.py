@@ -9,6 +9,7 @@ is produced for release in a later step; this only proves the page fits.
 from __future__ import annotations
 
 import tempfile
+from base64 import b64encode
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,6 +52,45 @@ def count_pages(pdf: Path) -> int:
     from pypdf import PdfReader
 
     return len(PdfReader(str(pdf)).pages)
+
+
+def build_release() -> Path:
+    """Print the approved text with embedded fonts and capture number evidence [D-123]."""
+    from playwright.sync_api import sync_playwright
+
+    out = paths.ensure_dir(paths.BRIEF_DIR / "out")
+    font_dir = paths.DASHBOARD_DIR / "node_modules/@fontsource/ibm-plex-sans/files"
+    css = ["@page { size: A4; margin: 15mm; }"]
+    for weight, subset in ((w, s) for w in (400, 600, 700) for s in ("latin", "latin-ext")):
+        filename = f"ibm-plex-sans-{subset}-{weight}-normal.woff2"
+        data = b64encode((font_dir / filename).read_bytes()).decode("ascii")
+        # Set the basic Latin face after the extension so its overlapping glyphs take precedence.
+        unicode_range = "U+0000-00FF,U+2000-206F,U+2212" if subset == "latin" else "U+0100-024F"
+        css.append(
+            f'@font-face {{font-family:"IBM Plex Sans";font-weight:{weight};'
+            f'src:url(data:font/woff2;base64,{data}) format("woff2");'
+            f"unicode-range:{unicode_range};}}"
+        )
+    style = "<style>" + "\n".join(css) + "</style></head>"
+    html = out / "brief.html"
+    pdf = out / "brief.pdf"
+    html.write_text(
+        brief_path().read_text(encoding="utf-8").replace("</head>", style, 1),
+        encoding="utf-8",
+        newline="\n",
+    )
+    with sync_playwright() as playwright, playwright.chromium.launch() as browser:
+        page = browser.new_page()
+        page.goto(html.resolve().as_uri())
+        page.emulate_media(media="print")
+        page.evaluate("document.fonts.ready")
+        page.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True)
+        check = paths.BUILD_DIR / "rendered_check" / "brief.html"
+        page.set_content(check.read_text(encoding="utf-8"))
+        (out / "brief.numbers.txt").write_text(
+            page.locator("body").inner_text(), encoding="utf-8", newline="\n"
+        )
+    return pdf
 
 
 def print_test(root: Path | None = None) -> PrintResult:

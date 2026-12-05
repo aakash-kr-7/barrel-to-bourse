@@ -494,6 +494,7 @@ export interface DecisionShock {
     label: string;
     threshold_text: string;
     value: Estimate;
+    detail_values?: { label: string; value: Estimate }[];
     passed: boolean | null;
   }[];
   gate_status: { value: Action; fact_id: FactId | null };

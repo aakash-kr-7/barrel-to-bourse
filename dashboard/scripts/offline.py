@@ -100,7 +100,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
     ok = (
         size <= 8_000_000
         and channels["Chromium"]["status"] == "passed"
-        and channels["Edge"]["status"] != "failed"
+        and channels["Edge"]["status"] in ({"passed", "skipped"} if fixture else {"passed"})
     )
     statuses = ", ".join(f"{name} {result['status']}" for name, result in channels.items())
     return report(

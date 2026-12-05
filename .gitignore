@@ -181,3 +181,8 @@ Desktop.ini
 /docs/rendered/
 /brief/brief.html
 /build/figures/static/
+
+# P11 render outputs and the private standalone brief [D-085, D-123].
+/brief/out/
+/slides/out/
+/submission/brief.pdf

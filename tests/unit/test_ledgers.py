@@ -159,6 +159,28 @@ def test_partial_records_fail(tmp_path: Path) -> None:
     assert any("ai_error_log.md missing" in e for e in rep.errors)
 
 
+def test_extracted_evaluator_ledgers_need_no_local_pass_logs(tmp_path: Path) -> None:
+    control = tmp_path / "build_control"
+    control.mkdir()
+    for name, contents in (
+        ("decision_ledger.md", D_OK),
+        ("research_ledger.md", R_OK),
+        ("ai_error_log.md", AIERR_OK),
+        ("holdout_seal.json", "{}"),
+    ):
+        (control / name).write_text(contents, encoding="utf-8")
+
+    report = verify_ledgers(control, tmp_path / "facts.json")
+    assert report.ok and not report.skipped, report.errors
+    assert report.counts == {"D": 2, "R": 2, "AIERR": 1}
+
+    (control / "HANDOFF.md").touch()
+    assert (
+        "pass_logs/ missing while other governance records exist"
+        in verify_ledgers(control, tmp_path / "facts.json").errors
+    )
+
+
 def test_fact_citing_low_grade_r_entry_fails(tmp_path: Path) -> None:
     bc = _tree(tmp_path / "bc")
     facts = tmp_path / "facts.json"

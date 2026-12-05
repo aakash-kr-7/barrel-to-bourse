@@ -101,7 +101,7 @@ const NO_VARIATION = (stat: string, n: number) =>
     stat,
     n,
     MIN_N.correlation,
-    `No variation in one of the series in this selection, so ${stat} is undefined.`,
+    `No variation in one of the series in this selection, so ${stat} cannot be computed.`,
   );
 
 /** Pearson correlation with its Fisher-z interval. Requires n >= 20. */
@@ -157,7 +157,7 @@ export function olsBeta1(y: NVec, x: NVec): Stat<Beta1> {
       "a beta",
       n,
       MIN_N.beta,
-      "The factor does not vary in this selection, so a beta is undefined.",
+      "The factor does not vary in this selection, so a beta cannot be computed.",
     );
   const beta = m.sxy / m.sxx;
   const r2 = m.syy > 0 ? (m.sxy * m.sxy) / (m.sxx * m.syy) : 0;

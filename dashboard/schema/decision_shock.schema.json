@@ -105,6 +105,26 @@
           "value": {
             "$ref": "common.schema.json#/$defs/estimate"
           },
+          "detail_values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "$ref": "common.schema.json#/$defs/estimate"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
           "passed": {
             "type": [
               "boolean",

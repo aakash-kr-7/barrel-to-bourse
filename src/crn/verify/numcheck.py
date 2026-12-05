@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import fnmatch
 import re
+import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -171,16 +173,60 @@ def scan_path(
     *,
     whitelist: Whitelist | None = None,
     store: FactStore | None = None,
+    evidence: Path | None = None,
 ) -> NumcheckResult:
     wl = whitelist or Whitelist.load()
     total = NumcheckResult()
     for p in iter_files(target):
-        r = scan_text(p.read_text(encoding="utf-8"), filename=_rel(p), whitelist=wl, store=store)
+        if p.suffix.lower() == ".pdf":
+            r = scan_pdf(p, evidence=evidence, whitelist=wl, store=store)
+        else:
+            r = scan_text(
+                p.read_text(encoding="utf-8"), filename=_rel(p), whitelist=wl, store=store
+            )
         total.files_scanned += 1
         total.facts_seen += r.facts_seen
         total.violations.extend(r.violations)
         total.sentinel_errors.extend(r.sentinel_errors)
     return total
+
+
+def scan_pdf(
+    target: Path, *, evidence: Path | None, whitelist: Whitelist, store: FactStore | None
+) -> NumcheckResult:
+    """Check extracted PDF numbers against the checked source text when available [D-123]."""
+    import pdfplumber
+
+    with pdfplumber.open(target) as pdf:
+        pages = [page.dedupe_chars().extract_text() or "" for page in pdf.pages]
+    if not pages or not all(page.strip() for page in pages):
+        return NumcheckResult(1, sentinel_errors=[f"{target.name}: empty PDF text layer"])
+    if evidence is None:
+        return scan_text("\n".join(pages), filename=_rel(target), whitelist=whitelist, store=store)
+    if store is None:
+        return NumcheckResult(1, sentinel_errors=[f"{target.name}: PDF evidence needs facts.json"])
+    checked = evidence.read_text(encoding="utf-8")
+    result = scan_text(checked, filename=evidence.name, whitelist=whitelist, store=store)
+    expected = SENTINEL_RE.sub(r"\2", checked).split("\f")
+    if len(expected) == 1:
+        pages = ["\n".join(pages)]
+    if len(expected) != len(pages):
+        result.sentinel_errors.append(f"{target.name}: PDF and evidence page counts differ")
+        return result
+
+    def numbers(text: str) -> Counter[str]:
+        normalized = unicodedata.normalize("NFKC", text).replace("−", "-")
+        normalized = re.sub(r"-(?:[ \t]*\n[ \t]*)+(?=\d)", "-", normalized)
+        return Counter(DIGIT_TOKEN_RE.findall(normalized))
+
+    for index, (observed, source) in enumerate(zip(pages, expected, strict=True), 1):
+        actual, want = numbers(observed), numbers(source)
+        if actual != want:
+            result.sentinel_errors.append(
+                f"{target.name} p{index}: missing numbers {list((want - actual).elements())}; "
+                f"unexpected numbers {list((actual - want).elements())}"
+            )
+    return result
 
 
 SELF_TEST_CLEAN = (

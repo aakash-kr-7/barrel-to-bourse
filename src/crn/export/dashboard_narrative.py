@@ -43,11 +43,17 @@ def blocks(markdown: str) -> list[Record]:
             result.append({"type": "table", "header": rows[0], "rows": rows[2:]})
             continue
         for pattern, list_type in ((r"^[-*]\s+", "ul"), (r"^\d+[.)]\s+", "ol")):
-            if all(re.match(pattern, line) for line in lines):
+            if re.match(pattern, lines[0]):
+                items: list[str] = []
+                for line in lines:
+                    if re.match(pattern, line):
+                        items.append(re.sub(pattern, "", line))
+                    else:
+                        items[-1] += " " + line
                 result.append(
                     {
                         "type": list_type,
-                        "items": [_plain(re.sub(pattern, "", line)) for line in lines],
+                        "items": [_plain(item) for item in items],
                     }
                 )
                 break

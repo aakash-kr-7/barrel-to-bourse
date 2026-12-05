@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import shutil
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -204,6 +205,8 @@ def default_fact_ids(folder: Path) -> dict[str, set[str]]:
                     estimates("decisions", row, "n_episodes")
         for row in shock["gate"]:
             estimates("decisions", row, "value")
+            for detail in row.get("detail_values", []):
+                estimates("decisions", detail, "value")
     hedge = result("decision_hedge")
     if hedge["status"] == "complete":
         for row in hedge["metrics"]:
@@ -230,6 +233,51 @@ def default_fact_ids(folder: Path) -> dict[str, set[str]]:
     return expected
 
 
+def provenance_mismatches(page: Page, meta: dict[str, Any]) -> list[str]:
+    """Compare both provenance copies to the source metadata (SA-1, SA-2)."""
+    values = page.locator("[data-provenance]").evaluate_all(
+        "nodes => nodes.map(n => [n.dataset.provenance, n.textContent])"
+    )
+    issues = [
+        key for key, value in values if key not in meta or value != (meta[key] or "Unavailable")
+    ]
+    if {k for k, _ in values} != {"facts_sha256", "build_time_ist", "git_commit"}:
+        issues.append("Provenance is incomplete")
+    if meta["data_source"] == "real" and not all(
+        re.fullmatch(
+            r"Facts checksum [0-9a-f]{64} · Build time \(IST\) .+ · Commit [0-9a-f]{40}",
+            normalize(text),
+        )
+        for text in page.locator(".provenance").all_text_contents()
+    ):
+        issues.append("Provenance format is incorrect")
+    return issues
+
+
+def chart_label_mismatches(page: Page) -> list[str]:
+    """Compare visible direct value labels with the same chart's checked facts (SA-4)."""
+    # The direct series labels carry the ink token. Axis ticks have their own token.
+    charts = page.locator("#sector-weights, #loss-probability").evaluate_all("""nodes => {
+      const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+      return nodes.map(chart => ({id: chart.id,
+        labels: [...chart.querySelectorAll('.plot svg text')].filter(node =>
+          node.getAttribute('fill') === ink && /\\d/.test(node.textContent)
+        ).map(node => node.textContent),
+        values: [...chart.querySelectorAll('tbody [data-fact-id]:not([data-fact-part])')]
+          .map(node => node.textContent)
+      }));
+    }""")
+    return [
+        f"{chart['id']}: {label}"
+        for chart in charts
+        for label in (
+            (Counter(chart["labels"]) - Counter(chart["values"])).elements()
+            if chart["labels"] or not chart["values"]
+            else ["No direct labels were rendered"]
+        )
+    ]
+
+
 def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, Any]:
     """Compare the built page to its source facts and run all in-page cases."""
     from playwright.sync_api import sync_playwright
@@ -246,13 +294,18 @@ def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, 
         sync_playwright() as pw,
         offline_page(pw.chromium, url) as (page, requests, errors),
     ):
-        page.evaluate("window.__crn.prepare()")
+        page.evaluate("window.__crn.prepare(true)")
         page.locator("details[data-chart-data]").evaluate_all(
             "nodes => nodes.forEach(n => n.open = true)"
         )
         page.wait_for_function("""[...document.querySelectorAll('.chart details[open]')]
             .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
         matches, seen, count = fact_mismatches(page, facts)
+        provenance = provenance_mismatches(page, meta)
+        chart_labels = chart_label_mismatches(page)
+        pin_copy = (page.locator("#rolling").text_content() or "").count(
+            "Pins mark verified events coincident with the highlighted periods."
+        )
         missing: dict[str, list[str]] = {}
         for section, spec in rules.items():
             actual = set(
@@ -294,6 +347,9 @@ def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, 
                 and not (
                     matches
                     or missing
+                    or provenance
+                    or chart_labels
+                    or pin_copy != 1
                     or requests
                     or errors
                     or render_errors
@@ -306,6 +362,9 @@ def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, 
             "n_facts_shown": len(seen),
             "required_fact_ids": {section: sorted(ids) for section, ids in default_ids.items()},
             "mismatches": matches,
+            "provenance_mismatches": provenance,
+            "chart_label_mismatches": chart_labels,
+            "rolling_pin_help_occurrences": pin_copy,
             "missing": missing,
             "parity_cases": cases,
             "mode": mode,

@@ -2,7 +2,7 @@
 // dist/index.html with code, CSS, fonts and data inlined [D-009, D-079].
 // Data is injected at build time through the virtual module "virtual:crn-data"
 // from the directory chosen by CRN_DASHBOARD_DATA (scripts/data_dir.mjs).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, type Plugin } from "vitest/config";
 import { viteSingleFile } from "vite-plugin-singlefile";
@@ -15,6 +15,14 @@ const RESOLVED_ID = "\0" + VIRTUAL_ID;
 function crnData(): Plugin {
   return {
     name: "crn-data",
+    transformIndexHtml: {
+      order: "pre",
+      handler(contents) {
+        // In the evaluator ZIP, /dashboard/index.html is the offline release.
+        const source = join(import.meta.dirname, "source", "index.html");
+        return existsSync(source) ? readFileSync(source, "utf8") : contents;
+      },
+    },
     resolveId(id) {
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },

@@ -298,17 +298,23 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             page.evaluate("window.__crn.mode() === 'signed-off' && location.hash === ''")
             and not mismatches
         )
+        page.locator("#heatmap-frequency").select_option("annual_fy")
+        fy_ok = (
+            page.locator("#heatmap").get_by_text(meta["annual_caveat"], exact=False).is_visible()
+        )
+        fy_ok = fy_ok and page.evaluate("window.__crn.mode() === 'signed-off'")
         browser_issues = [*requests, *errors]
     matches = sum(row["ok"] for row in verified)
     return report(
         out,
         "torture",
         {
-            "ok": not (issues or browser_issues) and reset_ok and matches == len(samples),
+            "ok": not (issues or browser_issues) and reset_ok and fy_ok and matches == len(samples),
             "states": len(grid),
             "state_failures": issues,
             "browser_issues": browser_issues,
             "reset_ok": reset_ok,
+            "signed_off_fy_caveat": fy_ok,
             "recomputes": verified,
             "tolerance": TOLERANCE,
         },

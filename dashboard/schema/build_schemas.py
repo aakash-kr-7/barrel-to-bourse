@@ -903,8 +903,10 @@ D_SHOCK = schema(
                         "label": STR,
                         "threshold_text": STR,
                         "value": est(),
+                        "detail_values": arr(obj({"label": STR, "value": est()})),
                         "passed": {"type": ["boolean", "null"]},
-                    }
+                    },
+                    required=["condition_id", "label", "threshold_text", "value", "passed"],
                 )
             ),
             "gate_status": obj(

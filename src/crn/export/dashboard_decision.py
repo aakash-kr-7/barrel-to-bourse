@@ -141,13 +141,38 @@ def _shock(data: DashboardData) -> Record:
                 min(vals["rd_loyo"].values(), default=None),
             ),
         }
+        gate_facts = {
+            "G1_min_episodes": "shock_episodes.n500.primary",
+            "G2_min_rd": "shock_rd.n500.primary",
+            "G3_ci_lower": "shock_rd_ci_lo.n500.primary",
+            "G5_excl_largest": "shock_rd_excl_largest.n500.primary",
+        }
+        gate_details = {
+            "G4_quantiles": [
+                ("P90", "shock_rd_q90.n500.primary"),
+                ("P97.5", "shock_rd_q975.n500.primary"),
+            ],
+            "G6_loyo": [(year, f"shock_rd_loyo.n500.y{year}") for year in sorted(vals["rd_loyo"])],
+        }
         for key, (label, threshold, val) in checks.items():
+            fid = BASE + "." + gate_facts[key] if key in gate_facts else None
+            details = gate_details.get(key, [])
             gate.append(
                 {
                     "condition_id": key,
                     "label": label,
                     "threshold_text": threshold,
-                    "value": data.est(value=val),
+                    "value": data.est(fid, value=val),
+                    **(
+                        {
+                            "detail_values": [
+                                {"label": label, "value": data.est(BASE + "." + suffix)}
+                                for label, suffix in details
+                            ]
+                        }
+                        if details
+                        else {}
+                    ),
                     "passed": g["conditions"].get(key),
                 }
             )

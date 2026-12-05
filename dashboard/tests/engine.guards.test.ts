@@ -51,8 +51,14 @@ describe("minimum-n guards", () => {
   });
   it("constant series is insufficient, not NaN", () => {
     const c = seq(50, () => 1.5);
-    expect(pearson(c, ys.slice(0, 50)).kind).toBe("insufficient");
-    expect(olsBeta1(ys.slice(0, 50), c).kind).toBe("insufficient");
+    expect(pearson(c, ys.slice(0, 50))).toMatchObject({
+      kind: "insufficient",
+      message: expect.stringContaining("cannot be computed"),
+    });
+    expect(olsBeta1(ys.slice(0, 50), c)).toMatchObject({
+      kind: "insufficient",
+      message: expect.stringContaining("cannot be computed"),
+    });
     expect(olsBeta2(ys.slice(0, 50), xs.slice(0, 50), xs.slice(0, 50)).kind).toBe("insufficient");
   });
   it("nulls are dropped pairwise, never propagated", () => {

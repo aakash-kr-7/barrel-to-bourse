@@ -124,3 +124,22 @@ def test_crn_all_never_freezes() -> None:
     fns = [fn for _, fn in cli.STAGES]
     assert "finalize" not in names and "freeze" not in names
     assert cli.facts_finalize not in fns and cli.facts_freeze not in fns
+
+
+@pytest.mark.parametrize("signed", [True, False])
+def test_crn_all_rebuilds_reports_only_after_signed_holdout(
+    monkeypatch: pytest.MonkeyPatch,
+    signed: bool,
+) -> None:
+    from crn import cli, guard
+
+    events: list[str] = []
+    monkeypatch.setattr(
+        guard,
+        "read_seal",
+        lambda _path: {"status": "sealed_frozen" if signed else "frozen_awaiting_signoff"},
+    )
+    monkeypatch.setattr(cli, "decision", lambda phase, calibrate_only: events.append(phase))
+    monkeypatch.setattr(cli, "decision_report", lambda phase: events.append(f"report:{phase}"))
+    cli.decision_all()
+    assert events == (["development", "holdout", "report:holdout"] if signed else ["development"])

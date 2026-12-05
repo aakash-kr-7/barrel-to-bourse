@@ -1,6 +1,6 @@
 import { renderChart } from "../charts/base";
 import { seriesColour, token } from "../charts/theme";
-import { chartData, el, estimate, type Child, table } from "../components/dom";
+import { el, estimate, fact, type Child, table } from "../components/dom";
 import { fixedNote, section } from "../components/section";
 import { chartValue } from "../format/chart";
 import { indices, seriesLabels } from "../state/selection";
@@ -36,12 +36,24 @@ export function renderRupees(context: Context): HTMLElement {
     const Wald = models.tests.find(
       (entry) => entry.y === y && entry.freq === frequency && entry.test === "wald_equal_betas",
     );
-    const comparison = el("article", "result-table", el("h3", "", "Compare models for " + seriesLabels[y]));
-    const rowsText = rows.map((row): Child[] => [
-      modelNames[row.spec] + (row.aic.value !== null && row.aic.value === best ? " · ✓ lowest AIC" : ""),
-      ...[row.r2, row.adj_r2, row.aic, row.bic, row.oos_r2].map((entry) => estimate(facts, entry)),
-      chartData(el("span", "", chartValue("count", row.n)), modelPath),
-    ]);
+    const comparison = el(
+      "article",
+      "result-table model-table",
+      el("h3", "", "Compare models for " + seriesLabels[y]),
+    );
+    const rowsText = rows.map((row): Child[] => {
+      const id = row.r2.fact_id;
+      const observations = el("span", "fact", id ? facts.partDisplay(id, "n") : "—");
+      if (id) {
+        observations.dataset.factId = id;
+        observations.dataset.factPart = "n";
+      }
+      return [
+        modelNames[row.spec] + (row.aic.value !== null && row.aic.value === best ? " · ✓ lowest AIC" : ""),
+        ...[row.r2, row.adj_r2, row.aic, row.bic, row.oos_r2].map((entry) => fact(facts, entry.fact_id)),
+        observations,
+      ];
+    });
     comparison.append(
       el(
         "div",

@@ -505,6 +505,10 @@ def _decision_card(f: Fact, card: Callable[..., Card]) -> Card:
             "outcome windows.",
             "shock_trig_days": "Number of eligible trigger days.",
             "shock_trig_days_year": "Trigger days in one calendar year (descriptive).",
+            "shock_rd_excl_largest": "Risk difference after dropping the largest episode.",
+            "shock_rd_loyo": "Risk difference after leaving out one holdout year.",
+            "shock_rd_q90": "Risk difference using the lower registered trigger quantile.",
+            "shock_rd_q975": "Risk difference using the higher registered trigger quantile.",
             "power_at_min_rd": "Power of the shock test to detect the minimum risk difference, "
             "projected from development data.",
         }.get(metric, "Shock-study statistic.")
@@ -513,6 +517,10 @@ def _decision_card(f: Fact, card: Callable[..., Card]) -> Card:
             code = "crn.decision.shock_study:power_summary"
         if metric == "shock_trig_days_year":
             label = f"Shock study: trigger days in {p[4].lstrip('y')}, {SERIES.get(p[3], p[3])}"
+        elif metric == "shock_rd_loyo":
+            label = f"Shock study: risk difference omitting {p[4].lstrip('y')}, {SERIES[p[3]]}"
+        elif metric in {"shock_rd_excl_largest", "shock_rd_q90", "shock_rd_q975"}:
+            label = f"Shock study: {what.removesuffix('.')}, {SERIES[p[3]]}"
         else:
             label = (
                 f"Shock study: {metric.replace('_', ' ')} "

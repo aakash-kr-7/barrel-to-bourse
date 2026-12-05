@@ -29,6 +29,7 @@ dependencies = [
     "playwright==1.65.3",
     "pypdf==7.2.0",
     "pdfplumber==0.11.11",
+    "comtypes==1.4.12 ; sys_platform == 'win32'",
 ]
 
 [project.scripts]

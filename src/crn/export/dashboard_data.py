@@ -408,6 +408,8 @@ class DashboardData:
             for row in self.table(variance).query("freq == 'daily'").to_dict("records")
             if row["metric"] != "identity_max_abs"
         }
+        if abs(metrics["share_oil"]["value"] + metrics["share_fx"]["value"] - 1) >= 1e-9:
+            raise ValueError("Brent-INR variance shares must sum to one [D-076]")
         return {
             "q5_models": self.blob(
                 "q5_models",

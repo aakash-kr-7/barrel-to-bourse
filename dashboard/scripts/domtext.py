@@ -70,8 +70,10 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             const id = n.dataset.factId;
             // The interval's visible bounds were checked by Python above.
             // Numcheck's sentinel format accepts the registry display only.
-            const text = n.dataset.factPart === 'ci' ? displays[id] : n.textContent;
-            n.replaceWith(document.createTextNode('⟦F:' + id + '⟧' + text + '⟦/F⟧'));
+            const part = n.dataset.factPart;
+            const text = part === 'ci' ? displays[id] : n.textContent;
+            const ref = part && part !== 'ci' ? id + '#' + part : id;
+            n.replaceWith(document.createTextNode('⟦F:' + ref + '⟧' + text + '⟦/F⟧'));
           });
           const host = document.createElement('div');
           host.append(...clone.childNodes);

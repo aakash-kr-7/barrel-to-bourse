@@ -7,6 +7,9 @@ Stages that later passes implement print "implemented in Pxx" and exit 0, so
 from __future__ import annotations
 
 import json
+import runpy
+import subprocess
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -221,7 +224,7 @@ def decision_report(
 
 
 def decision_all() -> None:
-    """`crn all` stage: development phase always; holdout only once the seal is signed.
+    """Run development, then the holdout and report once the seal is signed [D-125].
 
     Before H2 the seal status is not sealed_frozen and the holdout is skipped with a
     message. After H2, `crn all` runs the holdout phase too and therefore needs
@@ -235,6 +238,7 @@ def decision_all() -> None:
         console.print(f"decision holdout skipped: seal status {status!r} (awaiting H2 sign-off)")
         return
     decision(phase="holdout", calibrate_only=False)
+    decision_report(phase="holdout")
 
 
 ai_app = typer.Typer(help="Rebuild verified event context from local evidence.")
@@ -378,7 +382,7 @@ def docs_brief(
         bool, typer.Option("--print-check/--no-print-check", help="A4 one-page print test.")
     ] = True,
 ) -> None:
-    """Render brief/brief.html and test that it prints on one A4 page."""
+    """Render the brief, then build and number-check its one-page PDF."""
     from crn.report import brief
     from crn.report.render import render_all
 
@@ -392,10 +396,42 @@ def docs_brief(
         raise typer.Exit(1)
     console.print("brief: brief/brief.html rendered; numcheck clean")
     if print_check:
-        result = brief.print_test()
-        console.print(result.message, highlight=False)
-        if not result.ok:
+        pdf = brief.build_release()
+        pages = brief.count_pages(pdf)
+        console.print(f"brief: {pdf.relative_to(paths.ROOT).as_posix()} ({pages} A4 page(s))")
+        if pages != 1:
+            import pdfplumber
+
+            with pdfplumber.open(pdf) as document:
+                for page in document.pages[1:]:
+                    console.print(page.extract_text() or "[No text]", markup=False)
             raise typer.Exit(1)
+        verify_numcheck(pdf)
+
+
+def dashboard_screens() -> None:
+    """Capture the offline dashboard's screenshots and signed-off print PDF."""
+    subprocess.run(
+        [sys.executable, str(paths.DASHBOARD_DIR / "scripts/screens.py")],
+        cwd=paths.ROOT,
+        check=True,
+    )
+
+
+@docs_app.command("deck")
+def docs_deck() -> None:
+    """Build the editable committee deck and its PDF, notes and thumbnails."""
+    if not (paths.FIGURES_DIR / "static/three_clocks.png").is_file():
+        docs_figures()
+    if not (paths.FIGURES_DIR / "dashboard/1440_headline.png").is_file():
+        dashboard_screens()
+    module = runpy.run_path(str(paths.SLIDES_DIR / "build_deck.py"))
+    result = module["build"]()
+    console.print(json.dumps(result, indent=2), highlight=False, markup=False)
+    if not (result["slides"] == result["pdf_pages"] == result["thumbnails"]):
+        raise typer.Exit(1)
+    if result["overflow"] or result["number_violations"] or result["number_errors"]:
+        raise typer.Exit(1)
 
 
 def docs() -> None:
@@ -415,7 +451,25 @@ def docs() -> None:
 @app.command()
 def package() -> None:
     """Build the private evaluator package per config/package.yaml."""
-    _pending("P17")
+    from crn.report.package import build
+
+    try:
+        archive, brief, count = build()
+    except (ValueError, OSError) as exc:
+        console.print(f"package: {exc}", highlight=False, markup=False)
+        raise typer.Exit(1) from exc
+    console.print(f"package: {archive.name} ({count} entries); standalone {brief.name}")
+
+
+def package_stage() -> None:
+    """A clean source clone can rebuild the product without local release records."""
+    if not any(
+        p.exists()
+        for p in (paths.DECISION_LEDGER_MD, paths.RESEARCH_LEDGER_MD, paths.AI_ERROR_LOG_MD)
+    ):
+        console.print("package: local release ledgers absent; archive skipped")
+        return
+    package()
 
 
 @facts_app.callback(invoke_without_command=True)
@@ -476,6 +530,10 @@ def verify_numcheck(
     target: Annotated[
         Path | None, typer.Argument(help="Rendered check-mode file or directory.")
     ] = None,
+    evidence: Annotated[
+        Path | None,
+        typer.Option("--evidence", help="Check-mode page text for a printed PDF."),
+    ] = None,
     self_test: Annotated[
         bool, typer.Option("--self-test", help="Prove a planted bare number fails.")
     ] = False,
@@ -506,7 +564,11 @@ def verify_numcheck(
     fj = facts_json or (paths.FACTS_JSON if paths.FACTS_JSON.exists() else None)
     if fj is not None:
         store = FactStore.load(fj)
-    res = numcheck.scan_path(target, store=store)
+    if evidence is None and target.is_file() and target.suffix.lower() == ".pdf":
+        companion = target.with_name(target.stem + ".numbers.txt")
+        if companion.is_file():
+            evidence = companion
+    res = numcheck.scan_path(target, store=store, evidence=evidence)
     for v in res.violations:
         console.print(f"[red]VIOLATION[/red] {v}", markup=True, highlight=False)
     for e in res.sentinel_errors:
@@ -628,8 +690,11 @@ STAGES: list[tuple[str, Callable[[], None]]] = [
     ("facts", facts_merge),
     ("dashboard", dashboard),
     ("docs", docs),
+    ("dashboard screenshots", dashboard_screens),
+    ("deck", docs_deck),
     ("verify", verify_all),
-    ("package", package),
+    ("brief", docs_brief),
+    ("package", package_stage),
 ]
 
 

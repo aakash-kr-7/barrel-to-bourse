@@ -263,6 +263,20 @@ def test_glossary_ids_are_registered() -> None:
 
 
 @needs_registry
+def test_shock_gate_cards_have_readable_number_safe_labels() -> None:
+    facts = F.FactStore.load()
+    keys = [
+        "decision.holdout.shock_rd_excl_largest.n500.primary",
+        "decision.holdout.shock_rd_loyo.n500.y2024",
+        "decision.holdout.shock_rd_q90.n500.primary",
+        "decision.holdout.shock_rd_q975.n500.primary",
+    ]
+    for card in explain.cards(facts, keys, {}):
+        assert "risk difference" in card.label.lower()
+        assert numcheck.scan_text(card.label).ok
+
+
+@needs_registry
 def test_slide_spec_tokens_render_and_figures_exist() -> None:
     st = F.FactStore.load()
     src = paths.ROOT / "slides" / "SLIDE_SPEC.md"

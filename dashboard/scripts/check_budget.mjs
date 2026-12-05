@@ -4,6 +4,10 @@ import { DASHBOARD_DIR, resolveDataDir } from "./data_dir.mjs";
 
 const { dir } = resolveDataDir();
 const html = readFileSync(join(DASHBOARD_DIR, "dist", "index.html"), "utf8");
+const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
+if (meta.data_source === "real" && meta.frozen && /FIXTURE|UNFROZEN/.test(html)) {
+  throw new Error("check_budget: a fixture or unfrozen marker leaked into the frozen HTML");
+}
 const size = (value) => Buffer.byteLength(value);
 const js = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]).join("");
 const data = readdirSync(dir, { recursive: true })

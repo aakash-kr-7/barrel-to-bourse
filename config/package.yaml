@@ -10,7 +10,7 @@
 # =============================================================================
 
 output_dir: submission
-zip_name_pattern: "crude_rupee_nifty_evaluator_{date}.zip"
+zip_name_pattern: "crude_rupee_nifty_{date}.zip"
 
 include:
   - START_HERE.md
@@ -31,10 +31,25 @@ include:
   - build/figures/**
   - build/dashboard_data/**
   - dashboard/dist/**
+  - dashboard/index.html
+  - dashboard/src/**
+  - dashboard/schema/**
+  - dashboard/scripts/**
+  - dashboard/tests/**
+  - dashboard/fixtures/**
+  - dashboard/*.json
+  - dashboard/*.js
+  - dashboard/*.ts
+  - dashboard/*.md
+  - dashboard/.prettier*
   - docs/**
   - brief/**
   - slides/**
-  - build_control/**       # governance records reach evaluators through the package
+  - build_control/decision_ledger.md
+  - build_control/research_ledger.md
+  - build_control/ai_error_log.md
+  - build_control/holdout_seal.json
+  - build_control/fix_queue.md
 
 exclude:
   # Rights attach to the series and persist in files derived from it [D-027].
@@ -45,6 +60,7 @@ exclude:
   - data/raw/fx/rbi/**     # may contain third-party FBIL values
   - data/interim/local/**
   - data/final/local/**
+  - build/results/decision/**/local/**
   - data/raw/.manifest.lock
   - data/raw/.fetch.lock
   # Private learning material: never leaves this machine.
@@ -79,5 +95,8 @@ exclude:
   - "**/*.key"
   - "secrets.*"
   - build/logs/**
+  - build_control/pass_logs/**  # Owner-approved evaluator exclusion [D-121]
+  - build_control/HANDOFF.md
+  - build_control/PASS_INDEX.md
   - submission/**          # never zip a zip
   - .git/**
