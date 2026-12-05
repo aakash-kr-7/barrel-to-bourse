@@ -35,6 +35,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
     issues: list[str] = []
     pdf = figures / "signed_off.pdf"
     folder = input_folder(fixture)
+    fx_phrase = read_json(folder / "meta.json")["fx_sign_phrase"]
     expected_events = len(read_json(folder / "events.json")["events"])
     with isolated_html(html) as url, sync_playwright() as pw:
         for width, height in VIEWPORTS:
@@ -43,6 +44,15 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 requests,
                 errors,
             ):
+                page.get_by_role("button", name="Dashboard", exact=True).click()
+                page.evaluate("document.fonts.ready")
+                for name, full_page in (("overview", False), ("overview_full", True)):
+                    overview = figures / f"{width}_{name}.png"
+                    page.screenshot(path=overview, full_page=full_page)
+                    files.append(overview)
+                if page.evaluate("document.documentElement.scrollWidth") > width:
+                    issues.append(f"Overview overflow at {width}px")
+                page.get_by_role("button", name="Detailed analysis", exact=True).click()
                 page.evaluate("window.__crn.prepare(true)")
                 page.evaluate("document.fonts.ready")
                 if page.locator("[data-event-pin]").count() != expected_events:
@@ -62,9 +72,20 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     if page.evaluate("document.documentElement.scrollWidth") > width:
                         issues.append(f"Horizontal overflow in {section} at {width}px")
                     screenshot = figures / f"{width}_{section}.png"
-                    page.locator(f"section#{section}").screenshot(
+                    section_node = page.locator(f"section#{section}")
+                    section_node.evaluate(
+                        """(node, phrase) => {
+                          const note = document.createElement('p');
+                          note.className = 'source standalone-fx';
+                          note.textContent = phrase;
+                          node.append(note);
+                        }""",
+                        fx_phrase,
+                    )
+                    section_node.screenshot(
                         path=screenshot, style=".topbar { visibility: hidden !important; }"
                     )
+                    section_node.locator(".standalone-fx").evaluate("node => node.remove()")
                     files.append(screenshot)
                 if width == 1440:
                     page.evaluate(
@@ -124,7 +145,11 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 page.screenshot(path=explore, full_page=True)
                 files.append(explore)
                 issues.extend([*requests, *errors, *page.locator(".error-box").all_text_contents()])
-    pages = len(PdfReader(pdf).pages)
+    printed = PdfReader(pdf).pages
+    pages = len(printed)
+    for index, page_pdf in enumerate(printed, 1):
+        if " ".join(page_pdf.extract_text().split()).count(fx_phrase) != 1:
+            issues.append(f"Print page {index} must contain exactly one full FX legend")
     index = [
         {
             "name": file.name,

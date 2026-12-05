@@ -10,6 +10,7 @@ fact's display string). Every other digit must match the whitelist in
 from __future__ import annotations
 
 import fnmatch
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -95,6 +96,18 @@ def _rel(path: Path) -> str:
         return path.as_posix()
 
 
+def rounded_beta(value: float) -> str:
+    """One decimal in prose (half away from zero), with unsigned zero [D-137]."""
+    magnitude = math.floor(abs(value) * 10 + 0.5)
+    sign = "-" if magnitude and value < 0 else ""
+    return f"{sign}{magnitude / 10:.1f}"
+
+
+def reading_display(display: str) -> str:
+    """Keep registered precision and omit the sign of rounded zero."""
+    return display[1:] if re.fullmatch(r"-0\.0+%?", display) else display
+
+
 def scan_text(
     text: str,
     *,
@@ -116,7 +129,15 @@ def scan_text(
                 res.sentinel_errors.append(f"{filename}: unknown fact id {fid!r}")
             elif part:
                 try:
-                    want = part_display(store.fact(fid), part)
+                    fact = store.fact(fid)
+                    if (
+                        part == "round1"
+                        and fact.kind == "beta"
+                        and isinstance(fact.value, float | int)
+                    ):
+                        want = rounded_beta(fact.value)
+                    else:
+                        want = part_display(fact, part)
                 except FactError as exc:
                     res.sentinel_errors.append(f"{filename}: {exc}")
                 else:
@@ -125,7 +146,7 @@ def scan_text(
                             f"{filename}: fact {fid!r} part {part!r} shows {inner!r}, "
                             f"registry says {want!r}"
                         )
-            elif inner != store.display(fid):
+            elif inner not in (store.display(fid), reading_display(store.display(fid))):
                 res.sentinel_errors.append(
                     f"{filename}: fact {fid!r} shows {inner!r}, registry says "
                     f"{store.display(fid)!r}"

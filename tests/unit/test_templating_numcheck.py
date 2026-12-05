@@ -157,3 +157,19 @@ def test_scan_directory(tmp_path: Path) -> None:
     res = numcheck.scan_path(tmp_path)
     assert res.files_scanned == 2
     assert [v.token for v in res.violations] == ["0.77"]
+
+
+def test_numcheck_accepts_only_correct_rounded_beta() -> None:
+    beta = F.build_fact(
+        "q5.beta.daily.n500_tri.usdinr_two_factor",
+        -1.14,
+        unit="beta",
+        kind="beta",
+        method="m",
+        source_table="t",
+        pass_id="P05",
+    )
+    store = F.FactStore({beta.id: beta})
+    clean = f"About ⟦F:{beta.id}#round1⟧-1.1⟦/F⟧"
+    assert numcheck.scan_text(clean, store=store).ok
+    assert not numcheck.scan_text(clean.replace("-1.1", "-1.2"), store=store).ok

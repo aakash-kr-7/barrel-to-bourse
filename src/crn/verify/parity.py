@@ -17,6 +17,7 @@ from playwright.sync_api import BrowserType, Page
 
 from crn import paths
 from crn.facts import format_value
+from crn.verify.numcheck import reading_display, rounded_beta
 
 HTML = paths.DASHBOARD_DIR / "dist" / "index.html"
 OUT = paths.BUILD_DIR / "qa" / "dashboard"
@@ -107,6 +108,9 @@ def fact_mismatches(
             hi = format_value(fact["kind"], fact["ci_high"])
             expected = f"{lo} to {hi}"
             matched = actual in (expected, f"95% CI {expected}")
+        elif part == "round1" and fact["kind"] == "beta":
+            expected = rounded_beta(fact["value"])
+            matched = actual == expected
         elif part in ("ci_low", "ci_high", "n"):  # one part of a fact [D-114]
             raw = fact["n"] if part == "n" else fact[part]
             if raw is None:
@@ -115,7 +119,7 @@ def fact_mismatches(
                 expected = f"{int(raw):,}" if part == "n" else format_value(fact["kind"], raw)
                 matched = actual == expected
         else:
-            expected = normalize(fact["display"])
+            expected = normalize(reading_display(fact["display"]))
             matched = part == "" and actual == expected
         if not matched:
             mismatches.append({"id": key, "expected": expected, "actual": actual})

@@ -7,10 +7,29 @@ import { say } from "../components/chapters";
 import { actionChip, chartData, el, fact, prose } from "../components/dom";
 import { forest, type ForestRow } from "../components/forest";
 import { section } from "../components/section";
-import { FactLookupError } from "../format/facts";
-import { seriesLabels } from "../state/selection";
+import { FactLookupError, type Facts } from "../format/facts";
+import { FX_LABEL, seriesLabels } from "../state/selection";
+import type { Narrative } from "../types/contract";
 import type { Context } from "./context";
 import { verdicts, verdictText } from "./verdicts";
+
+const COMMITTEE_BETA = "q5.beta.daily.n500_tri.usdinr_two_factor";
+export const COMMITTEE_ACTION = "Monitor rupee stress. Keep the equity allocation in place.";
+
+export function committeeHeadline(headline: Narrative["headline"], facts: Facts): HTMLElement | null {
+  if (
+    headline.key_fact_id !== COMMITTEE_BETA ||
+    (headline.action !== "NO-ACTION" && headline.action !== "MONITOR")
+  )
+    return null;
+  return el(
+    "h1",
+    "",
+    "For every 1% the rupee weakened, the Nifty 500 moved ",
+    el("strong", "pv-key", fact(facts, COMMITTEE_BETA), "%"),
+    " on the same trading date with Brent in dollars held fixed.",
+  );
+}
 
 export const headlineHelp =
   "Each dot shows a slope and each line its 95% confidence interval. An interval that crosses zero leaves the direction uncertain. The action follows a rule fixed before the 2024–26 data were examined.";
@@ -47,8 +66,7 @@ function whyChart(context: Context): HTMLElement | null {
       const coef = model?.coefs.find((entry) => entry.term === x);
       if (!coef?.fact_id || coef.ci_lo === null || coef.ci_hi === null || coef.beta === null) continue;
       rows.push({
-        group:
-          x === "usdinr" ? "A one per cent weaker rupee (USD/INR up)" : "A one per cent rise in Brent (USD)",
+        group: x === "usdinr" ? FX_LABEL : "A one per cent rise in Brent (USD)",
         label: seriesLabels[y],
         value: coef.beta,
         lo: coef.ci_lo,
@@ -66,7 +84,6 @@ function whyChart(context: Context): HTMLElement | null {
   }
   if (rows.length < 2) return null;
   const path = "results/q5_models.json#models";
-  const meta = data["meta.json"];
   return el(
     "figure",
     "answer-chart",
@@ -82,7 +99,7 @@ function whyChart(context: Context): HTMLElement | null {
       "source",
       "Two-factor daily model, full sample, HAC intervals. Source: ",
       jump("rupees", "model comparison"),
-      " (" + path + "). " + meta.fx_sign_phrase,
+      " (" + path + ").",
     ),
   );
 }
@@ -126,15 +143,18 @@ export function renderHeadline(context: Context): HTMLElement {
   // The help text names the 5% level, a fixed method label rather than a result.
   chartData(view.help, "narrative.json#headline");
   const pending = n._meta.placeholder || n.headline.action === "PENDING";
-  const heading = prose(
-    "h1",
-    pending
-      ? "Headline pending: it is chosen by the pre-registered rule at sign-off (H3)"
-      : n.headline.sentence,
-    facts,
-  );
+  const committee = pending ? null : committeeHeadline(n.headline, facts);
+  const heading =
+    committee ??
+    prose(
+      "h1",
+      pending
+        ? "Headline pending: it is chosen by the pre-registered rule at sign-off (H3)"
+        : n.headline.sentence,
+      facts,
+    );
   heading.className = "headline__sentence";
-  if (!pending) lead(heading);
+  if (!pending && !committee) lead(heading);
   // Top row: the heading question on the left, "How to read" on the right; then the claim.
   const top = view.node.querySelector<HTMLElement>(".section-heading")!;
   const question = top.querySelector("h2")!;
@@ -160,9 +180,13 @@ export function renderHeadline(context: Context): HTMLElement {
   const action = el("div", "action-card");
   action.append(
     el("p", "action-card__label", "Recommended action"),
-    el("div", "action-card__chip", actionChip(n.headline.action)),
+    el(
+      "div",
+      "action-card__chip",
+      committee ? el("strong", "", COMMITTEE_ACTION) : actionChip(n.headline.action),
+    ),
   );
-  if (!pending) action.append(prose("p", n.headline.action_sentence, facts));
+  if (!pending && !committee) action.append(prose("p", n.headline.action_sentence, facts));
   const tests = el("ul", "verdicts");
   for (const verdict of verdicts(data)) {
     const status = el("span", "verdict__status", verdictText(verdict));

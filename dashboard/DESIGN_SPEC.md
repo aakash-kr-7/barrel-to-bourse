@@ -24,7 +24,7 @@ Decisions: [D-079] stack, [D-080] contract and the two classes of number, [D-081
 - **Language rules (AGENTS.md §9):**
   - No causal verbs. Write "moves with", "is associated with", "coincident with", never "drives", "causes" or "predicts" for an in-sample fit.
   - Events are "coincident with" a break.
-  - Every FX element carries "USD/INR is INR per 1 USD; a positive return means the rupee weakens."
+  - A sticky legend gives the full FX sign sentence once per view. USD/INR chart and table labels use “USD/INR ↑ = rupee weaker”. Print and standalone exports retain the full sentence.
 
 ## 2. Design idea
 
@@ -240,7 +240,7 @@ Every section has:
 Every chart has:
 - a takeaway title (`h3`) built from facts;
 - the chart;
-- a source line in `--ink-3` (`--fs-xs`): "Source: <publishers>; analysis: <result file>; <FX phrase if FX shown>";
+- a source line in `--ink-3` (`--fs-xs`): "Source: <publishers>; analysis: <result file>";
 - a "Show data table" toggle.
 
 ### 6.1 Headline banner
@@ -301,7 +301,7 @@ Every chart has:
   - a mini interval glyph;
   - "% move in the index per 1% move in the factor";
   - n.
-  - The USD/INR cards repeat the FX phrase.
+  - The USD/INR card uses the compact FX label.
   - Explore: `olsBeta2` point estimates with the HAC note (§5.4).
 - **How to read (B):** "Each bar spans the lowest to highest 60-day correlation since 2016. The shaded part holds the middle 80% of history; the triangle is today. A triangle outside the shaded part means today's relationship is unusual by its own standards."
 - **Empty:** a missing pair shows "Not available for this selection".
@@ -553,7 +553,7 @@ Nifty 500     +0.04    −0.27    +0.97        —
    - Never a value on every point.
    - Axis titles carry units.
 5. **Titles.** Takeaway style, built from facts or fixed text. They never contain a computed number that is not a fact.
-6. **Source line under every chart**, including the FX phrase when USD/INR is shown and "Holdout = 2024-01-01 onward" when shaded.
+6. **Sources.** Use publisher names under overview charts and link to detailed provenance. Identify the holdout start on charts that shade the holdout period.
 7. **Hover.**
    - Line charts get a crosshair with one tooltip for all series at that date.
    - Bars, dots and cells get a per-mark tooltip.

@@ -172,7 +172,7 @@ test("story view switches on and off and shows only registered fact text", async
   expect(view.hidden).toBe(false);
   expect(document.documentElement.dataset.view).toBe("story");
   expect(location.hash).toBe("#dashboard");
-  const { Facts, formatCI } = await import("../src/format/facts");
+  const { Facts, formatCI, readingDisplay } = await import("../src/format/facts");
   const facts = new Facts(data["facts.json"]);
   const spans = [...view.querySelectorAll<HTMLElement>("[data-fact-id]")];
   expect(spans.length).toBeGreaterThan(0);
@@ -181,7 +181,11 @@ test("story view switches on and off and shows only registered fact text", async
     const part = span.dataset.factPart;
     const shown = part === "ci" ? span.textContent!.replace(/^95% CI /, "") : span.textContent;
     const expected =
-      part === "ci" ? formatCI(facts.get(id)) : part ? facts.partDisplay(id, part) : facts.display(id);
+      part === "ci"
+        ? formatCI(facts.get(id))
+        : part
+          ? facts.partDisplay(id, part)
+          : readingDisplay(facts.display(id));
     expect(shown, id).toBe(expected);
   }
   detailed!.click();

@@ -1,6 +1,6 @@
 import type { Facts } from "../format/facts";
 import type { Filters } from "../state/mode";
-import type { Selection } from "../state/selection";
+import { FX_LABEL, type Selection } from "../state/selection";
 import type { DataBundle } from "../types/contract";
 
 export interface Context {
@@ -20,6 +20,6 @@ export function source(context: Context, filename: string, fx = false, holdout =
     "; analysis: " +
     filename +
     (holdout ? "; Holdout = " + meta.holdout_start + " onward" : "") +
-    (fx ? "; " + meta.fx_sign_phrase : "")
+    (fx ? "; " + FX_LABEL : "")
   );
 }

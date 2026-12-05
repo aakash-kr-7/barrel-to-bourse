@@ -49,49 +49,78 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.locator("details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
         page.wait_for_function("""[...document.querySelectorAll('.chart details')]
           .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
-        mismatches, _, _ = fact_mismatches(page, registry)
-        render: dict[str, Any] = page.evaluate(
-            """({phrase, provenance, displays}) => {
-          const main = document.querySelector('main');
-          const full = document.body.innerText;
-          const fx = [...main.querySelectorAll('section')].filter(n =>
-            n.innerText.includes('USD/INR') && !n.innerText.includes(phrase)
-          ).map(n => n.id);
-          const clone = document.body.cloneNode(true);
-          clone.querySelectorAll('[data-chart-data],script,style,[hidden]')
-            .forEach(n => n.remove());
-          const invalidProvenance = [];
-          clone.querySelectorAll('[data-provenance]').forEach(n => {
-            if (Object.hasOwn(provenance, n.dataset.provenance)
-                && n.textContent === provenance[n.dataset.provenance]) {
-              n.remove();
-            } else invalidProvenance.push(n.textContent);
-          });
-          clone.querySelectorAll('[data-fact-id]').forEach(n => {
-            const id = n.dataset.factId;
-            // The interval's visible bounds were checked by Python above.
-            // Numcheck's sentinel format accepts the registry display only.
-            const part = n.dataset.factPart;
-            const text = part === 'ci' ? displays[id] : n.textContent;
-            const ref = part && part !== 'ci' ? id + '#' + part : id;
-            n.replaceWith(document.createTextNode('⟦F:' + ref + '⟧' + text + '⟦/F⟧'));
-          });
-          const host = document.createElement('div');
-          host.append(...clone.childNodes);
-          document.body.append(host);
-          const text = host.innerText;
-          host.remove();
-          return {full, fx, text, invalidProvenance};
-        }""",
-            {
-                "phrase": meta["fx_sign_phrase"],
-                "provenance": {
-                    key: meta[key] or "Unavailable"
-                    for key in ("facts_sha256", "build_time_ist", "git_commit")
+
+        def inspect() -> dict[str, Any]:
+            return page.evaluate(
+                """({phrase, provenance, displays}) => {
+              const full = document.body.innerText;
+              const compact = 'USD/INR ↑ = rupee weaker';
+              const legend = document.querySelector('.fx-legend');
+              const fx = [];
+              if (full.split(phrase).length !== 2 || legend?.textContent !== phrase
+                  || !['fixed','sticky'].includes(getComputedStyle(legend.parentElement).position))
+                fx.push('Expected exactly one full sticky FX sentence');
+              const view = document.documentElement.dataset.view === 'story' ? '.pv' : 'main';
+              const labels = document.querySelectorAll(
+                view + ' th, ' + view + ' .metric h3, ' + view + ' .pv-series, '
+                + view + ' .pv-lag-panel h3, ' + view + ' [role="img"]'
+              );
+              for (const label of labels) {
+                if (!label.getClientRects().length) continue;
+                const text = label.getAttribute('aria-label') || label.textContent || '';
+                if (text.includes('USD/INR') && !text.includes(compact))
+                  fx.push('Missing compact FX label: ' + text);
+              }
+              if (![...labels].some(n => n.getClientRects().length &&
+                    n.textContent.includes(compact))) fx.push('No visible compact FX labels');
+              const clone = document.body.cloneNode(true);
+              clone.querySelectorAll('[data-chart-data],script,style,[hidden]')
+                .forEach(n => n.remove());
+              const invalidProvenance = [];
+              clone.querySelectorAll('[data-provenance]').forEach(n => {
+                if (Object.hasOwn(provenance, n.dataset.provenance)
+                    && n.textContent === provenance[n.dataset.provenance]) {
+                  n.remove();
+                } else invalidProvenance.push(n.textContent);
+              });
+              clone.querySelectorAll('[data-fact-id]').forEach(n => {
+                const id = n.dataset.factId;
+                const part = n.dataset.factPart;
+                const text = part === 'ci' ? displays[id] : n.textContent;
+                const ref = part && part !== 'ci' ? id + '#' + part : id;
+                n.replaceWith(document.createTextNode('⟦F:' + ref + '⟧' + text + '⟦/F⟧'));
+              });
+              const host = document.createElement('div');
+              host.append(...clone.childNodes);
+              document.body.append(host);
+              const text = host.innerText;
+              host.remove();
+              return {full, fx, text, invalidProvenance};
+            }""",
+                {
+                    "phrase": meta["fx_sign_phrase"],
+                    "provenance": {
+                        key: meta[key] or "Unavailable"
+                        for key in ("facts_sha256", "build_time_ist", "git_commit")
+                    },
+                    "displays": {key: value["display"] for key, value in registry.items()},
                 },
-                "displays": {key: value["display"] for key, value in registry.items()},
-            },
-        )
+            )
+
+        render = inspect()
+        page.get_by_role("button", name="Dashboard", exact=True).click()
+        page.locator(".pv details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
+        overview = inspect()
+        page.locator("#story-data").scroll_into_view_if_needed()
+        if not page.locator(".fx-legend").evaluate(
+            "n => n.getBoundingClientRect().bottom > 0 && n.getBoundingClientRect().top >= 0"
+        ):
+            overview["fx"].append("FX legend scrolled out of view")
+        for name in ("fx", "invalidProvenance"):
+            render[name].extend(overview[name])
+        render["text"] += "\n" + overview["text"]
+        render["full"] += "\n" + overview["full"]
+        mismatches, _, _ = fact_mismatches(page, registry)
         browser_errors = [*requests, *errors, *page.locator(".error-box").all_text_contents()]
     out.mkdir(parents=True, exist_ok=True)
     text = out / "dom_text.md"

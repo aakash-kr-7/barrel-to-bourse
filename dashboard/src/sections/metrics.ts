@@ -4,6 +4,7 @@ import { section } from "../components/section";
 import { chartValue } from "../format/chart";
 import {
   ANNUAL_MESSAGE,
+  FX_LABEL,
   factorPairs,
   indices,
   pairLabel,
@@ -15,7 +16,7 @@ import type { Context } from "./context";
 const levels = [
   { label: "Brent (USD)", key: "brent_usd", unit: "USD/bbl" },
   { label: "Brent (INR)", key: "brent_inr", unit: "INR/bbl" },
-  { label: "USD/INR", key: "usdinr", unit: "INR per USD" },
+  { label: FX_LABEL, key: "usdinr", unit: "INR per USD" },
   { label: "Nifty 50 price index", key: "n50_pri", unit: "index points" },
   { label: "Nifty 500 price index", key: "n500_pri", unit: "index points" },
 ] as const;
@@ -29,7 +30,6 @@ export function renderMetrics(context: Context): HTMLElement {
     "Each bar spans the lowest to highest 60-day correlation since 2016. The shaded part holds the middle 80% of history; the triangle is today. A triangle outside the shaded part means today's relationship is unusual by its own standards.",
   );
   chartData(view.help, "results/q2_kpi.json#pairs");
-  const meta = data["meta.json"];
   // MP-03: the cards show each series' latest native close in every mode. Say so beside them,
   // so a period preset such as COVID 2020 is not read as recomputing them.
   const cardScope = el(
@@ -58,7 +58,6 @@ export function renderMetrics(context: Context): HTMLElement {
           "source",
           "Simple change since 2026-03-30, the last common date of the previous financial year",
         ),
-        key === "usdinr" ? el("p", "source", "Higher = weaker rupee. ", meta.fx_sign_phrase) : null,
       ),
     );
   }
@@ -178,10 +177,7 @@ export function renderMetrics(context: Context): HTMLElement {
             explore,
           ),
         );
-      card.append(
-        el("p", "source", "% move in the index per one percent move in the factor"),
-        x === "usdinr" ? el("p", "source", meta.fx_sign_phrase) : el("span"),
-      );
+      card.append(el("p", "source", "% move in the index per one percent move in the factor"));
       betas.append(card);
     }
   }

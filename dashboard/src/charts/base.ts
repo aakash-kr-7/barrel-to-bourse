@@ -1,3 +1,4 @@
+import { fxLabel } from "../format/fx";
 import { init, use, type EChartsCoreOption } from "echarts/core";
 import { BarChart, CustomChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
 import {
@@ -59,7 +60,8 @@ export interface ChartSpec {
 export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
   const block = el("article", "chart");
   block.id = spec.id;
-  block.append(el("h3", "", spec.title, spec.titleValue ? el("span", "", " (", spec.titleValue, ")") : null));
+  const title = fxLabel(spec.title);
+  block.append(el("h3", "", title, spec.titleValue ? el("span", "", " (", spec.titleValue, ")") : null));
   if (spec.message) block.append(chartData(insufficient(spec.message), spec.source, spec.explore));
   if (spec.options) {
     const plot = chartData(
@@ -69,7 +71,7 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
     );
     if (spec.height) plot.style.height = spec.height + "px";
     plot.setAttribute("role", "img");
-    plot.setAttribute("aria-label", spec.title);
+    plot.setAttribute("aria-label", title);
     block.append(plot);
     const details = chartData(disclosure("Show data table"), spec.source, spec.explore);
     const alternative = el("div", "table-scroll");
@@ -79,7 +81,7 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
       details.firstElementChild?.setAttribute("aria-expanded", String(details.open));
       if (details.open && !alternative.children.length) {
         try {
-          const dataTable = table(spec.title, spec.headers ?? [], spec.rows?.() ?? []);
+          const dataTable = table(title, spec.headers ?? [], spec.rows?.() ?? []);
           alternative.append(dataTable);
         } catch (error) {
           alternative.append(errorBox(error));
@@ -91,7 +93,7 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
     block.append(details);
     const option = {
       animation: false,
-      aria: { enabled: true, label: { description: spec.title } },
+      aria: { enabled: true, label: { description: title } },
       ...spec.options,
     };
     let chart: ReturnType<typeof init> | undefined;

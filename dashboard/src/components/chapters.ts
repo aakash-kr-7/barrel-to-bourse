@@ -3,7 +3,7 @@
 // Takeaways are signed-off readings. Every number in them is a registered fact, bound
 // through `say`; when a fact is absent (for example in the synthetic fixture) the
 // takeaway is left out rather than shown with a gap. No causal verbs (AGENTS.md §9).
-import { FactLookupError, formatCI, type Facts } from "../format/facts";
+import { FactLookupError, formatCI, readingDisplay, type Facts } from "../format/facts";
 import type { Context } from "../sections/context";
 import { el } from "./dom";
 
@@ -36,7 +36,7 @@ export function say(facts: Facts, template: string, tag: "p" | "span" = "p"): HT
     } else if (part) {
       span.textContent = facts.partDisplay(id, part);
       span.dataset.factPart = part;
-    } else span.textContent = facts.display(id);
+    } else span.textContent = readingDisplay(facts.display(id));
     node.append(span);
     last = match.index! + whole.length;
   }

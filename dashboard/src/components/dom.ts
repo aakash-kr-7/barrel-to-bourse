@@ -1,4 +1,12 @@
-import { Facts, FactLookupError, formatCI, parseSentinels, renderSegments } from "../format/facts";
+import {
+  Facts,
+  FactLookupError,
+  formatCI,
+  parseSentinels,
+  readingDisplay,
+  renderSegments,
+} from "../format/facts";
+import { labelHeader } from "../format/fx";
 import type { Action, Estimate } from "../types/contract";
 
 export type Child = Node | string | null;
@@ -26,9 +34,16 @@ export function fact(facts: Facts, id: string | null | undefined, interval = fal
   const entry = facts.get(id);
   const display = interval ? formatCI(entry) : entry.display;
   if (display === null) return el("span", "", "—");
-  const node = el("span", "fact", interval ? "95% CI " + display : display);
+  const node = el("span", "fact", interval ? "95% CI " + display : readingDisplay(display));
   node.dataset.factId = id;
   if (interval) node.dataset.factPart = "ci";
+  return node;
+}
+
+export function factPart(facts: Facts, id: string, part: string): HTMLElement {
+  const node = el("span", "fact", facts.partDisplay(id, part));
+  node.dataset.factId = id;
+  node.dataset.factPart = part;
   return node;
 }
 
@@ -55,6 +70,7 @@ export function table(
   for (const label of headers) {
     const th = el("th", "", label);
     th.scope = "col";
+    labelHeader(th);
     head.append(th);
   }
   element.append(el("thead", "", head));
@@ -65,6 +81,7 @@ export function table(
       if (index === 0) {
         const th = el("th", "", cell);
         th.scope = "row";
+        labelHeader(th);
         tr.append(th);
       } else tr.append(el("td", "", cell));
     }

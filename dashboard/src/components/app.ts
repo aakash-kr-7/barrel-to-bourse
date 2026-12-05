@@ -79,7 +79,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   const context = (): Context => ({ data, facts, filters, explore, selection });
   document.querySelector(".skip-link")?.addEventListener("click", (event) => {
     event.preventDefault();
-    const opening = storyOn && storyView?.node.querySelector<HTMLElement>(".pv-title");
+    const opening = storyOn && storyView?.node.querySelector<HTMLElement>("h1");
     if (opening) {
       opening.tabIndex = -1;
       opening.focus();
@@ -104,6 +104,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   main.tabIndex = -1;
   const nav = chapterNav(navigate);
   const layout = el("div", "layout", nav.node, main);
+  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
   root.append(bar.node, notice, layout);
   const nodes = sections.map((entry) => {
     const slot = el("div", "section-slot");
@@ -113,8 +114,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   });
   main.append(bar.lens, ...nodes);
 
-  // Story view (D-134): how the conclusion was reached, told from the same signed-off
-  // facts. Built on first use; the detailed view stays the default and is untouched by it.
+  // Build the committee overview on first use. The detailed workspace keeps its own filters.
   let storyView: Story | undefined;
   let storyOn = false;
   const switchDetailed = el("button", "", "Detailed analysis");
@@ -125,13 +125,15 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   viewSwitch.setAttribute("aria-label", "Dashboard view");
   bar.node.querySelector(".appbar__state")?.prepend(viewSwitch);
   function setView(next: boolean, write = true) {
+    // Capture overview scroll before switching the layout above it.
+    if (!next) storyView?.deactivate();
     storyOn = next;
     switchStory.setAttribute("aria-pressed", String(next));
     switchDetailed.setAttribute("aria-pressed", String(!next));
     document.documentElement.dataset.view = next ? "story" : "detailed";
     if (next) {
       if (!storyView) {
-        storyView = buildStory(data, facts, (id) => {
+        storyView = buildStory(context(), (id) => {
           setView(false, false);
           navigate(id);
         });
@@ -139,7 +141,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
       }
       storyView.activate();
     } else {
-      storyView?.deactivate();
       show(activeId);
       if (write) scrollTo({ top: 0 });
     }

@@ -18,6 +18,9 @@ import {
   type SeriesId,
 } from "../types/contract";
 import type { Filters } from "./mode";
+import { FX_LABEL } from "../format/fx";
+
+export { FX_LABEL } from "../format/fx";
 
 export const ANNUAL_MESSAGE = "Annual figures exist only for the full sample (n = 10 years).";
 export const FY_NEEDS_FULL_RANGE =
@@ -27,7 +30,7 @@ export const SHOCK_NOTE = "Daily shock-type data is unavailable. See Regimes for
 export const seriesLabels: Record<SeriesId, string> = {
   brent_usd: "Brent (USD)",
   brent_inr: "Brent (INR)",
-  usdinr: "USD/INR",
+  usdinr: FX_LABEL,
   n50: "Nifty 50",
   n500: "Nifty 500",
 };

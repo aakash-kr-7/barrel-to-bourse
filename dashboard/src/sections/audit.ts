@@ -2,7 +2,7 @@ import { chartData, disclosure, el, estimate, fact, table } from "../components/
 import { fixedNote, section } from "../components/section";
 import { chartValue } from "../format/chart";
 import { renderMarkdown } from "../format/markdown";
-import { pairLabel } from "../state/selection";
+import { FX_LABEL, pairLabel } from "../state/selection";
 import { source, type Context } from "./context";
 
 function robustnessLabel(label: string): string {
@@ -51,7 +51,7 @@ export function renderAudit(context: Context): HTMLElement {
         "Sources, timestamps and licence notes",
         ["Series", "Publisher", "Source ID", "Time", "Unit", "Licence", "Reference"],
         meta.sources.map((row) => [
-          row.label,
+          row.series === "usdinr" ? FX_LABEL : row.label,
           chartData(el("span", "", row.publisher), "meta.json#sources"),
           chartData(el("span", "", row.source_id + " · " + row.url), "meta.json#sources"),
           chartData(el("span", "", row.timestamp_note), "meta.json#sources"),
@@ -61,7 +61,6 @@ export function renderAudit(context: Context): HTMLElement {
         ]),
       ),
     ),
-    el("p", "source", meta.fx_sign_phrase),
     el("h3", "", "Native latest dates vs the analytical cutoff"),
     el("p", "", "Analytical cutoff ", fact(facts, meta.cutoff_fact_id)),
     el(
@@ -70,7 +69,7 @@ export function renderAudit(context: Context): HTMLElement {
       table(
         "Native latest dates",
         ["Series", "Latest date"],
-        meta.native_latest.map((row) => [row.label, fact(facts, row.fact_id)]),
+        meta.native_latest.map((row) => [row.label.replace("USD/INR", FX_LABEL), fact(facts, row.fact_id)]),
       ),
     ),
     el("p", "source", provenance(context), " · ", meta.frozen ? "Frozen" : "Unfrozen"),
@@ -251,8 +250,8 @@ export function renderDictionary({ data }: Context): HTMLElement {
       row.column,
       row.file,
       row.unit ?? "—",
-      row.source ?? "—",
-      row.derivation ?? "—",
+      row.source?.replace(data["meta.json"].fx_sign_phrase, FX_LABEL) ?? "—",
+      row.derivation?.replace(data["meta.json"].fx_sign_phrase, FX_LABEL) ?? "—",
       row.timestamp ?? "—",
     ]),
   );
@@ -271,11 +270,6 @@ export function renderDictionary({ data }: Context): HTMLElement {
   });
   grid.append(entries);
   empty.hidden = true;
-  view.body.append(
-    el("label", "control dictionary-search", "Search columns", search),
-    empty,
-    grid,
-    el("p", "source", data["meta.json"].fx_sign_phrase),
-  );
+  view.body.append(el("label", "control dictionary-search", "Search columns", search), empty, grid);
   return view.node;
 }

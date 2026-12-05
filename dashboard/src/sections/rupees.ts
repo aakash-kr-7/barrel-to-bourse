@@ -3,7 +3,7 @@ import { seriesColour, token } from "../charts/theme";
 import { el, estimate, fact, type Child, table } from "../components/dom";
 import { fixedNote, section } from "../components/section";
 import { chartValue } from "../format/chart";
-import { indices, seriesLabels } from "../state/selection";
+import { FX_LABEL, indices, seriesLabels } from "../state/selection";
 import type { Spec } from "../types/contract";
 import { source, type Context } from "./context";
 import { curves, range, whiskers } from "./result-charts";
@@ -11,7 +11,7 @@ import { curves, range, whiskers } from "./result-charts";
 const modelNames: Record<Spec, string> = {
   brent_usd_only: "Brent (USD) only",
   brent_inr_only: "Brent (INR) only",
-  usdinr_only: "USD/INR only",
+  usdinr_only: FX_LABEL + " only",
   two_factor: "Two-factor",
 };
 

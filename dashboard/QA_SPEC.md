@@ -80,7 +80,7 @@ Implemented in `src/crn/verify/parity.py` (replaces the P00 stub in `cli.py` wit
 1. Extract the page text with Playwright in signed-off mode, with all `<details>` open. Wrap every `[data-fact-id]` element's text in the sentinels `⟦F:<id>⟧…⟦/F⟧`, and remove every `[data-chart-data]` subtree (chart data is traceable to its result file, CONTRACT.md §2.5). Write `dom_text.md`.
 2. Run `uv run crn verify numcheck build/qa/dashboard/dom_text.md --facts <facts.json>`. It must pass: every remaining number is a fact or whitelisted (dates, window lengths, lag indices, index names).
 3. **Banned-phrase scan** on the full text, chart data included: no "proves", "causes", "caused by", "drives", "guaranteed", "alpha", "predicts", and none of the banned claims in AGENTS.md invariant 14 (case-insensitive, word boundaries).
-4. **FX phrase:** every section that shows USD/INR contains "USD/INR is INR per 1 USD; a positive return means the rupee weakens." at least once in its visible text or chart source lines.
+4. **FX sign:** each screen view keeps one sticky full-sentence legend. FX chart and table labels carry the compact sign cue. Printed pages repeat the full sentence in the page margin.
 5. **Report:** `domtext.json`.
 
 ## 5. Offline portability: `uv run python dashboard/scripts/offline.py`

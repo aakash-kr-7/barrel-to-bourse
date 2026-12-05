@@ -85,7 +85,5 @@ export function renderCommentary({ data, facts }: Context): HTMLElement {
       "Drafted with AI assistance from fact placeholders only. An automated gate checked every number against facts.json; each change from the checked draft is listed in docs/ai/commentary_edit_diff.md.",
     ),
   );
-  if (view.body.textContent?.includes("USD/INR"))
-    view.body.append(el("p", "source", data["meta.json"].fx_sign_phrase));
   return view.node;
 }

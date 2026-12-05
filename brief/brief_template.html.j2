@@ -65,13 +65,13 @@
 
 <h2>Answer</h2>
 <div class="answer">
-  <p><b>It is the rupee, not crude.</b> For every 1% the rupee weakens, the Nifty 500
-  moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed
+  <p><b>For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}%
+  on the same trading date with Brent in dollars held fixed</b>
   ({{ ci(B) }}, conditional on the fitted model; {{ nobs(B) }} trading days): a descriptive
   association, not a causal estimate. Whole-per-cent days are rare: before 2024, one day in twenty saw the rupee weaken by
   {{ f("protocol.threshold.daily.usdinr.q95") }}% or more. Crude's correlation flips sign
   with the mix of Brent and VIX signs (H3 held).</p>
-  <span class="chip">{% if no_act %}No action; monitor rupee-led stress{% else %}Review: a decision test passed{% endif %}</span>
+  <span class="chip">{% if no_act %}Monitor rupee stress. Keep the equity allocation in place.{% else %}Review: a decision test passed{% endif %}</span>
 </div>
 
 <h2>Evidence</h2>
@@ -124,8 +124,7 @@ and FPIs, was not tested [D-017, D-032].</p>
 
 <footer>
   <b>Data</b> EIA Brent [R-025, R-026] · FBIL and RBI USD/INR [R-028, R-029] · NSE Indices Nifty 50 and
-  Nifty 500 [R-030] · Federal Reserve Board [R-027] · Cboe VIX [R-032]. Licensed data are not
-  redistributed. <b>Facts</b> sha256 {{ facts_sha }}. <b>Package</b> see START_HERE.md.
+  Nifty 500 [R-030] · Federal Reserve Board [R-027] · Cboe VIX [R-032]. USD/INR is INR per 1 USD; a positive return means the rupee weakens. <b>Facts</b> sha256 {{ facts_sha }}. <b>Package</b> see START_HERE.md.
 </footer>
 </body>
 </html>

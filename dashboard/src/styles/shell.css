@@ -1027,3 +1027,23 @@ input[type="date"] {
     break-inside: avoid;
   }
 }
+
+/* D-136: the same persistent definition serves both on-screen views. */
+.fx-legend {
+  margin: 0;
+  padding: 5px var(--shell-pad, 20px);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-2);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+@media print {
+  @page {
+    margin-bottom: 17mm;
+    @bottom-center {
+      content: "USD/INR is INR per 1 USD; a positive return means the rupee weakens.";
+      font: 8pt sans-serif;
+    }
+  }
+}

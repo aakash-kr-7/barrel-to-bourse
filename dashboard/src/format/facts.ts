@@ -60,6 +60,15 @@ export function formatValue(kind: FactKind, v: number | string): string {
 }
 
 /** "[lo, hi]" text for a fact's interval in the fact's own format, or null. */
+export function readingDisplay(value: string): string {
+  return /^-0\.0+%?$/.test(value) ? value.slice(1) : value;
+}
+
+export function roundedBeta(value: number): string {
+  const magnitude = Math.floor(Math.abs(value) * 10 + 0.5);
+  return (magnitude && value < 0 ? "-" : "") + (magnitude / 10).toFixed(1);
+}
+
 export function formatCI(f: Fact): string | null {
   if (f.ci_low === null || f.ci_high === null) return null;
   return `${formatValue(f.kind, f.ci_low)} to ${formatValue(f.kind, f.ci_high)}`;
@@ -88,6 +97,7 @@ export class Facts {
    *  crn.templating.part_display [D-114]. */
   partDisplay(id: string, part: string): string {
     const f = this.get(id);
+    if (part === "round1" && f.kind === "beta" && typeof f.value === "number") return roundedBeta(f.value);
     if (part === "n") {
       if (f.n === null || f.n === undefined) throw new FactLookupError(`fact ${id} has no n`);
       return formatValue("count", f.n);
@@ -134,7 +144,7 @@ export function renderSegments(parent: HTMLElement, segs: Segment[]): void {
       span.className = "fact";
       span.dataset.factId = s.factId;
       if (s.part !== undefined) span.dataset.factPart = s.part;
-      span.textContent = s.text;
+      span.textContent = readingDisplay(s.text);
       parent.append(span);
     } else {
       parent.append(document.createTextNode(s.text));
