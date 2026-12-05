@@ -179,6 +179,33 @@ html[data-view="detailed"] .rail__link {
     flex: none;
     flex-wrap: nowrap;
   }
+  /* On a phone the full filter bar would cover half the screen, so it scrolls with the
+     page; each USD/INR chart label keeps the compact sign wording [D-136, D-143]. */
+  .appbar {
+    position: static;
+  }
+  /* The period and both dates must fit the phone width; the other groups scroll. */
+  .appbar .lens .filters {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .appbar .lens .filter-group--period {
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .appbar .lens .filter-group--period .control {
+    min-width: 0;
+  }
+  .appbar .lens .filter-group--period :is(select, input) {
+    width: 100%;
+    min-width: 0;
+  }
+  .appbar .lens .filters > .filter-group:not(.filter-group--period) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
   .detail-notes {
     grid-template-columns: 1fr;
   }

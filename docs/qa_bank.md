@@ -78,9 +78,10 @@ later index and Brent prints are kept as native data but not analysed [D-031, D-
 ### 8. How were outliers handled?
 
 **Answer.** Every large move was audited against a second source or a dated event, and
-real shocks were kept. Of {{ f("data.outliers.rows.daily.all") }} flagged rows, only
-{{ f("data.outliers.excluded.daily.all") }} were excluded, both with a recorded reason
-[D-041].
+real shocks were kept. No flagged value was excluded. Of {{ f("data.outliers.rows.daily.all") }}
+flagged rows, {{ f("data.outliers.excluded.daily.all") }} were kept and tagged for review:
+repeated Brent levels that EIA published. That fact counts review-tagged rows, despite
+its ID [D-041, D-143].
 
 **Trap.** Do not say outliers were winsorised in the main results; they were not.
 

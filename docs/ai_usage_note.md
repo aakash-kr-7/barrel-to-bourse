@@ -56,7 +56,10 @@ headline wording and the release.
    reran the frozen code on a clean checkout: every committed decision output
    matched byte for byte. Claude replicated GPT's analytics with its own
    scripts, audited the dashboard and re-checked a random sample of GPT's event
-   verdicts at the primary sources. A GPT mock panel attacks this writing, and
+   verdicts at the primary sources; a second draw of ten further rows, plus the
+   page it could not open earlier, was opened on 5 December 2026: every page that
+   loaded confirmed the date and the event, three with small wording differences
+   recorded in the ledger, and one page blocked automated access [D-144]. A GPT mock panel attacks this writing, and
    Claude checks the final dashboard, before release ([red-team report](redteam_report.md)).
 
 ## How outputs were checked
