@@ -56,7 +56,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const id = viewId(raw);
     return {
       id: destinations.has(id) ? id : "headline",
-      ...readHash(destinations.has(raw) || raw === "story" ? "" : hash, defaults),
+      ...readHash(destinations.has(raw) || ["story", "dashboard"].includes(raw) ? "" : hash, defaults),
     };
   }
   const initial = route(initialHash);
@@ -79,7 +79,11 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   const context = (): Context => ({ data, facts, filters, explore, selection });
   document.querySelector(".skip-link")?.addEventListener("click", (event) => {
     event.preventDefault();
-    focusView(sections[active]!.id);
+    const opening = storyOn && storyView?.node.querySelector<HTMLElement>(".pv-title");
+    if (opening) {
+      opening.tabIndex = -1;
+      opening.focus();
+    } else focusView(sections[active]!.id);
   });
   renderBanners(root, meta);
   const bar = shell(
@@ -113,8 +117,8 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   // facts. Built on first use; the detailed view stays the default and is untouched by it.
   let storyView: Story | undefined;
   let storyOn = false;
-  const switchDetailed = el("button", "", "Detailed");
-  const switchStory = el("button", "", "Story");
+  const switchDetailed = el("button", "", "Detailed analysis");
+  const switchStory = el("button", "", "Dashboard");
   for (const button of [switchDetailed, switchStory]) button.type = "button";
   const viewSwitch = el("div", "view-switch", switchStory, switchDetailed);
   viewSwitch.setAttribute("role", "group");
@@ -127,7 +131,10 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     document.documentElement.dataset.view = next ? "story" : "detailed";
     if (next) {
       if (!storyView) {
-        storyView = buildStory(data, facts, () => setView(false));
+        storyView = buildStory(data, facts, (id) => {
+          setView(false, false);
+          navigate(id);
+        });
         root.append(storyView.node);
       }
       storyView.activate();
@@ -143,7 +150,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
         /* The current page still switches. */
       }
       const url = new URL(location.href);
-      url.hash = next ? "#story" : viewHash(activeId);
+      url.hash = next ? "#dashboard" : viewHash(activeId, true);
       if (url.href !== location.href) history.replaceState(null, "", url.href);
       (next ? switchStory : switchDetailed).focus({ preventScroll: true });
     }
@@ -190,7 +197,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   }
 
   function navigate(id: string) {
-    const hash = viewHash(id);
+    const hash = viewHash(id, true);
     if (location.hash !== hash) {
       const url = new URL(location.href);
       url.hash = hash;
@@ -303,13 +310,13 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   }
   updateTheme();
   show(initial.id, initial.id !== "headline");
-  let remembered = false;
+  let preferOverview = true;
   try {
-    remembered = !initialHash && localStorage.getItem("crn-view") === "story";
+    preferOverview = localStorage.getItem("crn-view") !== "detailed";
   } catch {
     /* No stored preference. */
   }
-  setView(initialHash === "#story" || remembered, false);
+  setView(["#story", "#dashboard"].includes(initialHash) || (!initialHash && preferOverview), false);
   root.addEventListener("click", (event) => {
     if (
       event.defaultPrevented ||
@@ -334,7 +341,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     ).observe(bar.node);
   const renderMs = performance.now() - t0;
   const restore = () => {
-    if (location.hash === "#story") {
+    if (["#story", "#dashboard"].includes(location.hash) || (!location.hash && preferOverview)) {
       if (!storyOn) setView(true, false);
       return;
     }
@@ -345,7 +352,9 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     if (newView) show(input.id, true);
   };
   window.addEventListener("hashchange", restore);
+  let printOverview = false;
   window.addEventListener("beforeprint", () => {
+    printOverview = storyOn;
     if (storyOn) setView(false, false);
     printing = true;
     if (explore) {
@@ -376,6 +385,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     if (dark) updateTheme();
     show(activeId);
     notice.hidden = true;
+    if (printOverview) setView(true, false);
   });
 
   return {

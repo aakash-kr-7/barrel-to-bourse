@@ -57,7 +57,7 @@ export function renderSpread(context: Context): HTMLElement {
           : []),
       ],
       "beta",
-      "Beta",
+      "Beta (% per %)",
       x === "usdinr",
     );
   }
@@ -165,7 +165,7 @@ export function renderSpread(context: Context): HTMLElement {
         },
       ],
       "beta",
-      "Beta",
+      "Beta (% per %)",
       row.factor === "usdinr",
     );
   }

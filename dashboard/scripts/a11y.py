@@ -35,6 +35,11 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         def navigate(chapter: str) -> None:
             page.locator(f'.rail__link[data-target="{chapter}"]').click()
 
+        scan("dashboard_overview")
+        page.get_by_role("button", name="Dark mode").click()
+        scan("dark_dashboard_overview")
+        page.get_by_role("button", name="Dark mode").click()
+        page.get_by_role("button", name="Detailed analysis", exact=True).click()
         chapters = page.locator(".rail__link").evaluate_all(
             "links => links.map(n => n.dataset.target)"
         )

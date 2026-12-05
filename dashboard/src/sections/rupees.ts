@@ -20,8 +20,8 @@ export function renderRupees(context: Context): HTMLElement {
   const view = section(
     "rupees",
     "Is crude priced in rupees a better signal than crude priced in dollars?",
-    "Brent in rupees is Brent in dollars plus the rupee move. We test whether splitting it into its two parts explains equities better.",
-    "If almost all of rupee-priced crude's variation comes from dollar crude, then 'crude in rupees' mostly repeats 'crude in dollars', and the rupee's own signal is diluted.",
+    "The log return on rupee-priced Brent equals the sum of the dollar Brent and USD/INR log returns. The models compare how closely each measure tracks equity returns.",
+    "R² is the fraction of return variance explained in the fitted sample. Adjusted R² accounts for the number of inputs. AIC and BIC compare fit after a penalty for complexity. Lower values favour a model when the sample is the same. Out-of-sample R² measures performance on later observations.",
   );
   view.body.append(fixedNote(explore) ?? el("span"));
   const models = data["results/q5_models.json"];
@@ -82,7 +82,7 @@ export function renderRupees(context: Context): HTMLElement {
       modelGrid,
       context,
       "q5-coefficients-" + y,
-      "HAC coefficient intervals for " + seriesLabels[y],
+      "Estimated sensitivities and 95% confidence intervals for " + seriesLabels[y],
       modelPath,
       rows.flatMap((row) =>
         row.coefs.map((coef) => ({
@@ -102,7 +102,7 @@ export function renderRupees(context: Context): HTMLElement {
         })),
       ),
       "beta",
-      "% per one percent move",
+      "Index return (%) per % factor return",
       true,
     );
   }
@@ -196,7 +196,7 @@ export function renderRupees(context: Context): HTMLElement {
           colour: seriesColour(x),
         })),
       "beta",
-      "Beta",
+      "Index return (%) per % factor return",
       x === "usdinr",
     );
   }

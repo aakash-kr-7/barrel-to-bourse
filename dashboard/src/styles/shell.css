@@ -161,7 +161,6 @@ button:not(:disabled):hover {
 }
 @keyframes band-in {
   from {
-    opacity: 0;
     transform: translateY(-6px);
   }
 }

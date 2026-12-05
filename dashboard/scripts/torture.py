@@ -224,7 +224,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
     with (
         isolated_html(html) as url,
         sync_playwright() as pw,
-        offline_page(pw.chromium, url) as (page, requests, errors),
+        offline_page(pw.chromium, url + "#headline") as (page, requests, errors),
     ):
         page.evaluate("window.__crn.prepare()")
         page.locator(".section-slot").evaluate_all("nodes => nodes.forEach(n => n.hidden = false)")

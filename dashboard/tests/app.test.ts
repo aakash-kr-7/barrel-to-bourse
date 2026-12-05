@@ -165,13 +165,13 @@ test("story view switches on and off and shows only registered fact text", async
   const data = fixture();
   mountApp(document.body, data);
   const [present, detailed] = [...document.querySelectorAll<HTMLButtonElement>(".view-switch button")];
-  expect(present!.textContent).toBe("Story");
-  expect(document.querySelector(".pv")).toBeNull();
+  expect(present!.textContent).toBe("Dashboard");
+  expect(present!.getAttribute("aria-pressed")).toBe("true");
   present!.click();
   const view = document.querySelector<HTMLElement>(".pv")!;
   expect(view.hidden).toBe(false);
   expect(document.documentElement.dataset.view).toBe("story");
-  expect(location.hash).toBe("#story");
+  expect(location.hash).toBe("#dashboard");
   const { Facts, formatCI } = await import("../src/format/facts");
   const facts = new Facts(data["facts.json"]);
   const spans = [...view.querySelectorAll<HTMLElement>("[data-fact-id]")];

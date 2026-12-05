@@ -10,8 +10,8 @@ export function renderRegimes(context: Context): HTMLElement {
   const view = section(
     "regimes",
     "When does the relationship break down?",
-    "The same statistics split by market conditions known on the previous day: crude rising or falling, rupee weakening or strengthening, calm or volatile markets, and the type of crude shock.",
-    "Compare the same pair across the two named states. A hollow dot shows the volatility sensitivity estimate, and squares show the slopes.",
+    "Compare returns across oil trends, currency trends and market volatility. The Brent–VIX comparison uses the later US close and describes conditions retrospectively.",
+    "Compare the same pair across the two named states. A hollow dot marks the correlation adjusted for volatility. A square marks the estimated change in equity return for a one-percent move in the factor.",
   );
   view.body.append(
     el(
@@ -74,7 +74,7 @@ export function renderRegimes(context: Context): HTMLElement {
       path + "#splits",
       keep.map((row) => point(row, "beta")),
       "beta",
-      "Beta",
+      "Beta (% per %)",
       true,
     );
     panel.append(
@@ -89,7 +89,7 @@ export function renderRegimes(context: Context): HTMLElement {
             .filter((row) => splitPair(row.pair)[1] === y)
             .map((row) => [
               pairLabel(row.pair),
-              row.stat === "rho" ? "Correlation" : "Beta",
+              row.stat === "rho" ? "Correlation" : "Beta (% per %)",
               estimate(facts, row.diff, true),
               estimate(facts, row.p),
             ]),
@@ -101,14 +101,14 @@ export function renderRegimes(context: Context): HTMLElement {
   const { h3, h6 } = file;
   view.body.append(
     grid,
-    el("h3", "", "H3 · Demand and supply shock comparison"),
+    el("h3", "", "H3 · Brent and Nifty correlations by Brent–VIX direction"),
     el(
       "p",
       "",
       pairLabel(h3.pair),
-      " · Demand ",
+      " · Opposite directions ",
       estimate(facts, h3.rho_demand, true),
-      " · Supply ",
+      " · Same direction ",
       estimate(facts, h3.rho_supply, true),
       " · Difference ",
       estimate(facts, h3.diff, true),

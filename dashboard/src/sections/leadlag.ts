@@ -15,10 +15,13 @@ const returns = { close_to_close: "Close to close", open_to_close: "Open to clos
 
 export function renderLeadLag(context: Context): HTMLElement {
   const { data, filters, facts, explore, selection } = context;
+  const lagUnit = { daily: "trading days", weekly: "weeks", monthly: "months", annual_fy: "fiscal years" }[
+    filters.freq
+  ];
   const view = section(
     "leadlag",
     "Does crude or the rupee move first, or only at the same time?",
-    "Correlation between today's crude or rupee move and the index move k days later. Positive k: crude or the rupee moves first.",
+    `Compare a crude or currency return with the index return at a different date. Lags are measured in ${lagUnit}. A positive lag puts the factor first.`,
     "Compare bars at each lag against the band. Positive lags put the factor first. Read the overnight and intraday estimates alongside the next-day bar.",
   );
   const output = el("div", "split-grid leadlag-grid");
@@ -160,7 +163,13 @@ export function renderLeadLag(context: Context): HTMLElement {
             },
           }
         : {}),
-      headers: ["Lag", "Correlation", "Observations", "Single-lag low", "Single-lag high"],
+      headers: [
+        `Lag (${lagUnit})`,
+        "Correlation (unitless)",
+        "Observations",
+        "Single-lag low",
+        "Single-lag high",
+      ],
       rows: () =>
         lags.map((row, i) => [
           chartValue("lag", row.k),

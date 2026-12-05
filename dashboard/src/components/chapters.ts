@@ -162,19 +162,19 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "spread",
-    group: "Market evidence",
+    group: "Exposure and stress",
     nav: "Broad market vs large caps",
     scope: "partial",
     takeaway: ({ facts }) =>
       sentences(
         facts,
-        "The broad market and large caps respond alike. The Nifty 500 minus Nifty 50 difference in slope is {q4.beta_diff.daily.n500_minus_n50.usdinr} to the rupee ({q4.beta_diff.daily.n500_minus_n50.usdinr#ci}) and {q4.beta_diff.daily.n500_minus_n50.brent_usd} to crude ({q4.beta_diff.daily.n500_minus_n50.brent_usd#ci}).",
-        "Both intervals include zero: no difference was found, though a small one is not ruled out.",
+        "The estimated difference in sensitivity (Nifty 500 minus Nifty 50, % index return per % factor return) is {q4.beta_diff.daily.n500_minus_n50.usdinr} to the rupee ({q4.beta_diff.daily.n500_minus_n50.usdinr#ci}) and {q4.beta_diff.daily.n500_minus_n50.brent_usd} to crude ({q4.beta_diff.daily.n500_minus_n50.brent_usd#ci}).",
+        "Both intervals include zero. The data leave room for a modest difference in either direction.",
       ),
   },
   {
     id: "rupees",
-    group: "Market evidence",
+    group: "Exposure and stress",
     nav: "Crude and rupee effects",
     scope: "partial",
     takeaway: ({ data, facts }) =>
@@ -188,7 +188,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "regimes",
-    group: "Market evidence",
+    group: "Exposure and stress",
     nav: "Volatility and shocks",
     scope: "index",
     takeaway: ({ facts }) =>
@@ -245,6 +245,23 @@ export function decorate(node: HTMLElement, context: Context): void {
   if (context.explore) scope.dataset.mode = "explore";
   // The rail already names the group. Show filter scope when it matters.
   if (entry.scope !== "fixed") heading?.before(el("div", "chapter-meta", scope));
+  const related: Record<string, [string, string]> = {
+    metrics: ["heatmap", "Compare returns across frequencies"],
+    heatmap: ["rolling", "See how the correlations changed over time"],
+    rolling: ["leadlag", "Examine the timing of market moves"],
+    leadlag: ["rupees", "Compare oil and currency sensitivities"],
+    rupees: ["spread", "Compare broad-market and large-cap exposure"],
+    spread: ["regimes", "Compare exposure across market conditions"],
+    regimes: ["decisions", "Review the tests on unseen data"],
+    decisions: ["commentary", "Open the monitoring playbook"],
+    audit: ["dictionary", "Look up a data field"],
+  };
+  const next = related[entry.id];
+  if (next) {
+    const link = el("a", "pv-evidence", next[1] + " →");
+    link.href = "#" + next[0];
+    node.append(link);
+  }
   const text = entry.takeaway?.(context);
   if (!text) return;
   const box = el(

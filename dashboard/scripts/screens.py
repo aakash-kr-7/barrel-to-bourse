@@ -38,7 +38,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
     expected_events = len(read_json(folder / "events.json")["events"])
     with isolated_html(html) as url, sync_playwright() as pw:
         for width, height in VIEWPORTS:
-            with offline_page(pw.chromium, url, viewport=(width, height)) as (
+            with offline_page(pw.chromium, url + "#headline", viewport=(width, height)) as (
                 page,
                 requests,
                 errors,
