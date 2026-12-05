@@ -237,10 +237,28 @@ def decision_all() -> None:
     decision(phase="holdout", calibrate_only=False)
 
 
-@app.command()
+ai_app = typer.Typer(help="Rebuild verified event context from local evidence.")
+app.add_typer(ai_app, name="ai")
+
+
+@ai_app.callback(invoke_without_command=True)
+def ai_main(ctx: typer.Context) -> None:
+    """Rebuild the events when invoked without a subcommand."""
+    if ctx.invoked_subcommand is None:
+        ai()
+
+
+@ai_app.command("events")
 def ai() -> None:
-    """Run the AI event-intelligence pipeline against cached responses."""
-    _pending("P10")
+    """Rebuild the event log, facts and display set from the session cache."""
+    from crn.ai.events_verify import rebuild
+
+    try:
+        reviewed, displayed = rebuild()
+    except (ValueError, FileNotFoundError) as exc:
+        console.print(f"[red]AI event rebuild failed[/red]: {exc}", highlight=False)
+        raise typer.Exit(1) from exc
+    console.print(f"ai events: {reviewed} reviewed candidates, {displayed} dashboard events")
 
 
 from crn.dashboard_cmd import dashboard_app, dashboard_stage  # noqa: E402 - P04 sub-command
@@ -447,8 +465,8 @@ STAGES: list[tuple[str, Callable[[], None]]] = [
     ("align", align),
     ("analysis", analysis),
     ("decision", decision_all),
-    ("facts", facts_merge),
     ("ai", ai),
+    ("facts", facts_merge),
     ("dashboard", dashboard),
     ("docs", docs),
     ("verify", verify_all),

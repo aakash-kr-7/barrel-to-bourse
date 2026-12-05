@@ -43,7 +43,7 @@ CR_DEF_RE = re.compile(r"^(?:#{2,4}\s+|\s*[-*]\s+\*\*)(CR-P(\d{2})-(\d{2}))\b", 
 PASS_LOG_RE = re.compile(r"^(P\d{2})_[A-Za-z0-9_\-]+\.md$")
 PASS_INDEX_ROW_RE = re.compile(r"^\|[ \t]*(P\d{2})[ \t]*\|(.*)$", re.MULTILINE)
 EXIT_GATE_RE = re.compile(r"^#{1,6}\s.*exit\s+gate", re.IGNORECASE | re.MULTILINE)
-FACT_TOKEN_RE = re.compile(r"\b[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}\b")
+FACT_TOKEN_RE = re.compile(rf"\b{FACT_ID_RE.pattern.removeprefix('^').removesuffix('$')}\b")
 
 
 @dataclass

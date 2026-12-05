@@ -1,2 +1,1 @@
-"""AI event intelligence and number-checked commentary (filled in P10 and P11).
-No live model call happens at dashboard runtime [D-010]."""
+"""Offline event proposal evidence and primary-source verification [D-010, D-105]."""

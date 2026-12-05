@@ -170,3 +170,8 @@ Desktop.ini
 # P06 dashboard QA reports and figures can include restricted result values [D-085]
 /build/qa/dashboard/
 /build/figures/dashboard/
+
+# P08 generated event outputs, rebuilt from the tracked cache and source reviews
+/build/results/events_windows.json
+/build/results/events_anchor_audit.json
+/build/results/events_display.json

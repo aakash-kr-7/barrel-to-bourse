@@ -16,7 +16,7 @@
     },
     "fact_id": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9][a-z0-9_]*){3,4}$"
+      "pattern": "^(?:[a-z][a-z0-9_]*(\\.[a-z0-9][a-z0-9_]*){3,4}|ai\\.events\\.[a-z0-9][a-z0-9_]*)$"
     },
     "nfact_id": {
       "anyOf": [

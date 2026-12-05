@@ -14,6 +14,7 @@ Lifecycle
 ID grammar [D-022]: dotted lowercase,
 ``<question>.<metric>.<frequency>.<pair_or_series>[.<variant>]``,
 e.g. ``q1.corr.daily.brent_usd__n50.pearson``. Pairs join series IDs with ``__``.
+Study-wide event audit facts use ``ai.events.<metric>`` [D-108].
 """
 
 from __future__ import annotations
@@ -31,7 +32,9 @@ from typing import Any
 from crn import paths
 from crn.logging_utils import now_ist_iso
 
-FACT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}$")
+FACT_ID_RE = re.compile(
+    r"^(?:[a-z][a-z0-9_]*(?:\.[a-z0-9][a-z0-9_]*){3,4}|ai\.events\.[a-z0-9][a-z0-9_]*)$"
+)
 PASS_ID_RE = re.compile(r"^P\d{2}$")
 
 KINDS = (
@@ -177,7 +180,8 @@ def validate_id(fact_id: str) -> str:
     if not isinstance(fact_id, str) or not FACT_ID_RE.fullmatch(fact_id):
         raise FactError(
             f"bad fact id {fact_id!r}: expected "
-            "<question>.<metric>.<frequency>.<pair_or_series>[.<variant>] in dotted lowercase"
+            "<question>.<metric>.<frequency>.<pair_or_series>[.<variant>] "
+            "or ai.events.<metric> in dotted lowercase"
         )
     return fact_id
 

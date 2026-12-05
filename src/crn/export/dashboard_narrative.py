@@ -125,10 +125,23 @@ def narrative(store: FactStore, doc_dir: Path = paths.DOCS_DIR) -> Record:
             "verifier": "verified_by",
         }
         with event_file.open(encoding="utf-8", newline="") as handle:
-            event_rows = [
-                [row.get(key, row.get(aliases.get(key, ""), "")) or "" for key in event_fields]
-                for row in csv.DictReader(handle)
-            ]
+            for row in csv.DictReader(handle):
+                if row.get("status") not in {
+                    "accepted",
+                    "modified",
+                    "modified_then_accepted",
+                    "modified-then-accepted",
+                }:
+                    continue
+                item = {
+                    key: row.get(key, row.get(aliases.get(key, ""), "")) or ""
+                    for key in event_fields
+                }
+                item["proposed_title"] = row.get("display_label") or item["proposed_title"]
+                item["verifier"] = item["verifier"].replace(
+                    "GPT 6.2 Sol P08", "GPT session reviewer"
+                )
+                event_rows.append([item[key] for key in event_fields])
     methodology = blocks(
         "The study compares log returns on common trading dates. Equity returns use total-return "
         "indices. The opening-gap analysis uses price indices. "

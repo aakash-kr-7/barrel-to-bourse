@@ -1,0 +1,104 @@
+"""Session transcript parser and cache writer. No provider or network client [D-105]."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+from crn.ai.windows import Window
+from crn.analysis.common import write_json
+
+VERSION = "events_propose_v1"
+CATEGORIES = {
+    "OPEC/supply",
+    "demand/macro",
+    "RBI/FX policy",
+    "Indian fiscal/fuel policy",
+    "geopolitics",
+    "global risk-off",
+    "FPI flows",
+    "other",
+}
+PRIORITY = {"anomaly": 0, "return": 1, "sign": 2}
+
+
+def parse_response(response: str, windows: list[Window]) -> list[dict[str, str]]:
+    """Expand the transcript's compact answer into dated, window-linked claims."""
+    _, separator, rows = response.partition("\n\n")
+    if not separator:
+        raise ValueError("session response is missing its proposal table")
+    proposals: list[dict[str, str]] = []
+    counts: Counter[str] = Counter()
+    for line in rows.splitlines():
+        if not line.strip():
+            continue
+        proposed_date, title, category, mechanism, url = line.split("|")
+        stamp = date.fromisoformat(proposed_date)
+        if (
+            stamp.isoformat() != proposed_date
+            or category not in CATEGORIES
+            or not (title and mechanism)
+        ):
+            raise ValueError(f"invalid proposal: {line}")
+        if url and not url.startswith("https://"):
+            raise ValueError(f"invalid proposed URL: {url}")
+        choices = [
+            row
+            for row in windows
+            if row["start"] <= proposed_date <= row["end"] and counts[row["window_id"]] < 3
+        ]
+        if not choices:
+            raise ValueError(f"no eligible window for {line}")
+        window = min(
+            choices,
+            key=lambda row: (
+                PRIORITY[row["kind"]],
+                abs((stamp - date.fromisoformat(row["center"])).days),
+                row["window_id"],
+            ),
+        )
+        counts[window["window_id"]] += 1
+        proposals.append(
+            {
+                "event_id": f"EV{len(proposals) + 1:03}",
+                "window_id": window["window_id"],
+                "proposed_date": proposed_date,
+                "proposed_title": title,
+                "category": category,
+                "mechanism": mechanism,
+                "proposed_url": url,
+            }
+        )
+    return proposals
+
+
+def freeze_cache(transcript: Path, output: Path) -> None:
+    """Parse a saved response once and write the deterministic rebuild input."""
+    raw = transcript.read_bytes()
+    session = json.loads(raw)
+    request = session["request"]
+    if session["provider"] != "agent-session" or session["prompt_version"] != VERSION:
+        raise ValueError("wrong transcript provider or prompt version")
+    windows: list[Window] = json.loads(request.split("\nWindows (JSON):\n", 1)[1])
+    proposals = parse_response(session["response"], windows)
+    assignments: dict[str, list[str]] = {row["window_id"]: [] for row in windows}
+    for proposal in proposals:
+        assignments[proposal["window_id"]].append(proposal["event_id"])
+    digest = hashlib.sha256(
+        json.dumps([session["model"], session["params"], request], ensure_ascii=False).encode()
+    ).hexdigest()
+    write_json(
+        output,
+        {
+            "provider": session["provider"],
+            "model": session["model"],
+            "prompt_version": VERSION,
+            "request_sha256": digest,
+            "transcript_sha256": hashlib.sha256(raw).hexdigest(),
+            "windows": [{**row, "proposal_ids": assignments[row["window_id"]]} for row in windows],
+            "proposals": proposals,
+        },
+    )

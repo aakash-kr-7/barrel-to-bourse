@@ -78,7 +78,7 @@ COMMON: J = {
         "ndate": {"type": ["string", "null"], "pattern": r"^\d{4}-\d{2}-\d{2}$"},
         "fact_id": {
             "type": "string",
-            "pattern": r"^[a-z][a-z0-9_]*(\.[a-z0-9][a-z0-9_]*){3,4}$",
+            "pattern": r"^(?:[a-z][a-z0-9_]*(\.[a-z0-9][a-z0-9_]*){3,4}|ai\.events\.[a-z0-9][a-z0-9_]*)$",
         },
         "nfact_id": {
             "anyOf": [{"$ref": "#/$defs/fact_id"}, {"type": "null"}],

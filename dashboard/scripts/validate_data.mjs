@@ -10,7 +10,6 @@ import addFormats from "ajv-formats";
 import { SCHEMA_DIR, resolveDataDir } from "./data_dir.mjs";
 
 const SIZE_BUDGET_BYTES = 6 * 1024 * 1024; // CONTRACT.md §5
-const FACT_RE = /^[a-z][a-z0-9_]*(\.[a-z0-9][a-z0-9_]*){3,4}$/;
 const SENTINEL_RE = /⟦F:([^⟧]*)⟧(.*?)⟦\/F⟧/gs;
 
 const dir = process.argv[2] ?? resolveDataDir().dir;
@@ -22,6 +21,8 @@ addFormats(ajv);
 for (const f of readdirSync(SCHEMA_DIR).filter((n) => n.endsWith(".schema.json"))) {
   ajv.addSchema(JSON.parse(readFileSync(join(SCHEMA_DIR, f), "utf8")));
 }
+const factId = ajv.getSchema("https://crn.local/schema/common.schema.json").schema.$defs.fact_id;
+const FACT_RE = new RegExp(factId.pattern);
 const manifest = JSON.parse(readFileSync(join(SCHEMA_DIR, "files.json"), "utf8"));
 
 const data = {};
