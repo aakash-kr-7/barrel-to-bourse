@@ -122,10 +122,10 @@ the latest value's rank in its own history, {{ f("kpi.corr60.pctile.usdinr__n500
 
 ### 13. Why does crude appear to lead equities by a day?
 
-**Answer.** The Brent close for day t is set in London after the NSE close of day t, so
-NSE can only react on t+1. The lag +1 correlation,
-{{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}, is that time-zone gap, confirmed by
-the overnight and intraday split [D-012, D-086].
+**Answer.** Brent for day t is assessed in London after the NSE close of day t. The lag +1
+correlation, {{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}, is consistent with those
+asynchronous clocks, and the overnight and intraday split fits that reading. It does not
+show which market moved first [D-012, D-086].
 
 **Trap.** Do not call lag +1 a lead or a signal.
 
@@ -213,9 +213,10 @@ association changes sign with the type of shock [D-068, D-112].
 
 ### 23. Is that a big number?
 
-**Answer.** It is per one per cent of rupee weakening, and a whole per cent is a rare day
-for the rupee. A typical daily rupee move is a fraction of that, and the associated
-equity move scales down in proportion.
+**Answer.** It is per one per cent of rupee weakening, a rare day: before 2024 only one
+day in twenty saw the rupee weaken by {{ f("protocol.threshold.daily.usdinr.q95") }}% or
+more. A typical move is a fraction of a per cent, and the associated equity move scales
+down in proportion.
 
 **Trap.** Do not present the slope as a typical daily loss.
 
@@ -230,10 +231,10 @@ in the average [D-095].
 
 ### 25. Does the broad market behave differently from large caps?
 
-**Answer.** No. The rupee slope of the Nifty 500 minus the Nifty 50 is
+**Answer.** Not detectably. The rupee slope of the Nifty 500 minus the Nifty 50 is
 {{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}
 ({{ ci("q4.beta_diff.daily.n500_minus_n50.usdinr") }}), an interval that includes zero.
-The two indices moved alike with both crude and the rupee [D-059, D-077].
+That is no detected difference, not proof of equivalence [D-059, D-077].
 
 **Trap.** Do not claim mid-caps are more rupee-sensitive.
 
@@ -277,8 +278,8 @@ was not met, not that crude shocks are harmless [D-061, D-103].
 
 **Answer.** Rupee-led stress: the twenty-session USD/INR return reaching its development
 ninetieth percentile, {{ f("protocol.stress_fx20.daily.usdinr.q90") }}, or a recent crude
-shock in rupees. Watch it alongside the portfolio and stress-test; the tests do not
-support a mechanical trade [D-063, D-112].
+shock in rupees. The risk team checks it daily after the FBIL fixing and reports a trip;
+the committee reviews exposure at its next meeting, with no mechanical trade [D-126].
 
 **Trap.** Do not call the stress state a sell signal.
 
@@ -303,8 +304,8 @@ only the equity-index hedge for a domestic committee [D-017, D-032, R-040].
 ### 33. How was every AI output checked?
 
 **Answer.** No AI wrote a reported number. Events needed a primary source: {{ f(E ~ "accepted") }}
-of {{ f(E ~ "proposed") }} claims held. The commentary passed five code gates and a human
-edit. Every document passes the number check, and each model's work was audited by the
+of {{ f(E ~ "proposed") }} claims held. The commentary passed five code gates, and its
+edited text passed them again. Every document passes the number check, and each model's work was audited by the
 other model family [D-105, D-109, D-116].
 
 **Trap.** Do not say AI "verified itself".
@@ -312,8 +313,8 @@ other model family [D-105, D-109, D-116].
 ### 34. What did AI get wrong?
 
 **Answer.** The error log records each caught mistake, the checker and the consequence if
-missed; for example, links that failed at review were first counted as invented, until
-the re-check opened them. The AI usage note tabulates the most instructive cases.
+missed; for example, two genuine links that failed to open at review were counted under a
+metric named for invented links, until the re-check opened both. The AI usage note tabulates the most instructive cases.
 
 **Trap.** Do not claim the AI made no errors.
 

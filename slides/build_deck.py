@@ -147,7 +147,7 @@ def layout(slide: Slide, index: int, sha: str, as_of: str) -> list[Box]:
     bodies = slide.body[:]
     if slide.figures:
         body_width, figure_x, figure_width = 5.22, 6.02, 6.75
-        if slide.key == "4":
+        if slide.key == "4" and len(slide.figures) == 2:
             slots = [(figure_x, 1.50, 3.9, 4.98), (10.04, 1.50, 2.73, 4.98)]
         else:
             h = 4.92 / len(slide.figures)

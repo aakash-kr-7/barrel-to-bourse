@@ -37,8 +37,9 @@ start there.
 - **Two factors, not crude in rupees.** Brent priced in rupees adds the crude and rupee
   legs with equal weight; they point in opposite directions, so I test them separately.
 - **Three clocks.** FBIL fixes near midday IST, NSE closes at 15:30 IST and Brent is
-  assessed at the London close. Same-date returns are not simultaneous, so the
-  one-day "lead" of crude is a time-zone gap, not a signal.
+  assessed at the London close. Same-date returns are not simultaneous; the one-day
+  "lead" of crude is consistent with these clocks, does not show which market moved
+  first, and is not a signal.
 - **Pre-registration.** Thresholds, tests and the headline rule were frozen and hashed
   before the holdout was read, and the code refuses to read it otherwise.
 - **Associations, never causes.** Every finding is described as an association, and
@@ -99,8 +100,9 @@ uv run crn all
 | `uv run crn decision` | Run the decision tests (development; holdout once unsealed). |
 | `uv run crn facts merge` / `freeze` | Merge and freeze the fact registry. |
 | `uv run crn dashboard export` / `build` | Export the dashboard data and build the single file. |
+| `uv run crn docs deck` / `brief` | Build the committee deck (PPTX and PDF) and the one-page brief PDF. |
 | `uv run crn docs` | Render every document, the brief and the figures, then number-check them. |
-| `uv run crn verify all` | Verification gates: number check, ledgers, return identity, code hash, dashboard parity. |
+| `uv run crn verify all` | Release gates: ledgers, number check (documents, dashboard text, brief and deck PDFs), return identity, dashboard parity and QA, code hash against the holdout seal, replication, fact re-derivation, banned claims, raw-file hashes, one facts hash everywhere, package privacy and the single holdout unseal. Replication needs the holdout opt-in described in `docs/p07_runbook.md`. |
 | `uv run crn package` | Build the private evaluator package. |
 
 ## Tests

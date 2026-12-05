@@ -9,6 +9,13 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
   if (className) element.className = className;
+  // Tables may scroll sideways on narrow screens; a scrolling region must take keyboard
+  // focus to be readable without a mouse (axe scrollable-region-focusable, P12 QA).
+  if (element.classList.contains("table-scroll")) {
+    element.tabIndex = 0;
+    element.setAttribute("role", "region");
+    element.setAttribute("aria-label", "Table, scrolls sideways on narrow screens");
+  }
   element.append(...children.filter((child): child is Node | string => child !== null));
   return element;
 }

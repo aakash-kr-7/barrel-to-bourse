@@ -173,7 +173,10 @@ def fig_n500_vs_n50(store: FactStore, out: Path) -> Path:
         ],
     )
     ax.set_xlabel("Difference in slope, Nifty 500 minus Nifty 50 (paired daily spread)")
-    ax.set_title("The broad market and large caps move alike (95% CI includes zero)", loc="left")
+    ax.set_title(
+        "No detected difference between the broad market and large caps (95% CI includes zero)",
+        loc="left",
+    )
     _source(fig, f"{FX_SIGN} Joint-date bootstrap. Facts q4.beta_diff.daily.*")
     return _save(fig, "n500_vs_n50.png", out)
 
@@ -316,7 +319,7 @@ def fig_leadlag(store: FactStore, out: Path, results_dir: Path | None = None) ->
         ax.set_xlabel("lag k in common sessions: corr(x at t, Nifty 500 at t+k)")
     axes[0].set_ylabel("correlation")
     fig.suptitle(
-        "No usable multi-day lead: lag +1 is the time-zone gap, not a trade",
+        "No usable multi-day lead: lag +1 fits the asynchronous clocks and is not a trade",
         x=0.01,
         ha="left",
         fontsize=12,

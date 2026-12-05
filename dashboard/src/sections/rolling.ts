@@ -122,7 +122,8 @@ export function renderRolling(context: Context): HTMLElement {
               chartValue("correlation", anomaly.peak_value) +
               " · z-score " +
               chartValue("statistic", anomaly.z_score),
-            label: { formatter: "Unusual window" },
+            // At the bottom, so the label never sits under the event pin numbers (P12 QA).
+            label: { formatter: "Unusual window", position: "insideBottom" },
           },
           { xAxis: end },
         ]);
@@ -161,17 +162,27 @@ export function renderRolling(context: Context): HTMLElement {
           ),
         );
     }
+    // Pin numbers a few sessions apart collide (FIX-LOOP-003). Stagger close pins over
+    // three rows; on narrow screens show hairlines only, since the list below names each pin.
+    const narrow = (globalThis.innerWidth ?? 1440) < 700;
+    const rowEnds: number[] = [-Infinity, -Infinity, -Infinity];
+    const gap = Math.max(1, Math.round(dates.length * 0.025));
     const marks = events.flatMap((event, i) => {
       if (!dates.length || event.date < dates[0]! || event.date > dates.at(-1)!) return [];
       const nearest = dates.find((date) => date >= event.date);
+      const at = nearest ? dates.indexOf(nearest) : 0;
+      let level = rowEnds.findIndex((end) => at - end >= gap);
+      if (level < 0) level = rowEnds.indexOf(Math.min(...rowEnds));
+      rowEnds[level] = at;
       return [
         {
           xAxis: nearest,
           name: event.label + " (" + event.date + ") · " + event.category + " · " + event.source_url,
           lineStyle: { color: token("axis"), width: 1 },
           label: {
-            show: true,
+            show: !narrow,
             formatter: String(i + 1),
+            distance: level === 0 ? 5 : -6 - 20 * level,
             backgroundColor: token("surface"),
             color: token("ink"),
             borderColor: token("axis"),

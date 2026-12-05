@@ -76,7 +76,8 @@ export function renderAudit(context: Context): HTMLElement {
     el("p", "source", provenance(context), " · ", meta.frozen ? "Frozen" : "Unfrozen"),
     el("h3", "", "Limitations"),
   );
-  renderMarkdown(root, n.limitations, facts);
+  // Skip the document title, which repeats the "Limitations" heading above (P12 QA).
+  renderMarkdown(root, n.limitations.slice(n.limitations[0]?.type === "h" ? 1 : 0), facts);
   const calendar = disclosure(
     "Calendar audit",
     el(

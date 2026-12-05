@@ -46,6 +46,8 @@ export interface ChartSpec {
   rows?: () => Child[][];
   explore?: boolean;
   compact?: boolean;
+  /** Plot height in px when the default is too short for the rows (P12 QA, FIX-LOOP-004). */
+  height?: number;
 }
 
 export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
@@ -59,6 +61,7 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
       spec.source,
       spec.explore,
     );
+    if (spec.height) plot.style.height = spec.height + "px";
     plot.setAttribute("role", "img");
     plot.setAttribute("aria-label", spec.title);
     block.append(plot);

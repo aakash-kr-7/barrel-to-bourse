@@ -44,6 +44,22 @@ export function lineOptions(
   } = {},
 ) {
   const zeroLine = { ...zero(), data: [{ yAxis: 0 }, ...(options.marks ?? [])] };
+  // End labels of several lines can land on top of each other (P12 QA, FIX-LOOP-003):
+  // rank the lines by their last value and spread the labels vertically in that order.
+  const last = (values: (number | null)[]) => {
+    for (let i = values.length - 1; i >= 0; i--) if (values[i] != null) return values[i]!;
+    return null;
+  };
+  const labelled = curves.map((curve, index) => ({ index, end: last(curve.values) }));
+  const ranked = labelled
+    .filter((row) => row.end !== null)
+    .sort((a, b) => (b.end as number) - (a.end as number))
+    .map((row) => row.index);
+  const offsetFor = (index: number): [number, number] => {
+    const rank = ranked.indexOf(index);
+    if (ranked.length < 2 || rank < 0) return [0, 0];
+    return [0, Math.round((rank - (ranked.length - 1) / 2) * 14)];
+  };
   const series = curves.flatMap((curve, index) => {
     const line = {
       type: "line",
@@ -57,6 +73,7 @@ export function lineOptions(
       endLabel: {
         show: true,
         formatter: () => curve.label,
+        offset: offsetFor(index),
         color: token("ink"),
         fontSize: 12,
         width: 88,

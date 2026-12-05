@@ -111,6 +111,10 @@ def render_all(
         for check in (False, True):
             env = make_env(store, check_mode=check, template_dirs=[src_dir, r / "docs"])
             text = env.get_template(name).render(**ctx)
+            if name == "commentary.md" and ctx["facts_sha"]:
+                # The release check compares this stamp with facts.lock.json (P12). It is added
+                # here, not in the template, so the commentary gates see the text unchanged.
+                text = text.rstrip("\n") + f"\n\nFacts sha256 {ctx['facts_sha']}.\n"
             if check:
                 out = cdir / Path(out_rel).name
             else:

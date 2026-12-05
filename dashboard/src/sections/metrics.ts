@@ -42,6 +42,12 @@ export function renderMetrics(context: Context): HTMLElement {
         el("p", "", "Year to date ", fact(facts, "kpi.ytd.cy2026." + key)),
         el("p", "source", "Simple change since 2025-12-31"),
         el("p", "", "Financial year to date ", fact(facts, "kpi.ytd.fy27." + key)),
+        // Base date of the registered FY-to-date facts: the last common date of FY 2025-26 (P11-07).
+        el(
+          "p",
+          "source",
+          "Simple change since 2026-03-30, the last common date of the previous financial year",
+        ),
         key === "usdinr" ? el("p", "source", "Higher = weaker rupee. ", meta.fx_sign_phrase) : null,
       ),
     );

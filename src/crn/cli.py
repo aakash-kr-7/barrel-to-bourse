@@ -663,9 +663,8 @@ def verify_parity(
         raise typer.Exit(1)
 
 
-@verify_app.command("all")
-def verify_all() -> None:
-    """Run every implemented verification gate."""
+def verify_core() -> None:
+    """Gates that need no package or browser QA report: run inside `crn all` [D-127]."""
     verify_ledgers_cmd()
     verify_numcheck(target=None, self_test=True, facts_json=None)
     rendered = paths.BUILD_DIR / "rendered_check"
@@ -675,6 +674,25 @@ def verify_all() -> None:
         console.print("numcheck: no rendered check-mode output yet (implemented in P11)")
     verify_identity()
     verify_parity()
+
+
+@verify_app.command("all")
+def verify_all() -> None:
+    """Run every verification gate, including the release checks [D-127]."""
+    verify_core()
+    from crn.verify.release import run_all as release_checks
+
+    failed = 0
+    for check in release_checks():
+        mark = "[green]ok[/green]" if check.ok else "[red]FAIL[/red]"
+        console.print(f"release: {check.name}: {mark}", highlight=False)
+        for problem in check.problems[:20]:
+            console.print(f"  {problem}", highlight=False, markup=False)
+        failed += not check.ok
+    if failed:
+        console.print(f"[red]verify all: {failed} release check(s) failed[/red]")
+        raise typer.Exit(1)
+    console.print("verify all: every gate passed")
 
 
 # ---------------------------------------------------------------------------------
@@ -692,7 +710,7 @@ STAGES: list[tuple[str, Callable[[], None]]] = [
     ("docs", docs),
     ("dashboard screenshots", dashboard_screens),
     ("deck", docs_deck),
-    ("verify", verify_all),
+    ("verify", verify_core),
     ("brief", docs_brief),
     ("package", package_stage),
 ]

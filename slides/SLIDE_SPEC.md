@@ -54,9 +54,9 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Body:**
   - FBIL fixes USD/INR near midday IST; NSE closes at 15:30 IST; Brent is assessed at the
     London close, after NSE has shut.
-  - So crude seems to lead equities by a day: lag +1 correlation
-    {{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}. That is the time-zone gap, not a
-    signal.
+  - Crude appears to lead equities by a day: lag +1 correlation
+    {{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}, consistent with the asynchronous
+    clocks. It does not show which market moved first, and it is not a signal.
 - **Figure:** `build/figures/static/three_clocks.png`; optional inset
   `build/figures/static/leadlag.png`.
 - **Speaker notes:** this is why every lead-lag claim is read through a clock; no result
@@ -65,11 +65,11 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 ### 3. Finding one: the rupee, not crude
 
-- **Title:** Once the rupee is in the model, crude in dollars adds nothing on an average
-  day.
+- **Title:** Once the rupee is in the model, crude in dollars shows no clear same-day
+  association.
 - **Body:**
   - Rupee slope {{ f(B) }} ({{ ci(B) }}); crude slope {{ f(OIL) }} ({{ ci(OIL) }}), an
-    interval that includes zero.
+    interval that includes zero: a small association either way is not ruled out.
   - The rupee alone explains {{ f("q5.r2.daily.n500_tri.usdinr_only") }} of daily Nifty 500
     variance; crude in dollars alone, {{ f("q5.r2.daily.n500_tri.brent_usd_only") }}.
   - Brent priced in rupees is not the better measure: alone it explains
@@ -88,26 +88,27 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
   - Correlation of crude and the Nifty 500: {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}
     on demand-led days, {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }} on supply-led
     days.
-  - Rupee slope larger on high-volatility days by {{ f("regime.diff.vol.usdinr__n500.beta") }}
+  - Rupee slope more negative on high-volatility days by {{ f("regime.diff.vol.usdinr__n500.beta") }}
     ({{ ci("regime.diff.vol.usdinr__n500.beta") }}).
   - Labels are descriptive buckets from same-day moves, not a real-time classifier.
-- **Figure:** `build/figures/static/shock_type.png` (main);
-  `build/figures/static/vol_regime.png` (small, right).
+- **Figure:** `build/figures/static/shock_type.png`. The volatility-regime figure stays in
+  the dashboard regimes section; a half-width companion was illegible when projected.
 - **Speaker notes:** demand-led oil rallies come with growth; supply shocks come with risk-off;
   averaged together they cancel, which is why "not crude" needs this clause.
 - **Seconds:** 55
 
 ### 5. Finding three: broad market and large caps
 
-- **Title:** The Nifty 500 and the Nifty 50 moved alike with both crude and the rupee.
+- **Title:** The study found no difference between the Nifty 500 and the Nifty 50, though
+  a small one is not ruled out.
 - **Body:**
   - Difference in rupee slope, Nifty 500 minus Nifty 50:
     {{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}
     ({{ ci("q4.beta_diff.daily.n500_minus_n50.usdinr") }}).
-  - So the finding is about Indian equities as a whole, not a mid-cap story.
+  - No detected difference, not proof of equivalence: the finding is not a mid-cap story.
 - **Figure:** `build/figures/static/n500_vs_n50.png`.
-- **Speaker notes:** paired daily spread with a joint-date bootstrap; sector weights differ
-  but the sensitivity does not.
+- **Speaker notes:** paired daily spread with a joint-date bootstrap; sector weights differ,
+  and the interval on the difference includes zero.
 - **Seconds:** 40
 
 ### 6. Live dashboard (cue slide)
@@ -148,10 +149,11 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Body:**
   - Events: {{ f(E ~ "proposed") }} proposed, {{ f(E ~ "accepted") }} confirmed at primary
     sources, {{ f(E ~ "displayed") }} shown as coincident with moves.
-  - Commentary: the model wrote fact tokens only; five code gates, then a human edit.
+  - Commentary: the model wrote fact tokens only; five code gates, rechecked after every edit.
   - Cross-checks: each model family audited the other's work; every committed decision
     output replicated.
-- **Figure:** `build/figures/dashboard/1440_commentary.png`.
+- **Figure:** none. A full-page screenshot of the commentary panel is illegible when
+  projected; the live dashboard (slide 6) shows it.
 - **Speaker notes:** one caught error as an example (failed links first counted as
   invented); the full table is in the AI usage note.
 - **Seconds:** 60
@@ -161,12 +163,12 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Title:** Trust the direction, not a trade: few episodes, three clocks and a new policy
   stance limit what this shows.
 - **Body:**
-  - Association, not cause; risk-off flows move both.
+  - Association, not cause; global risk-off may move both.
   - Few shock episodes on unseen data; low power.
   - RBI raised rates on 4 December 2026, after the data end.
-  - Domestic committee: hedge equity beta with Nifty derivatives, read the rupee as a
-    signal. Foreign investor: a currency hedge is a separate, eligible decision (SEBI rule
-    of 5 November 2026).
+  - Domestic committee: read the rupee as a signal; the hedge test proxied Nifty futures with
+    no basis, carry or margin. Foreign investor: a currency hedge is a separate, untested
+    decision (SEBI rule of 5 November 2026).
 - **Figure:** none; a two-column table, domestic against foreign investor.
 - **Speaker notes:** say what would reverse the recommendation: a new registered test on
   fresh data that clears the gate.
@@ -181,7 +183,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
     changes sign with the type of shock.
   - The tests set before unseen data do not support a hedge or a rebalance.
   - Monitor: twenty-session rupee weakness at its development ninetieth percentile
-    ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}).
+    ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}); the risk team checks it daily and
+    the committee reviews a trip at its next meeting.
 - **Figure:** none.
 - **Speaker notes:** close on the action; invite questions.
 - **Seconds:** 30
@@ -192,13 +195,13 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** Every series comes from its original publisher, and every dropped date has a
   recorded reason.
-- **Body:** sources with research IDs (EIA Brent [R-025, R-026]; RBI and FBIL USD/INR
-  [R-028, R-029]; NSE Indices [R-030]; Federal Reserve Board [R-027]; Cboe VIX [R-032]);
+- **Body:** Sources, with research IDs: EIA Brent [R-025, R-026]; RBI and FBIL USD/INR
+  [R-028, R-029]; NSE Indices [R-030]; Federal Reserve Board [R-027]; Cboe VIX [R-032].
   {{ f("data.calendar.rows.daily.excluded") }} calendar rows excluded with reasons;
   {{ f("data.panel.rows.daily.in_sample") }} common trading days analysed; cutoff
   {{ f("data.analytical_cutoff.daily.core") }}.
-- **Figure:** `build/figures/dashboard/1440_audit.png`; `build/figures/fx_splice_returns.png`
-  for the RBI-to-FBIL splice.
+- **Figure:** `build/figures/fx_splice_returns.png` for the RBI-to-FBIL splice. The calendar
+  audit table is in the dashboard audit drawer.
 
 ### A2. Methods
 
@@ -223,5 +226,5 @@ Each backup slide takes its title and text from the numbered answer in
 | B5 | Did the tests have power? | 29 | `build/figures/static/conditional_loss.png` |
 | B6 | What if we are a foreign investor? | 32 | none |
 | B7 | What about the RBI rate rise? | 31 | none |
-| B8 | How was the AI checked? | 33, 35 | `build/figures/dashboard/1440_commentary.png` |
+| B8 | How was the AI checked? | 33, 35 | none |
 | B9 | What would reverse the recommendation? | 28 | `build/figures/static/decision_tests.png` |

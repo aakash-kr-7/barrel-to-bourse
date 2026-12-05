@@ -1,12 +1,60 @@
 import type { CustomSeriesOption } from "echarts/charts";
 import { renderChart } from "../charts/base";
 import { seriesColour, token } from "../charts/theme";
-import { actionChip, chartData, disclosure, el, estimate, fact, table } from "../components/dom";
+import { actionChip, chartData, disclosure, el, estimate, fact, table, type Child } from "../components/dom";
+import type { Facts } from "../format/facts";
+import type { Estimate } from "../types/contract";
 import { fixedNote, section } from "../components/section";
 import { chartValue } from "../format/chart";
 import { seriesLabels } from "../state/selection";
 import { source, type Context } from "./context";
 import { curves, whiskers } from "./result-charts";
+
+// Reader names for the frozen strategy codes [D-063] (P12 QA: the letters were unexplained).
+const STRATEGY: Record<string, string> = {
+  U: "Unhedged (U)",
+  S: "Static (S)",
+  B: "Full beta (B)",
+  C: "Stress-switched (C)",
+};
+const SHORT: Record<string, string> = { U: "Unhedged", S: "Static", B: "Full beta", C: "Switched" };
+const METRIC: Record<string, string> = {
+  cvar5: "Tail loss",
+  ann_vol: "Volatility",
+};
+const COMPARISON: Record<string, string> = {
+  "C-S": "vs static",
+  "C-U": "vs unhedged",
+};
+
+const REPLAY_VALUE: Record<string, string> = {
+  brent_close: "Trigger size, Brent in rupees:",
+  nse_open: "Modelled next-week loss probability:",
+};
+
+type HedgeKey = "ann_vol" | "cvar5" | "max_dd" | "cost_drag" | "turnover" | "avg_notional";
+const HEDGE_COLUMNS: [HedgeKey, string][] = [
+  ["ann_vol", "Annualised volatility, % a year"],
+  ["cvar5", "Five-day tail loss, % of NAV"],
+  ["max_dd", "Maximum drawdown"],
+  ["cost_drag", "Cost drag, % of NAV a year"],
+  ["turnover", "Turnover, times a year"],
+  ["avg_notional", "Average notional, × NAV"],
+];
+
+function hedgeColumns(
+  rows: readonly ({ strategy: string } & Record<HedgeKey, Estimate>)[],
+  facts: Facts,
+): [string[], Child[][]] {
+  const keep = HEDGE_COLUMNS.filter(([key]) => rows.some((row) => row[key].fact_id));
+  return [
+    ["Strategy", ...keep.map(([, label]) => label)],
+    rows.map((row) => [
+      STRATEGY[row.strategy] ?? row.strategy,
+      ...keep.map(([key]) => estimate(facts, row[key])),
+    ]),
+  ];
+}
 
 function pending(root: HTMLElement, title: string, message: string | null): void {
   root.append(
@@ -136,7 +184,7 @@ export function renderDecisions(context: Context): HTMLElement {
         "table-scroll",
         table(
           "Gate conditions",
-          ["Condition", "Threshold", "Value", "Outcome"],
+          ["Condition", "Threshold", "Value", "Result"],
           shock.gate.map((row) => [
             row.label,
             chartData(el("span", "", row.threshold_text), shockPath + "#gate"),
@@ -197,44 +245,35 @@ export function renderDecisions(context: Context): HTMLElement {
     hedgePath = "results/decision_hedge.json";
   if (hedge.status === "pending") pending(overview, "Hedge test", hedge._meta.notes);
   else {
-    const panel = el("div", "", el("h3", "", "Equal-notional hedge comparison"));
+    const panel = el("div", "", el("h3", "", "Hedge comparison on unseen data"));
     panel.append(
       el(
         "div",
         "table-scroll",
         table(
           "Hedge metrics",
-          [
-            "Strategy",
-            "Annualised volatility",
-            "Five-day tail loss",
-            "Maximum drawdown",
-            "Cost drag",
-            "Turnover",
-            "Average notional",
-          ],
-          hedge.metrics.map((row) => [
-            row.strategy,
-            ...[row.ann_vol, row.cvar5, row.max_dd, row.cost_drag, row.turnover, row.avg_notional].map(
-              (entry) => estimate(facts, entry),
-            ),
-          ]),
+          // A column is shown only when its metric has registered facts: the real holdout
+          // registers none for drawdown and turnover, so those columns are omitted (P11-07).
+          ...hedgeColumns(hedge.metrics, facts),
         ),
       ),
       el(
         "p",
         "",
-        "Equal-notional comparison: C and S hedge the same amount on average, so any difference comes from timing.",
+        "The switched hedge is on only in rupee-led stress. The static hedge is matched to the switched hedge's average development notional; on unseen data the two averages differ slightly (last column), so timing is not the only difference.",
       ),
     );
     whiskers(
       panel,
       context,
       "hedge-diff",
-      "Hedge differences with bootstrap intervals",
+      "Switched hedge minus each comparator, with bootstrap intervals",
       hedgePath + "#diffs",
       hedge.diffs.map((row) => ({
-        label: row.comparison.replace("-", " − ") + " · " + row.metric.replaceAll("_", " "),
+        label:
+          (METRIC[row.metric] ?? row.metric.replaceAll("_", " ")) +
+          ": " +
+          (COMPARISON[row.comparison] ?? row.comparison),
         value: row.diff.value,
         lo: row.diff.ci_lo,
         hi: row.diff.ci_hi,
@@ -253,7 +292,7 @@ export function renderDecisions(context: Context): HTMLElement {
         hedgePath + "#paths",
         hedge.paths.dates,
         (["U", "S", "C"] as const).map((id, i) => ({
-          label: id,
+          label: SHORT[id]!,
           colour: seriesColour((["n50", "n500", "brent_usd"] as const)[i]!),
           values: hedge.paths[id],
           dashed: id === "S",
@@ -271,7 +310,7 @@ export function renderDecisions(context: Context): HTMLElement {
         hedgePath + "#hedge_ratio",
         hedge.hedge_ratio.months,
         (["S", "B", "C"] as const).map((id, i) => ({
-          label: id,
+          label: SHORT[id]!,
           colour: seriesColour((["n50", "n500", "brent_usd"] as const)[i]!),
           values: hedge.hedge_ratio[id],
           step: true,
@@ -369,18 +408,23 @@ export function renderDecisions(context: Context): HTMLElement {
       panel,
       context,
       "brier-skill",
-      "Incremental Brier skill",
+      "Incremental Brier skill: both intervals include zero",
       modelPath + "#bss",
-      model.bss.map((row) => ({
-        label: row.vs === "vol_only" ? "Versus volatility only" : "Versus climatology",
-        value: row.value.value,
-        lo: row.value.ci_lo,
-        hi: row.value.ci_hi,
-        factId: row.value.fact_id,
-        colour: token("ink"),
-      })),
-      "statistic",
-      "Brier skill",
+      // Scores are a few thousandths, so the axis shows them x 100; at two decimals the raw
+      // scale printed every tick as 0.00 (P12 QA). The data table keeps the registered facts.
+      model.bss.map((row) => {
+        const pct = (v: number | null) => (v === null ? null : 100 * v);
+        return {
+          label: row.vs === "vol_only" ? "Versus volatility only" : "Versus climatology",
+          value: pct(row.value.value),
+          lo: pct(row.value.ci_lo),
+          hi: pct(row.value.ci_hi),
+          factId: row.value.fact_id,
+          colour: token("ink"),
+        };
+      }),
+      "return",
+      "Brier skill score, in % of the reference score",
     );
     panel.append(
       el(
@@ -413,7 +457,18 @@ export function renderDecisions(context: Context): HTMLElement {
               el("span", "", row.label + " · " + row.ts_ist + " · " + row.known),
               replayPath + "#timeline",
             ),
-            row.value.fact_id ? estimate(facts, row.value) : null,
+            // Label each value instead of running it into the sentence (P11-07).
+            row.value.fact_id
+              ? el(
+                  "span",
+                  "",
+                  " ",
+                  REPLAY_VALUE[row.clock] ?? "Value:",
+                  " ",
+                  estimate(facts, row.value),
+                  row.clock === "brent_close" ? " (daily log return, %)." : ".",
+                )
+              : null,
           ),
         ),
       ),

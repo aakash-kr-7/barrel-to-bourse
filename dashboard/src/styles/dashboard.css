@@ -425,7 +425,9 @@ p {
   padding: var(--sp-1) var(--sp-2);
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+  /* Break only words that cannot fit on their own line; narrow tables scroll inside
+     .table-scroll instead of splitting headers mid-word (P11-09, P12 QA). */
+  overflow-wrap: break-word;
 }
 .data-table td .fact {
   font-family: var(--font-mono);
@@ -524,6 +526,11 @@ summary {
   .metric,
   .headline {
     break-inside: avoid;
+  }
+  /* Keep a panel heading with its charts instead of stranding it above an empty box. */
+  .regime-panel > h3,
+  .section h3 {
+    break-after: avoid;
   }
   .plot {
     height: 210px;

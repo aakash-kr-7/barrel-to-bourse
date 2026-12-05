@@ -36,14 +36,17 @@ repository: pandas, SciPy, statsmodels, scikit-learn, python-dateutil, pypdf, xl
 Jinja2 (BSD); NumPy (BSD-3-Clause with bundled permissive components); pandera, Typer,
 Rich, PyYAML, openpyxl, python-pptx, holidays and pdfplumber (MIT); arch (NCSA);
 PyArrow, Requests, exchange-calendars and Playwright (Apache 2.0; Playwright's
-separately downloaded Chromium build is used only to test that the brief prints on one
-page); Matplotlib (its PSF-based licence), as declared in each package's metadata. Development tools (pytest,
+separately downloaded Chromium build prints the brief PDF and runs the offline dashboard
+checks); Matplotlib (its PSF-based licence), as declared in each package's metadata. Development tools (pytest,
 Hypothesis, Ruff, mypy, Jupyter, pre-commit) are not part of any output.
 
 ## Brief, slides and static figures
 
-The brief names IBM Plex Sans first and falls back to system fonts; it embeds no font
-file. The static figures in `build/figures/static/` are drawn with Matplotlib in the
+The brief PDF (`brief.pdf` in the package) embeds subsets of IBM Plex Sans regular,
+semibold and bold, taken from the same OFL-licensed `@fontsource/ibm-plex-sans` package as
+the dashboard; the HTML brief names IBM Plex Sans first and falls back to system fonts.
+The deck (`deck.pptx`, `deck.pdf`) is set in Segoe UI, a Windows system font; the PPTX
+does not embed it, and the PDF carries the font subsets PowerPoint embeds on export. The static figures in `build/figures/static/` are drawn with Matplotlib in the
 dashboard palette, using Segoe UI where installed and DejaVu Sans (Bitstream Vera
 licence) otherwise. The figures show registered estimates and intervals, not row-level
 publisher data.

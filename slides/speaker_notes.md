@@ -34,17 +34,17 @@ at the London close, after our market has shut.
 
 So a same-date return is not a same-moment return. And crude seems to lead Indian
 equities by a day: the lag +1 correlation is
-{{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}. That is simply the time-zone gap.
-NSE sees Brent's day the next morning.
+{{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}. That pattern is consistent with the
+clocks: Brent's day ends after ours. It does not tell us which market moved first.
 
 I do not claim it as a signal. I have no timestamped evidence that the public Brent price
 was out before the next NSE open, so nothing here is a trade at the open.
 
 ## 3. Finding one: the rupee, not crude (2:00–3:00)
 
-The first finding. Put crude in dollars and the rupee in the same model, and crude adds
-nothing on an average day. Its slope is {{ f(OIL) }}, with an interval that includes
-zero. The rupee's slope is {{ f(B) }}.
+The first finding. Put crude in dollars and the rupee in the same model, and crude shows
+no clear same-day association. Its slope is {{ f(OIL) }}, with an interval that includes
+zero, so a small association either way is not ruled out. The rupee's slope is {{ f(B) }}.
 
 On its own, the rupee explains {{ f("q5.r2.daily.n500_tri.usdinr_only") }} of daily
 Nifty 500 variance. Crude in dollars explains {{ f("q5.r2.daily.n500_tri.brent_usd_only") }}.
@@ -74,11 +74,11 @@ high-volatility days.
 
 ## 5. Finding three: broad market and large caps (3:55–4:35)
 
-Third, does the broad market behave differently from large caps? It does not. The
-difference in rupee slope between the Nifty 500 and the Nifty 50 is
+Third, does the broad market behave differently from large caps? We found no difference.
+The difference in rupee slope between the Nifty 500 and the Nifty 50 is
 {{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}, and its interval includes zero.
 
-So this is a finding about Indian equities as a whole, not a mid-cap story.
+That is not proof they are the same, but this is not a mid-cap story.
 
 ## 6. Live dashboard (4:35–6:05)
 
@@ -126,20 +126,22 @@ AI proposed market events for the timeline:
 {{ f(E ~ "displayed") }} shown, and only as coinciding with moves.
 
 AI drafted the committee commentary, but it could only write placeholders for numbers.
-Code checked the draft five ways, and I edited it.
+Code checked the draft five ways. Every edit after that is recorded line by line and
+passed the same checks again, and I reviewed the edits.
 
 And no model checked its own work: each model family audited the other's. The checks
 caught real errors, logged in the AI usage note. No AI wrote a number you see.
 
 ## 9. When not to trust this (8:15–9:10)
 
-Where does this break? It is an association; risk-off flows can move the rupee and
+Where does this break? It is an association; global risk-off may move the rupee and
 equities together. The unseen period had few shock episodes. And the RBI raised rates on
 4 December 2026, after my data end, so I cannot tell you how this behaves under the new
 stance.
 
-If the committee runs a domestic rupee book, hedge equity risk with Nifty derivatives
-and treat the rupee as a signal. A foreign investor has a real currency exposure, so a
+If the committee runs a domestic rupee book, treat the rupee as a signal. Our hedge test
+used a price-index proxy for Nifty futures, with no basis, carry or margin, so it is not
+an executable trade plan. A foreign investor has a real currency exposure, so a
 currency hedge is a separate decision, which I did not test.
 
 What would change my mind is a new, registered test on fresh data that clears the gate.
@@ -150,4 +152,5 @@ To close. It is the rupee, not crude: {{ f(B) }}%, with its interval, descriptiv
 association changes sign with the type of shock. The tests set before the unseen data do
 not support a hedge or a rebalance.
 
-So: no action; monitor rupee-led stress. Thank you. I am happy to take questions.
+So: no action; monitor rupee-led stress. The risk team checks it every trading day, and
+the committee reviews any trip at its next meeting. Thank you. I am happy to take questions.

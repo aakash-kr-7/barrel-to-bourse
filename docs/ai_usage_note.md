@@ -32,7 +32,8 @@ Aakash made every owner decision at four human gates.
    appear on the dashboard, as coincident with a move [D-105, D-106, D-107].
 2. **Number-safe commentary.** An LLM drafted the committee takeaways without
    writing a single digit; numbers enter only as fact tokens, and code checks
-   the draft before a person edits it [D-116].
+   the draft; the edited final text must pass the same checks, and every edit is
+   listed in the edit record [D-116].
 3. **The downside model.** The forecasting option is a regularised logistic
    model of next-week loss risk, validated once on unseen data. It is
    statistical machine learning, not an LLM, and it showed no skill beyond
@@ -66,8 +67,9 @@ Aakash made every owner decision at four human gates.
   pre-registered rule [D-110, D-111].
 - **Primary sources.** Events, regulatory dates and costs rest on grade-A
   records; `crn verify ledgers` fails if a fact cites a weaker source.
-- **Human gates.** Aakash approved the downloads, the frozen protocol, the
-  headline wording and the release, and spot-checks ten event rows.
+- **Human gates.** Aakash approved the downloads, the frozen protocol and the
+  headline wording. The final gate, before submission, is Aakash's review of the
+  commentary edit, a spot-check of ten event rows and the release decision.
 
 ## Measured results
 
@@ -81,7 +83,10 @@ Aakash made every owner decision at four human gates.
   links failed at review time, a supplied-link failure rate of
   {{ f(E ~ "url_hallucination_rate") }} (fact `ai.events.url_hallucination_rate`).
   The re-check opened both and found genuine documents: access failures, not
-  invented links.
+  invented links. Three checks are kept apart: whether a link opened at review
+  (URL access), whether the page supports the claim (source corroboration) and
+  whether a link was made up (invention). No invented link was found; the frozen
+  fact keeps its original ID, and its value counts access failures only.
 - **Cross-check agreement.** The re-check agreed with every verdict it could
   resolve; it disagreed only on the link status of EV019 and EV028, and could
   not open EV032's publisher page, which is in Aakash's spot-check.

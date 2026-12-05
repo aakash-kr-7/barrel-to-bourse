@@ -80,8 +80,13 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     if focused_filters != expected:
                         issues.append("Could not capture all filter focus states")
                     page.locator("#reset").click()
+                    # Lay the charts out at the printable width of A4 landscape (297 mm less
+                    # two 12 mm margins, about 1032 CSS px); charts drawn at the 1440 px
+                    # screen width were clipped on the right in print (P12 QA).
+                    page.set_viewport_size({"width": 1032, "height": height})
                     page.emulate_media(media="print")
                     page.evaluate("window.__crn.prepare(true)")
+                    page.wait_for_timeout(300)
                     page.pdf(
                         path=pdf,
                         format="A4",
@@ -91,6 +96,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     )
                     files.append(pdf)
                     page.emulate_media(media="screen")
+                    page.set_viewport_size({"width": width, "height": height})
                 page.evaluate(
                     "filters => window.__crn.setFilters(filters)",
                     explore_filters(folder),

@@ -400,7 +400,7 @@ def _replay_clocks(
             "brent_close",
             "Brent closes",
             f"{trigger} · European close",
-            "The rupee-priced crude trigger is observable after the NSE close.",
+            "The rupee-priced crude trigger uses the observation-date close, after the NSE close.",
             magnitude,
         ),
     ]
@@ -413,7 +413,8 @@ def _replay_clocks(
                     "nse_open",
                     "NSE opens",
                     f"{next_date} · 09:15 IST",
-                    "First eligible execution for the registered trigger.",
+                    "First native session of the modelled outcome window. The study has no "
+                    "timestamped evidence that the Brent print was public before this open.",
                     blank,
                 ),
                 (

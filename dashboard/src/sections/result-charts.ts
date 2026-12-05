@@ -32,6 +32,8 @@ export function whiskers(
     title,
     source: file,
     caption: source(context, file, fx),
+    // About 44 px per row keeps three-line category labels apart (P12 QA, FIX-LOOP-004).
+    ...(marks.length >= 5 ? { height: Math.max(260, 70 + marks.length * 44) } : {}),
     ...(marks.some((row) => row.value !== null)
       ? { options: whiskerOptions(marks, units, kind) }
       : { message: UNAVAILABLE }),

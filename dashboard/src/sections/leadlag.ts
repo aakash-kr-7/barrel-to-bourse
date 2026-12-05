@@ -10,7 +10,7 @@ import type { FactorId, IndexId, PairId } from "../types/contract";
 import { source, type Context } from "./context";
 
 const THREE_CLOCKS =
-  "Why +1 day? Nifty closes at 15:30 IST. Brent's daily price is set at the London close, after Nifty has shut, and FBIL fixes USD/INR at about 12:00 IST. So crude news from day t can only reach Nifty on day t+1, mostly at the open. This is a timing effect, not a tradable lead (see the overnight/intraday panel).";
+  "Why +1 day? Nifty closes at 15:30 IST, Brent is assessed at the London close after Nifty has shut, and FBIL fixes USD/INR around midday IST. A correlation at +1 day is consistent with these different clocks; it does not show which market moved first. It is not a tradable lead: the study has no timestamped evidence of when the public Brent price reaches Indian traders (see the overnight/intraday panel).";
 const returns = { close_to_close: "Close to close", open_to_close: "Open to close" } as const;
 
 export function renderLeadLag(context: Context): HTMLElement {
@@ -196,11 +196,22 @@ export function renderLeadLag(context: Context): HTMLElement {
       el(
         "p",
         "source",
-        explore ? "Family-wise band shown only for the full sample." : "Single-lag band (for reference only)",
+        explore
+          ? "Family-wise band shown only for the full sample."
+          : "Dotted lines: single-lag band, for reference only.",
       ),
     );
     if (!explore && band !== undefined)
-      left.append(chartData(el("p", "source", "Family-wise 95% band (all lags tested together)"), path));
+      left.append(
+        chartData(
+          el(
+            "p",
+            "source",
+            "Shaded area: family-wise 95% band, all lags tested together. Bars marked * fall outside it.",
+          ),
+          path,
+        ),
+      );
     output.append(left);
     const tzPath = "results/q3_tz_split.json#rows";
     const rows = data["results/q3_tz_split.json"].rows.filter(
@@ -219,7 +230,7 @@ export function renderLeadLag(context: Context): HTMLElement {
       title: "Where does the next-day move happen?",
       source: tzPath,
       caption:
-        source(context, tzPath, true) +
+        source(context, tzPath, true).replace(/\.$/, "") +
         ". Overnight = previous close to today's open; intraday = open to close.",
       ...(rows.length ? { options: whiskerOptions(whiskers, "Beta", "beta") } : { message: UNAVAILABLE }),
       headers: ["Factor and timing", "Beta", "HAC interval", "Observations"],
