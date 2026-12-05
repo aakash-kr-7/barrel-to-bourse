@@ -306,9 +306,11 @@ only the equity-index hedge for a domestic committee [D-017, D-032, R-040].
 **Answer.** No AI wrote a reported number. Events needed a primary source: {{ f(E ~ "accepted") }}
 of {{ f(E ~ "proposed") }} claims held. The commentary passed five code gates, and its
 edited text passed them again. Every document passes the number check, and each model's work was audited by the
-other model family [D-105, D-109, D-116].
+other model family [D-105, D-109, D-116]. I also read the commentary and
+event log myself.
 
-**Trap.** Do not say AI "verified itself".
+**Trap.** Do not say AI "verified itself", and do not describe my review as a logged
+per-row audit: the ledger holds my gate decisions, not a line-by-line review record.
 
 ### 34. What did AI get wrong?
 
@@ -343,13 +345,15 @@ Aakash signed off the wording [D-068, D-110, D-112].
 
 **Trap.** Do not imply the wording was chosen for impact.
 
-### 38. Which AI tools were used?
+### 38. Which AI tools were used, and what did you decide yourself?
 
-**Answer.** Source research, coding and checking assistants, and two offline LLM sessions
-whose transcripts ship with the package. The AI usage note lists each tool, its role and
-the checks on it.
+**Answer.** Coding, checking and source-research assistants, plus two offline LLM sessions
+whose transcripts ship with the package; the AI usage note lists each. I chose the question,
+wrote the rules, directed every stage and made the gate decisions. Within a stage the tool
+made many detailed choices; the decision ledger names who made each one.
 
-**Trap.** Do not understate the AI's role in writing the code.
+**Trap.** Do not understate the AI's role in writing the code, and do not claim a ledger
+decision as mine when it names a tool.
 
 ## Product
 
@@ -363,11 +367,12 @@ is no live data, which the study does not need [D-009, D-079].
 
 ### 40. What is explore mode?
 
-**Answer.** Changing the period or frequency recomputes figures in the browser and labels
-the view as exploratory. The signed-off view, the one tied to the registry, returns with
-one click [D-081, D-083].
+**Answer.** Changing the period or frequency recomputes correlations and slopes in the
+browser and labels the view as exploratory. The latest-level cards stay fixed: in the COVID
+preset they still show the latest published values, and a label beside them says so. The
+signed-off view returns with one click [D-081, D-083].
 
-**Trap.** Do not quote an explore-mode number as a finding.
+**Trap.** Do not quote an explore-mode number as a finding, or a fixed card as recomputed.
 
 ### 41. How does someone rebuild everything?
 

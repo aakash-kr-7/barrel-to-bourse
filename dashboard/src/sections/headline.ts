@@ -3,9 +3,11 @@
 // is signed-off and never changes with the filters. A first-time reader should be able to
 // state the finding, the action and where the evidence is from this block alone.
 import { seriesColour } from "../charts/theme";
+import { say } from "../components/chapters";
 import { actionChip, chartData, el, fact, prose } from "../components/dom";
 import { forest, type ForestRow } from "../components/forest";
 import { section } from "../components/section";
+import { FactLookupError } from "../format/facts";
 import { seriesLabels } from "../state/selection";
 import type { Context } from "./context";
 import { verdicts, verdictText } from "./verdicts";
@@ -85,6 +87,36 @@ function whyChart(context: Context): HTMLElement | null {
   );
 }
 
+// MP-01: one dated, point-in-time walk through the monitoring rule. The stress state is
+// "twenty-session USD/INR return at or above its threshold, OR a Brent-INR shock on any of
+// the last five aligned sessions" [D-063]. At the FBIL fixing the FX leg is known; the crude
+// leg waits for EIA's London-close Brent prints. Checked on the aligned daily panel: on
+// 2026-11-27 the FX leg was below its threshold and the 2026-11-25 Brent-INR return was
+// above its shock threshold, so the state for 25 to 27 November reads on.
+const MONITOR_DAY = [
+  "At the FBIL fixing on 27 November 2026 (published near 13:00 IST), the twenty-session USD/INR return was below its {protocol.stress_fx20.daily.usdinr.q90}% threshold: the FX leg was off.",
+  "The crude leg needs EIA's London-close Brent for each of the last five sessions, and those prints arrive after the NSE close, sometimes days later. Until all are in, the crude leg is pending and the report carries the last state with both legs complete.",
+  "Once the 25 November print was in, Brent in rupees had risen {protocol.threshold.daily.brent_inr.q95}% or more that day, so the combined state for 25 November to 27 November reads on.",
+  "The risk team reports “FX off, crude on” to the committee, which reviews exposure at its next meeting. Nothing is traded: after such shocks, next-week loss risk changed by {decision.holdout.shock_rd.n500.primary} ({decision.holdout.shock_rd.n500.primary#ci}), an interval that spans harm and benefit.",
+];
+
+function monitorDay(context: Context): HTMLElement | null {
+  try {
+    const body = el("div", "monitor-day__body");
+    for (const line of MONITOR_DAY) body.append(say(context.facts, line));
+    const box = el(
+      "details",
+      "monitor-day",
+      el("summary", "", "How the monitor reads a day: 27 November 2026"),
+      body,
+    );
+    return box;
+  } catch (error) {
+    if (error instanceof FactLookupError) return null;
+    throw error;
+  }
+}
+
 export function renderHeadline(context: Context): HTMLElement {
   const { data, facts } = context;
   const n = data["narrative.json"],
@@ -140,6 +172,7 @@ export function renderHeadline(context: Context): HTMLElement {
     );
   }
   action.append(el("p", "action-card__sub", "Decision tests on unseen 2024–26 data"), tests);
+  if (!pending) action.append(monitorDay(context) ?? el("span"));
   action.append(el("p", "action-card__next", jump("commentary", "Open the monitoring playbook →")));
   const why = pending ? null : whyChart(context);
   view.body.append(el("div", "answer-grid", action, why));

@@ -67,25 +67,25 @@
 <div class="answer">
   <p><b>It is the rupee, not crude.</b> For every 1% the rupee weakens, the Nifty 500
   moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed
-  ({{ ci(B) }}; {{ nobs(B) }} trading days): a descriptive association, not a causal
-  estimate. Whole-per-cent days are rare: before 2024, one day in twenty saw the rupee weaken by
-  {{ f("protocol.threshold.daily.usdinr.q95") }}% or more. Crude's association changes sign
-  with the type of shock.</p>
+  ({{ ci(B) }}, conditional on the fitted model; {{ nobs(B) }} trading days): a descriptive
+  association, not a causal estimate. Whole-per-cent days are rare: before 2024, one day in twenty saw the rupee weaken by
+  {{ f("protocol.threshold.daily.usdinr.q95") }}% or more. Crude's correlation flips sign
+  with the mix of Brent and VIX signs (H3 held).</p>
   <span class="chip">{% if no_act %}No action; monitor rupee-led stress{% else %}Review: a decision test passed{% endif %}</span>
 </div>
 
 <h2>Evidence</h2>
 <ul>
   <li><b>No clear crude signal once the rupee is in.</b> The Brent coefficient is
-  {{ f(OIL) }} ({{ ci(OIL) }}); the interval includes zero, so a small association either
-  way is not ruled out.</li>
+  {{ f(OIL) }} ({{ ci(OIL) }}); the interval includes zero, so a small effect either
+  way is possible.</li>
   <li><b>The rupee link kept its sign in every regime</b> and was stronger (more negative) on high-volatility
   days, by {{ f("regime.diff.vol.usdinr__n500.beta") }} ({{ ci("regime.diff.vol.usdinr__n500.beta") }}).</li>
   <li><b>All three tests fixed before the unseen 2024–26 data failed.</b> After a crude shock
   in rupees, the chance of a next-week return of {{ f("protocol.loss_threshold.h5.n500.outcome") }}
   or worse changed by {{ f(H ~ "shock_rd.n500.primary") }} ({{ ci(H ~ "shock_rd.n500.primary") }},
   spanning harm and benefit); a stress-switched hedge did not beat a static one; the loss model
-  had no skill beyond recent volatility.</li>
+  had no skill over volatility.</li>
 </ul>
 
 <h2>Recommendation</h2>
@@ -96,27 +96,30 @@
   <tr><td>Rupee-led stress state is on</td>
       <td>{% if hedge == 1 %}Hedge while the state is on{% else %}Monitor and stress-test only{% endif %}</td></tr>
   <tr><td>Loss model flags elevated next-week risk</td>
-      <td>{% if skill == 1 %}Use as a review trigger{% else %}Do not use: no skill{% endif %}</td></tr>
+      <td>{% if skill == 1 %}Use as a review trigger{% else %}No analyst work on the flag alone: no skill{% endif %}</td></tr>
 </table>
-<p style="margin-top:1mm"><b>Owner and instrument.</b> The risk team checks the stress state
-each trading day after the FBIL fixing and reports a trip to the committee, which reviews
-exposure and stress tests at its next meeting. No trade is triggered; the tested hedge proxied
-Nifty futures by the Nifty 50 price index, without basis, carry or margin. Currency hedging, a
-separate decision for foreign portfolio investors (SEBI rule, 5 November 2026), was not tested
-[D-017, D-032].</p>
+<p style="margin-top:1mm"><b>Owner and a dated day.</b> After the FBIL fixing (near 13:00 IST)
+the risk team reports the FX leg; the crude leg is pending until EIA Brent is in for the last five
+sessions. On 27 November 2026 the FX leg was off (below {{ f("protocol.stress_fx20.daily.usdinr.q90") }}%);
+the 25 November print, a Brent-INR rise of {{ f("protocol.threshold.daily.brent_inr.q95") }}% or more,
+set the state on through 27 November. Report "FX off, crude on"; the committee reviews exposure;
+no trade. The hedge test used the Nifty 50 price index as a futures proxy (no
+basis, carry or margin); currency hedging, under different SEBI and RBI rules for domestic clients
+and FPIs, was not tested [D-017, D-032].</p>
 
 <h2>When it breaks</h2>
 <ul>
   <li><b>Few episodes.</b> {{ f(H ~ "shock_episodes.n500.primary") }} holdout shock
   episodes; {{ f(H ~ "shock_trig_days_year.n500.y2026") }} of {{ f(H ~ "shock_trig_days.n500.primary") }}
-  trigger days fell in 2026; power to detect a ten-point rise was {{ f("decision.dev.power_at_min_rd.n500.primary") }}.</li>
-  <li><b>Not a cause.</b> Global risk-off may move both the rupee and equities; same-day VIX
-  explains part of the link, not all. Crude moved with equities on demand-led days
-  ({{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}) and against them on supply-led days
-  ({{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}).</li>
-  <li><b>Clocks and data.</b> FBIL fixes near midday IST, NSE closes 15:30, Brent at the London
-  close: same-date is not simultaneous. Brent ends at the last EIA observation
-  ({{ f("data.native_latest.daily.brent_usd") }}). RBI raised rates on 4 December 2026, after the data end.</li>
+  trigger days in 2026; power for a ten-point rise {{ f("decision.dev.power_at_min_rd.n500.primary") }}.</li>
+  <li><b>Not a cause.</b> Risk-off may move both; same-day VIX explains part of the link. Crude's correlation was {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}
+  ({{ ci("h3.corr.daily.brent_usd__n500_tri.demand") }}, n {{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }})
+  when Brent and US-close VIX moved oppositely, {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}
+  ({{ ci("h3.corr.daily.brent_usd__n500_tri.supply") }}, n {{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }})
+  when together: a sign proxy, not an identified shock.</li>
+  <li><b>Clocks and data.</b> NSE closes 15:30 IST; Brent is set at the London close, so
+  same-date is not simultaneous. Brent's last EIA print is
+  {{ f("data.native_latest.daily.brent_usd") }}, before the RBI rate rise of 4 December 2026.</li>
 </ul>
 
 <footer>

@@ -59,3 +59,34 @@ uv run pytest
 evidence, fact registry, dashboard, documents, verification, package) and stops at the
 first failed check. The decision stage reads the sealed holdout only when the environment
 variable `CRN_UNSEAL` carries the sign-off value recorded in `docs/p07_runbook.md`.
+
+**Which checkout matches this package.** The full rebuild needs the repository checkout,
+not only this package. Every number in the package comes from the fact registry with
+facts sha256 19a2f818644a; `build/facts/facts.lock.json` holds the full hash. That
+registry was frozen at the release tag `v1.0-submission`, and the later commits on
+`main` changed the dashboard layout and the documents, not the registry. Check out the
+release tag, or a later commit whose `facts.lock.json` carries the same hash. The
+holdout guard also needs the `protocol-frozen` tag and `build_control/holdout_seal.json`
+from that checkout. Before `crn all`, run `uv run crn data manifest`: it fails if any raw
+file you placed differs from the hash in `data/raw/manifest.csv`. Source publishers
+revise history, so a fresh download may not match the hashes; the manifest names the
+retrieval time of each file.
+
+## Check this package without the licensed raw files
+
+From the root of the extracted package, in PowerShell:
+
+```powershell
+uv sync --frozen
+uv run crn verify numcheck brief.numbers.txt
+uv run crn verify identity
+Set-Location data/final
+Get-Content manifest.sha256 | ForEach-Object { $h, $f = $_ -split '\s+'; if ((Get-FileHash $f -Algorithm SHA256).Hash.ToLower() -ne $h) { "changed: $f" } }
+```
+
+The first check confirms that every number in the brief traces to a registered fact.
+The second recomputes the Brent-in-rupees identity on every row of the shipped daily
+dataset. The third prints nothing when every shipped dataset file matches its recorded
+hash. With the shipped `data/final` tables, a reviewer can also recompute any
+descriptive statistic independently. These checks do not rerun the sealed decision
+tests, which need the raw inputs and the tagged checkout.

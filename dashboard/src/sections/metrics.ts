@@ -30,6 +30,16 @@ export function renderMetrics(context: Context): HTMLElement {
   );
   chartData(view.help, "results/q2_kpi.json#pairs");
   const meta = data["meta.json"];
+  // MP-03: the cards show each series' latest native close in every mode. Say so beside them,
+  // so a period preset such as COVID 2020 is not read as recomputing them.
+  const cardScope = el(
+    "p",
+    "source level-scope",
+    explore
+      ? "Fixed snapshot, not recomputed for your selection: each card shows the series' latest published value and its change this year."
+      : "Fixed snapshot: each card shows the series' latest published value and its change this year. Filters do not change these cards.",
+  );
+  if (explore) cardScope.dataset.mode = "explore";
   const cards = el("div", "level-grid");
   for (const { label, key, unit } of levels) {
     cards.append(
@@ -53,6 +63,8 @@ export function renderMetrics(context: Context): HTMLElement {
     );
   }
   view.body.append(
+    el("h3", "", "Latest levels"),
+    cardScope,
     cards,
     el(
       "h3",

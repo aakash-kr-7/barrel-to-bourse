@@ -269,14 +269,15 @@ main,
     background-color var(--dur-2) var(--ease),
     border-color var(--dur-2) var(--ease);
 }
-.scope-tag[data-mode="explore"]:is([data-scope="filters"], [data-scope="partial"]) {
+.scope-tag[data-mode="explore"]:is([data-scope="filters"], [data-scope="partial"], [data-scope="snapshot"]) {
   background: var(--explore-wash);
   border-color: var(--explore-line);
   color: var(--ink);
   font-weight: 600;
 }
 .chapter[data-scope="filters"]:has(.scope-tag[data-mode="explore"]),
-.chapter[data-scope="partial"]:has(.scope-tag[data-mode="explore"]) {
+.chapter[data-scope="partial"]:has(.scope-tag[data-mode="explore"]),
+.chapter[data-scope="snapshot"]:has(.scope-tag[data-mode="explore"]) {
   border-color: var(--explore-line);
   box-shadow: inset 4px 0 0 var(--explore-bg);
 }

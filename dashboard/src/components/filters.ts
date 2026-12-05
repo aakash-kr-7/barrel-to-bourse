@@ -4,7 +4,7 @@ import type { Meta } from "../types/contract";
 import { PRESETS, resolvePreset } from "../state/presets";
 import { EXPLORE_LABEL, isExplore, type Filters } from "../state/mode";
 import type { PresetId } from "../state/hash";
-import { ANNUAL_MESSAGE } from "../state/selection";
+import { FY_NEEDS_FULL_RANGE } from "../state/selection";
 
 export const frequencyLabels = {
   daily: "Daily",
@@ -79,7 +79,7 @@ export function segments<T extends string>(
         button.setAttribute("aria-checked", String(selected));
         button.disabled = button.dataset.value === unavailable;
         button.tabIndex = (selectedIsEnabled ? selected : index === fallback) ? 0 : -1;
-        if (button.disabled) button.title = ANNUAL_MESSAGE;
+        if (button.disabled) button.title = FY_NEEDS_FULL_RANGE;
       }
     },
   };
@@ -256,7 +256,8 @@ export function shell(
         : "";
       start.input.value = state.start;
       end.input.value = state.end;
-      freq.update(state.freq, active && state.freq !== "annual_fy" ? "annual_fy" : undefined);
+      const customRange = state.start !== defaults.start || state.end !== defaults.end;
+      freq.update(state.freq, customRange && state.freq !== "annual_fy" ? "annual_fy" : undefined);
       crude.update(state.crude);
       index.update(state.index);
       resetButton.disabled =

@@ -4,12 +4,12 @@
 {%- set D = "decision.holdout." -%}
 ---
 branch: "A rupee_not_crude"
-sentence: "It is the rupee, not crude. For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed, while crude's association with the market changes sign with the type of shock."
+sentence: "It is the rupee, not crude. For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed, while crude's correlation with the market changed sign between days sorted by the signs of Brent and the US VIX (H3 held; descriptive)."
 key_fact_id: "{{ B }}"
 ci_fact_ids: ["{{ LO }}", "{{ HI }}"]
 action: "NO-ACTION"
-action_sentence: "No action: trigger days were not followed by higher loss risk out of sample. Monitor rupee-led stress; the decision tests do not support a mechanical rebalance."
-confidence_line: "Descriptive association, not a causal estimate: interval {{ f(LO) }}% to {{ f(HI) }}% over {{ f('data.panel.rows.daily.in_sample') }} daily observations."
+action_sentence: "No action. The rupee association above is same-date, not a trading signal. After crude shocks in rupees, next-week loss risk out of sample changed by {{ f(D ~ 'shock_rd.n500.primary') }} ({{ ci(D ~ 'shock_rd.n500.primary') }}), an interval that spans harm and benefit, so it neither supports a trade nor rules out harm. Monitor rupee-led stress; the decision tests do not support a mechanical rebalance."
+confidence_line: "Descriptive association, not a causal estimate: Newey–West interval {{ f(LO) }}% to {{ f(HI) }}% over {{ f('data.panel.rows.daily.in_sample') }} daily observations, conditional on the fitted two-factor model."
 ---
 # Headline
 
@@ -18,16 +18,28 @@ USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 **It is the rupee, not crude.** For every 1% the rupee weakens, the Nifty 500
 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed (the
 ninety-five per cent Newey–West interval runs from {{ f(LO) }}% to {{ f(HI) }}%,
-{{ f('data.panel.rows.daily.in_sample') }} daily observations). This is a descriptive
-association, not a causal estimate. Crude's own
+{{ f('data.panel.rows.daily.in_sample') }} daily observations; the interval is conditional on
+the fitted two-factor model and does not adjust for choosing this headline). This is a
+descriptive association, not a causal estimate. Crude's own
 coefficient in the same model is {{ f('q5.beta.daily.n500_tri.brent_usd_two_factor') }}
-and its interval includes zero. Crude's association with the market
-changes sign with the type of shock: the correlation was
-{{ f('h3.corr.daily.brent_usd__n500_tri.demand') }} on demand-led days and
-{{ f('h3.corr.daily.brent_usd__n500_tri.supply') }} on supply-led days.
+and its interval includes zero. Crude's correlation with the market
+changed sign between two kinds of day, sorted by the signs of Brent and the
+US-close VIX: {{ f('h3.corr.daily.brent_usd__n500_tri.demand') }}
+({{ ci('h3.corr.daily.brent_usd__n500_tri.demand') }}, {{ nobs('h3.corr.daily.brent_usd__n500_tri.demand') }} days)
+when they moved in opposite directions (the demand proxy) and
+{{ f('h3.corr.daily.brent_usd__n500_tri.supply') }}
+({{ ci('h3.corr.daily.brent_usd__n500_tri.supply') }}, {{ nobs('h3.corr.daily.brent_usd__n500_tri.supply') }} days)
+when they moved together (the supply or risk-off proxy). This sign-change
+clause rests on H3, which held on these data (row B below); the frozen branch A
+sentence does not itself test H3. The VIX sign is known only after the US close,
+so the proxy describes past days and does not identify an oil supply shock.
 
 **Action: no action; monitor rupee-led stress.** The decision tests on unseen
-data do not support a mechanical hedge or rebalance.
+data do not support a mechanical hedge or rebalance. After crude shocks in
+rupees, next-week loss risk changed by {{ f(D ~ 'shock_rd.n500.primary') }}
+({{ ci(D ~ 'shock_rd.n500.primary') }}): the interval spans harm and benefit,
+so declining a trade rests on the evidence bar not being met, not on harm being
+ruled out.
 
 ## Where the number comes from
 
@@ -84,8 +96,9 @@ These three tests were fixed before the holdout was read and were run once.
   the close, Brent at the London close). Same-date returns are not simultaneous.
 - "Not crude" means crude's linear same-day coefficient is indistinguishable
   from zero once the rupee is in the model. It does not mean crude never
-  matters: its correlation is positive on demand-led days and negative on
-  supply-led days, and the two cancel on average.
+  matters: its correlation is positive on days when Brent and the VIX move in
+  opposite directions and negative when they move together, and the two cancel
+  on average.
 - The demand and supply labels are descriptive buckets built from same-day
   market moves, not identified shocks.
 - The trigger tests and replay use observation dates. There is no evidence that

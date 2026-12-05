@@ -20,6 +20,8 @@ import {
 import type { Filters } from "./mode";
 
 export const ANNUAL_MESSAGE = "Annual figures exist only for the full sample (n = 10 years).";
+export const FY_NEEDS_FULL_RANGE =
+  "FY needs the full date range. Set the period back to Full sample (or press Reset) to use it.";
 export const UNAVAILABLE = "Not available for this selection";
 export const SHOCK_NOTE = "Daily shock-type data is unavailable. See Regimes for bucket-level results.";
 export const seriesLabels: Record<SeriesId, string> = {

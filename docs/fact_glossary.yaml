@@ -7,6 +7,54 @@
 # INR per 1 USD; a positive return means the rupee weakens.
 
 facts:
+  # --- trace cards for the latest-level and episode facts (MP-07) ---------------------------
+  # Each card names the method decision, the publisher and manifest key, and the exact table
+  # and row that hold the value. Values are not restated here: they come from facts.json.
+  kpi.level.native.usdinr:
+    polish: true
+    shown_in: ["dashboard (metrics)"]
+    meaning: Latest USD/INR reference rate, in rupees per US dollar, on the Market snapshot card.
+    how: >-
+      The last native observation of the USD/INR series, not the last common date [D-031, D-047,
+      D-087]. Table build/results/kpi_levels.parquet, row series == "usdinr", column
+      latest_level.
+    inputs: >-
+      FBIL reference rate; manifest key usdinr_fbil in data/raw/manifest.csv. Row selector:
+      data/interim/usdinr.parquet where date == 2026-11-27. Its source_file, source_row and
+      source_sha256 columns name the FBIL workbook, the USD row of that fixing on the Reference
+      Rates sheet, and the file hash listed in the manifest.
+    code: crn.align.kpi:kpi_levels
+    decisions: "[D-031, D-047, D-087]"
+  kpi.level.native.brent_usd:
+    polish: true
+    shown_in: ["dashboard (metrics)"]
+    meaning: Latest Brent spot price, in USD per barrel, on the Market snapshot card.
+    how: >-
+      The last native EIA observation, which can be later than the common cutoff [D-031,
+      D-047, D-087]. Table build/results/kpi_levels.parquet, row series == "brent_usd", column
+      latest_level.
+    inputs: >-
+      EIA Europe Brent spot price FOB (series RBRTE); manifest key brent_usd in
+      data/raw/manifest.csv. Row selector: data/interim/brent_usd.parquet where date ==
+      2026-12-01. Its source_file, source_row and source_sha256 columns name the EIA workbook,
+      the row on its data sheet, and the file hash listed in the manifest.
+    code: crn.align.kpi:kpi_levels
+    decisions: "[D-031, D-047, D-087]"
+  kpi.level.native_date.n500_pri:
+    polish: true
+    shown_in: ["dashboard (metrics)"]
+    meaning: Date of the latest Nifty 500 price-index close on the Market snapshot card.
+    how: >-
+      The date of the last native NSE observation of the Nifty 500 price index [D-005, D-031,
+      D-087]. Table build/results/kpi_levels.parquet, row series == "n500_pri", column
+      latest_date.
+    inputs: >-
+      NSE Indices historical data, downloaded by hand; manifest key n500_pri in
+      data/raw/manifest.csv. Row selector: data/interim/n500_pri.parquet where date ==
+      2026-12-03. Its source_file, source_row and source_sha256 columns name the NSE file, the
+      row, and the file hash listed in the manifest.
+    code: crn.align.kpi:kpi_levels
+    decisions: "[D-005, D-031, D-087]"
   # --- headline -------------------------------------------------------------------------
   q5.beta.daily.n500_tri.usdinr_two_factor:
     catalog: true
@@ -275,9 +323,20 @@ facts:
   decision.holdout.shock_episodes.n500.primary:
     catalog: true
     polish: true
+    shown_in: ["dashboard (decisions)"]
     meaning: Number of independent trigger episodes in the holdout.
-    how: Trigger days whose outcome windows overlap are chained into one episode.
-    inputs: Holdout trigger days on the native NSE calendar.
+    how: >-
+      Holdout trigger days (Brent-INR daily log return at or above its development
+      ninety-fifth percentile) that are eligible on the native NSE calendar are chained into one
+      episode while consecutive trigger days are no more than four native sessions apart
+      [D-060, D-061, D-073]. Table build/results/decision/holdout/shock_summary.parquet, row
+      trigger == "primary" and index == "n500", column n_episodes.
+    inputs: >-
+      The aligned daily panel (data/final/dataset_daily.parquet, column r_brent_inr) and the
+      native NSE panel (data/final/dataset_daily_native_nse.parquet) for eligibility; raw EIA,
+      RBI/FBIL and NSE files as listed in data/raw/manifest.csv.
+    code: crn.decision.shock_study:cluster_episodes
+    decisions: "[D-060, D-061, D-062, D-073]"
   decision.holdout.shock_trig_days.n500.primary:
     catalog: true
     meaning: Number of holdout days on which the primary trigger fired.

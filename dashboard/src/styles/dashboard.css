@@ -189,6 +189,10 @@ p {
 .small-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.level-scope[data-mode="explore"] {
+  color: var(--ink);
+  font-weight: 600;
+}
 .level-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0;

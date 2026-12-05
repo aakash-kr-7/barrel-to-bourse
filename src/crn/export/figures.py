@@ -125,18 +125,35 @@ def fig_shock_type(store: FactStore, out: Path) -> Path:
         ax,
         store,
         [
-            ("Demand-led days, full sample", "h3.corr.daily.brent_usd__n500_tri.demand", GOOD),
-            ("Supply-led / risk-off, full sample", "h3.corr.daily.brent_usd__n500_tri.supply", BAD),
-            ("Demand-led days, holdout", H + "shocktype_corr_demand.n500_tri.holdout", GOOD),
-            ("Supply-led / risk-off, holdout", H + "shocktype_corr_supply.n500_tri.holdout", BAD),
+            (
+                "Opposite signs (demand), full sample",
+                "h3.corr.daily.brent_usd__n500_tri.demand",
+                GOOD,
+            ),
+            (
+                "Same signs (supply / risk-off), full sample",
+                "h3.corr.daily.brent_usd__n500_tri.supply",
+                BAD,
+            ),
+            (
+                "Opposite signs (demand), holdout",
+                H + "shocktype_corr_demand.n500_tri.holdout",
+                GOOD,
+            ),
+            (
+                "Same signs (supply / risk-off), holdout",
+                H + "shocktype_corr_supply.n500_tri.holdout",
+                BAD,
+            ),
         ],
     )
     ax.set_xlabel("Correlation of Brent-USD and Nifty 500 daily returns")
-    ax.set_title("Crude's association changes sign with the type of shock (95% CI)", loc="left")
+    ax.set_title("Crude's correlation by Brent and VIX sign bucket (95% CI)", loc="left")
     _source(
         fig,
-        "Day labels use same-day oil and VIX moves known only after the NSE close: descriptive "
-        "buckets, not a real-time signal. Facts h3.corr.*, decision.holdout.shocktype_corr_*",
+        "Buckets sort days by the signs of Brent and the US-close VIX, known only after the NSE "
+        "close: a descriptive proxy, not identified oil shocks or a real-time signal. "
+        "Facts h3.corr.*, decision.holdout.shocktype_corr_*",
     )
     return _save(fig, "shock_type.png", out)
 

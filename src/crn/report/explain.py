@@ -637,6 +637,13 @@ def quoted_ids(store: FactStore, root: Path) -> dict[str, set[str]]:
         text = env.get_template(name).render(**ctx)
         for fid in SENTINEL_RE.findall(text):
             shown.setdefault(fid, set()).add(label)
+    # Facts the dashboard reads by a composed ID (the level cards) are not found by the
+    # scan above; the glossary names where they are shown (MP-07).
+    for fid, entry in load_glossary(root / "docs" / "fact_glossary.yaml").items():
+        labels = entry.get("shown_in") or []
+        for label in labels if isinstance(labels, list) else []:
+            if fid in store:
+                shown.setdefault(fid, set()).add(str(label))
     return shown
 
 
@@ -659,8 +666,8 @@ def cards(
                 str(g.get("meaning", c.meaning)),
                 str(g.get("how", c.how)),
                 str(g.get("inputs", c.inputs)),
-                c.code,
-                c.decisions,
+                str(g.get("code", c.code)),
+                str(g.get("decisions", c.decisions)),
                 c.family,
             )
         out.append(c)

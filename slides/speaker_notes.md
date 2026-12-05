@@ -18,8 +18,8 @@ do something about our Indian equity book?
 Here is the answer. It is the rupee, not crude. For every 1% the rupee weakens, the
 Nifty 500 moved {{ f(B) }}% on the same trading date, with an interval from
 {{ ci(B) }}, over {{ nobs(B) }} trading days. That is a descriptive association, not a
-cause. And crude's association changes sign with the type of shock, which I will show
-you.
+cause, and the interval is conditional on that model. And crude's correlation changes sign
+between two kinds of day, which I will show you.
 
 The action is short: no action; monitor rupee-led stress. The tests we set up in advance
 do not support a hedge or a rebalance.
@@ -59,15 +59,18 @@ slope, but its interval still excludes zero.
 
 ## 4. Finding two: crude depends on the shock (3:00–3:55)
 
-So is crude irrelevant? No. Its association changes sign with the type of shock.
+So is crude irrelevant? No. Its correlation changes sign between two kinds of day.
 
-On days that look demand-led, oil up with calm markets, crude and the Nifty 500 had a
-correlation of {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}. On supply-led or
-risk-off days it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}. Averaged
-together, they cancel. That is why "not crude" always needs this clause.
+I sort days by the signs of Brent and the US VIX. When they moved in opposite directions,
+which I call the demand proxy, crude and the Nifty 500 had a correlation of
+{{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}, over
+{{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }} days. When they moved together, the
+supply or risk-off proxy, it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}, over
+{{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }} days. Averaged together, they
+cancel. That clause rests on the pre-registered test H3, which held on these data.
 
-One caution: these labels use the same day's moves, so they describe the past; they are
-not a real-time classifier.
+One caution: the VIX closes in New York, after our market. So these labels describe past
+days; they do not identify an oil supply shock and they are not a real-time classifier.
 
 The rupee link, by contrast, held its sign in every regime, and it was stronger on
 high-volatility days.
@@ -119,7 +122,8 @@ evidence bar was not met.
 
 ## 8. How AI was used, and checked (7:15–8:15)
 
-I used AI throughout, and I want to be precise about how.
+I set the question, the rules and every gate decision. I used AI tools for most of
+the drafting, coding and checking, and I want to be precise about how.
 
 AI proposed market events for the timeline:
 {{ f(E ~ "proposed") }} claims, {{ f(E ~ "accepted") }} confirmed against primary sources,
@@ -127,7 +131,7 @@ AI proposed market events for the timeline:
 
 AI drafted the committee commentary, but it could only write placeholders for numbers.
 Code checked the draft five ways. Every edit after that is recorded line by line and
-passed the same checks again, and I reviewed the edits.
+passed the same checks again. I read those edits myself before this talk.
 
 And no model checked its own work: each model family audited the other's. The checks
 caught real errors, logged in the AI usage note. No AI wrote a number you see.
@@ -152,5 +156,9 @@ To close. It is the rupee, not crude: {{ f(B) }}%, with its interval, descriptiv
 association changes sign with the type of shock. The tests set before the unseen data do
 not support a hedge or a rebalance.
 
-So: no action; monitor rupee-led stress. The risk team checks it every trading day, and
-the committee reviews any trip at its next meeting. Thank you. I am happy to take questions.
+So: no action; monitor rupee-led stress. Here is one real day. On 27 November, at the
+FBIL fixing, the rupee leg was off. The crude leg waits for the London-close Brent prints,
+so it was pending; once the 25 November print came in, it showed a crude shock, and the
+state for those days reads on. The risk team reports "rupee off, crude on", and the
+committee reviews exposure at its next meeting. Nobody trades, because the shock interval
+spans both harm and benefit. Thank you. I am happy to take questions.

@@ -82,19 +82,22 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 ### 4. Finding two: crude depends on the shock
 
-- **Title:** Crude's association changes sign with the type of shock, and the rupee link is
-  stronger in stress.
+- **Title:** Crude's correlation changes sign with the Brent and VIX sign proxy, and the rupee
+  link is stronger in stress.
 - **Body:**
   - Correlation of crude and the Nifty 500: {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}
-    on demand-led days, {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }} on supply-led
-    days.
+    ({{ ci("h3.corr.daily.brent_usd__n500_tri.demand") }}) when Brent and the US VIX moved in
+    opposite directions, {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}
+    ({{ ci("h3.corr.daily.brent_usd__n500_tri.supply") }}) when they moved together (H3 held).
   - Rupee slope more negative on high-volatility days by {{ f("regime.diff.vol.usdinr__n500.beta") }}
     ({{ ci("regime.diff.vol.usdinr__n500.beta") }}).
-  - Labels are descriptive buckets from same-day moves, not a real-time classifier.
+  - Labels are descriptive sign buckets known after the US close, not identified oil shocks
+    and not a real-time classifier.
 - **Figure:** `build/figures/static/shock_type.png`. The volatility-regime figure stays in
   the dashboard regimes section; a half-width companion was illegible when projected.
-- **Speaker notes:** demand-led oil rallies come with growth; supply shocks come with risk-off;
-  averaged together they cancel, which is why "not crude" needs this clause.
+- **Speaker notes:** the two sign buckets have opposite correlations; averaged together they
+  cancel, which is why "not crude" needs this clause. The buckets are a proxy, not a shock
+  identification.
 - **Seconds:** 55
 
 ### 5. Finding three: broad market and large caps
@@ -145,7 +148,7 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 ### 8. How AI was used, and checked
 
-- **Title:** AI proposed and drafted; code and people checked; no AI wrote a number.
+- **Title:** I set the rules; AI proposed and drafted; code checked it and I read it; no AI wrote a number.
 - **Body:**
   - Events: {{ f(E ~ "proposed") }} proposed, {{ f(E ~ "accepted") }} confirmed at primary
     sources, {{ f(E ~ "displayed") }} shown as coincident with moves.

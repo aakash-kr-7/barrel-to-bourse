@@ -7,7 +7,7 @@ import { FactLookupError, formatCI, type Facts } from "../format/facts";
 import type { Context } from "../sections/context";
 import { el } from "./dom";
 
-export type Scope = "fixed" | "filters" | "partial" | "index";
+export type Scope = "fixed" | "filters" | "partial" | "index" | "snapshot";
 
 export interface Chapter {
   id: string;
@@ -120,7 +120,8 @@ export const CHAPTERS: readonly Chapter[] = [
     id: "metrics",
     group: "Market evidence",
     nav: "Market snapshot",
-    scope: "filters",
+    // MP-03: the level cards are fixed native snapshots; only the correlations and slopes follow the filters.
+    scope: "snapshot",
     takeaway: snapshot,
   },
   {
@@ -194,7 +195,7 @@ export const CHAPTERS: readonly Chapter[] = [
       sentences(
         facts,
         "The rupee link is stronger in volatile markets: a slope of {q5.beta.daily.n500_tri.usdinr_two_factor__vol_1} on high-volatility days against {q5.beta.daily.n500_tri.usdinr_two_factor__vol_0} on calm days (difference {regime.diff.vol.usdinr__n500.beta}, {regime.diff.vol.usdinr__n500.beta#ci}).",
-        "Crude's correlation flips sign with the type of shock: {h3.corr.daily.brent_usd__n500_tri.demand} on demand-led days and {h3.corr.daily.brent_usd__n500_tri.supply} on supply-led or risk-off days. Those labels are known only after the close, so they describe the past and cannot trigger a trade.",
+        "Crude's correlation changed sign between two kinds of day, sorted by the signs of Brent and the US-close VIX: {h3.corr.daily.brent_usd__n500_tri.demand} ({h3.corr.daily.brent_usd__n500_tri.demand#ci}, n {h3.corr.daily.brent_usd__n500_tri.demand#n}) when they moved in opposite directions (the demand proxy) and {h3.corr.daily.brent_usd__n500_tri.supply} ({h3.corr.daily.brent_usd__n500_tri.supply#ci}, n {h3.corr.daily.brent_usd__n500_tri.supply#n}) when they moved together (the supply or risk-off proxy). The sign proxy is a description, not an identified oil shock, and it is known only after the Indian close, so it cannot trigger a trade.",
       ),
   },
   { id: "audit", group: "Reference", nav: "Sources and methods", scope: "fixed" },
@@ -220,6 +221,10 @@ export const SCOPE_TEXT: Record<Scope, { signed: string; explore: string }> = {
   index: {
     signed: "Signed-off result · follows the index filter",
     explore: "Signed-off result · not recomputed for your selection",
+  },
+  snapshot: {
+    signed: "Latest levels fixed · correlations and slopes follow the filters",
+    explore: "Correlations and slopes recomputed · latest levels stay fixed",
   },
 };
 

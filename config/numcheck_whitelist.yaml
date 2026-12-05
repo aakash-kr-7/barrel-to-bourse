@@ -72,6 +72,8 @@ strip_patterns:
     pattern: '\bn500?_(?:tri|pri)\b'
   - name: provenance_hash                                  # facts sha256 19a2f818 (a checksum, not a number)
     pattern: '(?i)sha-?256(?: [0-9a-f]{8,64})?'
+  - name: release_tag                                      # D-133: the git tag v1.0-submission (a name, not a number)
+    pattern: 'v1\.0-submission'
   - name: dashboard_fixed_units_and_threshold_labels
     pattern: 'USD/INR is INR per 1 USD; a positive return means the rupee weakens\.|For every 1% the rupee weakens|Lower 95% bound of the risk difference|Same direction at P90 and P97\.5 triggers|Log returns x 100 on common trading dates'
   - name: presentation_slide_ordinal # D-123
