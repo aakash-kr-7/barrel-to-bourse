@@ -1,84 +1,24 @@
-import { el, fact, table } from "../components/dom";
+import { el } from "../components/dom";
 import { section } from "../components/section";
 import { renderMarkdown } from "../format/markdown";
 import type { Context } from "./context";
-
-const links = {
-  H1: "rupees",
-  H2: "rupees",
-  H3: "regimes",
-  H4: "leadlag",
-  H5: "spread",
-  H6: "regimes",
-} as Record<string, string>;
-// Short reader labels for each evidence fact, so the scorecard is not a bare row of numbers
-// (P12 QA). Labels carry no digits: the DOM number check allows only registered values.
-function evidenceLabel(id: string): string {
-  const freq = id.includes(".weekly.") ? "weekly" : id.includes(".monthly.") ? "monthly" : "daily";
-  const factor = id.includes("usdinr") ? "rupee" : "crude";
-  if (id.startsWith("h1.r2_diff")) return "Explained-variance gap, rupee minus crude";
-  if (id.startsWith("q5.wald_p")) return "Equal-coefficient test p-value, " + freq;
-  if (id.startsWith("q5.aic") && id.endsWith("two_factor")) return "AIC two-factor model, " + freq;
-  if (id.startsWith("q5.aic")) return "AIC Brent (INR) model, " + freq;
-  if (id.startsWith("h3.corr_diff")) return "Difference";
-  if (id.startsWith("h3.corr") && id.endsWith("demand")) return "Demand-led days";
-  if (id.startsWith("h3.corr") && id.endsWith("supply")) return "Supply-led days";
-  if (id.startsWith("q3.leadlag_maxabs")) return "Largest multi-day lag correlation, " + factor;
-  if (id.startsWith("q3.leadlag_band")) return "Family-wise band, " + factor;
-  if (id.startsWith("q4.beta_diff")) return "Broad minus large-cap slope, " + factor;
-  if (id.startsWith("h6.")) return "Change in absolute crude slope between the two windows";
-  return "Value";
-}
-const statuses = {
-  supported: "✓ Supported",
-  not_supported: "✗ Not supported",
-  inconclusive: "? Inconclusive",
-  pending_P07: "… Pending",
-};
 
 export function renderCommentary({ data, facts }: Context): HTMLElement {
   const view = section(
     "commentary",
     "Monitoring playbook",
     "What to watch and how the committee can respond.",
-    "The playbook pairs each signal state with evidence and an action. The scorecard links each hypothesis to its evidence.",
+    "The playbook pairs each signal state with evidence and an action. The analysis pages show the checks relevant to each assignment question.",
   );
   const n = data["narrative.json"];
   if (n.playbook.header.length) {
-    const p = el("div", "table-scroll");
+    const p = el("div", "table-scroll detail-exhibit");
     renderMarkdown(p, [{ type: "table", ...n.playbook }], facts);
     view.body.append(p);
   }
   // Bring the committee's responses into view before the full research commentary.
   renderMarkdown(view.body, n.commentary.slice(n.commentary[0]?.type === "h" ? 1 : 0), facts);
   view.body.append(
-    el("h3", "", "Hypothesis scorecard"),
-    el(
-      "div",
-      "table-scroll",
-      table(
-        "Hypothesis scorecard",
-        ["Hypothesis", "Claim", "Status", "Analysis", "Evidence"],
-        data["results/hypotheses.json"].rows.map((row) => {
-          const link = el("a", "", row.id);
-          link.href = "#" + (links[row.id] ?? "commentary");
-          return [
-            link,
-            row.claim,
-            statuses[row.status],
-            row.label,
-            el(
-              "span",
-              "",
-              ...row.fact_ids.flatMap((id, i) => [
-                (i ? "; " : "") + evidenceLabel(id) + " ",
-                fact(facts, id),
-              ]),
-            ),
-          ];
-        }),
-      ),
-    ),
     el(
       "p",
       "source",

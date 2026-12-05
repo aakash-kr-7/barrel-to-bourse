@@ -1,24 +1,250 @@
-// Chapter registry for the self-guided layout (D-131): where each section sits in the
-// navigation, which filters it follows, and its plain-language "In short" takeaway.
-// Takeaways are signed-off readings. Every number in them is a registered fact, bound
-// through `say`; when a fact is absent (for example in the synthetic fixture) the
-// takeaway is left out rather than shown with a gap. No causal verbs (AGENTS.md §9).
-import { FactLookupError, formatCI, readingDisplay, type Facts } from "../format/facts";
+// The assignment order is the Detailed analysis navigation (D-142).
+import { FactLookupError, type Facts } from "../format/facts";
+import { publishers } from "../story/market";
 import type { Context } from "../sections/context";
-import { el } from "./dom";
+import { disclosure, el, fact, factPart } from "./dom";
 
-export type Scope = "fixed" | "filters" | "partial" | "index" | "snapshot";
-
-export interface Chapter {
+interface Chapter {
   id: string;
-  group: string;
   nav: string;
-  scope: Scope;
-  takeaway?: (context: Context) => Node | null;
+  question: string;
+  answer: string;
+  meaning: string;
+  certainty: string;
+  facts?: string[];
+  source: string;
+  next?: [string, string];
+  supporting?: boolean;
+  hypotheses?: string[];
 }
 
-/** Fill `{fact.id}`, `{fact.id#ci}`, `{fact.id#ci_low}`, `{fact.id#ci_high}` or `{fact.id#n}`
- *  from facts.json. Throws FactLookupError when a fact or a part is missing. */
+const DAILY_FX = "q1.corr.daily.usdinr__n500_tri.pearson";
+const DAILY_OIL = "q1.corr.daily.brent_usd__n500_tri.pearson";
+const LATEST_OIL = "kpi.corr60.latest.brent_usd__n500_tri";
+const LAG_ZERO = "q3.leadlag.daily.usdinr__n500_tri.lag0";
+const SPREAD_FX = "q4.beta_diff.daily.n500_minus_n50.usdinr";
+const USD_BETA = "q5.beta.daily.n500_tri.brent_usd_two_factor";
+const FX_BETA = "q5.beta.daily.n500_tri.usdinr_two_factor";
+const VOL_GAP = "regime.diff.vol.usdinr__n500.beta";
+const SHOCK = "decision.holdout.shock_rd.n500.primary";
+
+export const CHAPTERS: readonly Chapter[] = [
+  {
+    id: "headline",
+    nav: "Answer and recommendation",
+    question:
+      "How do crude, the rupee and Indian equities move together, and is the relationship stable enough to act on?",
+    answer: "",
+    meaning:
+      "The rupee relationship is useful for reviewing exposure. The tests on unseen dates support keeping the equity allocation in place.",
+    certainty:
+      "The interval is conditional on the fitted model. The two markets can move together in response to the same news.",
+    facts: [FX_BETA],
+    source: "results/q5_models.json and results/decision_shock.json",
+    next: ["metrics", "See the market snapshot"],
+  },
+  {
+    id: "heatmap",
+    nav: "Q1 Correlation by frequency",
+    question:
+      "How strongly are the returns of Brent crude, USD/INR, the Nifty 50 and the Nifty 500 correlated, at daily, weekly, monthly and annual frequency?",
+    answer:
+      "Daily Nifty 500 returns moved opposite the currency factor ({" +
+      DAILY_FX +
+      "}) and had a much weaker link with dollar Brent ({" +
+      DAILY_OIL +
+      "}).",
+    meaning:
+      "Check the frequency you use to review exposure. The direction and strength of the relationship can change when returns are grouped over longer periods.",
+    certainty:
+      "These intervals describe daily returns. Financial-year estimates have a small sample and are descriptive.",
+    facts: [DAILY_FX, DAILY_OIL],
+    source: "results/q1_corr.json and returns_daily.json",
+    next: ["rolling", "See how the relationship changed"],
+  },
+  {
+    id: "rolling",
+    nav: "Q2 Change over time and anomalies",
+    question: "Has the relationship changed over time, and were there anomalies?",
+    answer:
+      "The latest 60-day oil correlation with the Nifty 500 was {" +
+      LATEST_OIL +
+      "}; the rupee correlation was negative in {kpi.corr60.shareneg.usdinr__n500_tri} of historical windows.",
+    meaning:
+      "Use the window history to tell a recent move from a persistent exposure. Treat the event labels as context for what coincided with an unusual window.",
+    certainty:
+      "The interval below is for the latest Brent–Nifty 500 window. Adjacent windows share observations, so the curve is smoother than a series of independent tests.",
+    facts: [LATEST_OIL],
+    source: "results/q2_rolling.json, results/q2_anomalies.json and events.json",
+    next: ["leadlag", "Check which market moved first"],
+  },
+  {
+    id: "leadlag",
+    nav: "Q3 Lead-lag",
+    question:
+      "Do moves in crude or the rupee lead equity moves by days or weeks, or only happen at the same time?",
+    answer:
+      "The clearest rupee link was on the same trading date ({" +
+      LAG_ZERO +
+      "}); the large oil bars at k = −14 and k = −15 put equities first.",
+    meaning:
+      "A same-date association is evidence about exposure. The clocks and availability of the public Brent observation limit its use as a timing signal.",
+    certainty:
+      "The interval below describes the same-day rupee estimate. The chart also shows a wider reference band that tests all lags together.",
+    facts: [LAG_ZERO],
+    source: "results/q3_leadlag.json and results/q3_tz_split.json",
+    next: ["spread", "Compare broad-market and large-cap exposure"],
+    hypotheses: ["H4"],
+  },
+  {
+    id: "spread",
+    nav: "Q4 Nifty 500 vs Nifty 50",
+    question: "Does the broader market (Nifty 500) react differently from large caps (Nifty 50)?",
+    answer:
+      "The broader market reacted similarly: its daily currency sensitivity was {" +
+      SPREAD_FX +
+      "} relative to the large-cap estimate.",
+    meaning:
+      "The historical evidence gives little basis to choose a different currency rule for broad-market and large-cap exposure.",
+    certainty:
+      "The difference uses the same dates for both indices. Its interval includes small differences in either direction.",
+    facts: [SPREAD_FX],
+    source: "results/q4_spread.json",
+    next: ["rupees", "Compare crude in rupees and dollars"],
+    hypotheses: ["H5"],
+  },
+  {
+    id: "rupees",
+    nav: "Q5 Crude in rupees vs dollars",
+    question: "Is crude priced in rupees a better signal for Indian equities than crude priced in dollars?",
+    answer:
+      "Rupee-priced crude added little as a signal; dollar oil accounted for {q5.var.daily.brent_inr.share_oil} of its daily variation.",
+    meaning:
+      "Keep the oil and currency exposures separate. The rupee carries the stronger daily association with equities.",
+    certainty:
+      "The oil coefficient below holds the currency move fixed. Its interval includes zero. The variance split describes the fitted sample.",
+    facts: [USD_BETA],
+    source: "results/q5_models.json and results/q5_variance.json",
+    next: ["regimes", "See when the exposures changed"],
+    hypotheses: ["H1", "H2"],
+  },
+  {
+    id: "regimes",
+    nav: "When it breaks (regimes)",
+    question: "How does the relationship change across crude trends, rupee trends and market volatility?",
+    answer:
+      "The currency link was stronger in volatile markets: the estimated Nifty 500 sensitivity gap was {" +
+      VOL_GAP +
+      "} compared with calm markets.",
+    meaning:
+      "Pay closer attention to currency exposure in turbulent markets. Oil’s link varied with market conditions, so its average alone is a poor guide to stress.",
+    certainty:
+      "The interval is for high minus low volatility. Brent–VIX direction uses the later US close and describes conditions after the fact.",
+    facts: [VOL_GAP],
+    source: "results/regimes.json",
+    next: ["decisions", "Review the tests on unseen dates"],
+    hypotheses: ["H3", "H6"],
+  },
+  {
+    id: "decisions",
+    nav: "Decision tests (unseen 2024–26)",
+    question:
+      "Would a shock trigger, a switched hedge or an added forecast improve the committee’s decision?",
+    answer:
+      "The shock study estimated a {" +
+      SHOCK +
+      "} change in next-week loss probability, with uncertainty spanning lower and higher risk.",
+    meaning:
+      "The shock comparison gives limited grounds for a trade. The switched hedge cost more and had worse tail losses than the fixed hedge, and the forecast gained no skill over recent volatility.",
+    certainty:
+      "The shock estimate compares trigger and ordinary weeks. Overlapping episodes and a small sample leave substantial uncertainty about the risk difference.",
+    facts: [SHOCK],
+    source: "results/decision_shock.json, results/decision_hedge.json and results/decision_model.json",
+    next: ["commentary", "Open the monitoring playbook"],
+  },
+  {
+    id: "commentary",
+    nav: "Monitoring playbook",
+    question: "What should the investment committee watch, and when should it act?",
+    answer:
+      "Monitor rupee stress and keep the equity allocation in place when rupee-priced crude crosses the daily {protocol.threshold.daily.brent_inr.q95}% trigger.",
+    meaning: "Use a trip to check portfolio exposure, then take the evidence to the next committee review.",
+    certainty:
+      "The trigger was fixed before the test. The interval covers the possible change in next-week loss risk following a trip.",
+    facts: [SHOCK],
+    source: "docs/playbook.md and docs/ai/commentary_edit_diff.md",
+  },
+  {
+    id: "compile",
+    nav: "Compile and clean",
+    question: "How were public prices compiled, aligned and checked?",
+    answer:
+      "The union calendar was reduced to {data.calendar.rows.daily.aligned} common trading days, including warm-up, before returns were computed.",
+    meaning:
+      "Check that a movement compares like-for-like trading intervals before using it to assess exposure.",
+    certainty:
+      "Calendar counts are audit totals. The forward-fill comparison is a separate demonstration; its data never enters the analysis.",
+    source: "data/raw/manifest.csv, data/raw/download_log.csv and results/data_audit.json",
+    next: ["audit", "Open the full sources and limits"],
+  },
+  {
+    id: "ai",
+    nav: "AI use and checks",
+    question: "Where did AI add value, and how were its outputs checked?",
+    answer:
+      "The event review accepted {ai.events.accepted} of {ai.events.proposed} suggestions; the commentary also passed the fact and recommendation checks.",
+    meaning:
+      "An event note starts a source check. The committee can trace its date and description, and the approved recommendation remains tied to the decision tests.",
+    certainty:
+      "The counts describe the review log. Accepted events provide historical context; the final owner spot-check is tracked separately.",
+    source: "docs/ai_usage_note.md, docs/event_log.csv and docs/ai/commentary_edit_diff.md",
+  },
+  {
+    id: "audit",
+    nav: "Sources, dictionary and limits",
+    question: "Where did the data come from, and what are the study’s limits?",
+    answer:
+      "Publisher, time and unit trace each series through the common cutoff of {data.analytical_cutoff.daily.core}.",
+    meaning:
+      "Use the source clock and unit to reproduce an observation. Use the dictionary to trace a dataset field back to its inputs.",
+    certainty:
+      "The common cutoff is a coverage date. Publisher observation and release times, limited holdout episodes and the futures proxy constrain trading interpretation.",
+    source: "docs/data_sources.md, docs/data_dictionary.md and docs/limitations.md",
+    next: ["dictionary", "Search the data dictionary"],
+  },
+  {
+    id: "metrics",
+    nav: "Market snapshot",
+    supporting: true,
+    question: "Where are the series now, and are the current relationships unusual?",
+    answer:
+      "The latest 60-day oil correlation with the Nifty 500 was {" +
+      LATEST_OIL +
+      "}, against its typical historical window.",
+    meaning:
+      "Treat today’s correlation as an exposure check. A native price release can be newer than the last common trading date.",
+    certainty: "The interval applies to the latest matched window for dollar Brent and the Nifty 500.",
+    facts: [LATEST_OIL],
+    source: "results/q2_kpi.json and results/q5_models.json",
+    next: ["heatmap", "Compare returns at other frequencies"],
+  },
+  {
+    id: "dictionary",
+    nav: "Search the data dictionary",
+    supporting: true,
+    question: "How is each dataset field defined and derived?",
+    answer:
+      "The dictionary traces the dataset through {data.analytical_cutoff.daily.core} from field name to source, unit and calculation.",
+    meaning: "Find the field used in an exhibit, then check its timestamp and transformation.",
+    certainty:
+      "Dictionary entries record definitions. Any uncertainty on a specific statistic is shown on its analysis page.",
+    source: "docs/data_dictionary.md",
+    next: ["audit", "Return to sources and limits"],
+  },
+];
+
+export const chapter = (id: string): Chapter | undefined => CHAPTERS.find((entry) => entry.id === id);
+
 export function say(facts: Facts, template: string, tag: "p" | "span" = "p"): HTMLElement {
   const node = el(tag);
   let last = 0;
@@ -26,255 +252,114 @@ export function say(facts: Facts, template: string, tag: "p" | "span" = "p"): HT
     const [whole, id, part] = match as unknown as [string, string, string | undefined];
     if (match.index! > last) node.append(template.slice(last, match.index));
     if (!facts.has(id)) throw new FactLookupError("missing " + id);
-    const span = el("span", "fact");
-    span.dataset.factId = id;
-    if (part === "ci") {
-      const interval = formatCI(facts.get(id));
-      if (!interval) throw new FactLookupError("no interval for " + id);
-      span.textContent = "95% CI " + interval;
-      span.dataset.factPart = "ci";
-    } else if (part) {
-      span.textContent = facts.partDisplay(id, part);
-      span.dataset.factPart = part;
-    } else span.textContent = readingDisplay(facts.display(id));
-    node.append(span);
+    node.append(part && part !== "ci" ? factPart(facts, id, part) : fact(facts, id, part === "ci"));
     last = match.index! + whole.length;
   }
   if (last < template.length) node.append(template.slice(last));
   return node;
 }
 
-/** A takeaway made of one or more sentences; null if any fact is missing. */
-function sentences(facts: Facts, ...templates: string[]): HTMLElement | null {
+function answerText(facts: Facts, entry: Chapter): HTMLElement {
   try {
-    const node = el("div", "takeaway__text");
-    for (const template of templates) node.append(say(facts, template));
-    return node;
+    return say(facts, entry.answer);
   } catch (error) {
-    if (error instanceof FactLookupError) return null;
-    throw error;
+    if (!(error instanceof FactLookupError)) throw error;
+    return el("p", "", "See the available evidence below.");
   }
 }
 
-function snapshot({ data, facts }: Context): HTMLElement | null {
-  const rows = data["results/q2_kpi.json"].pairs;
-  const crude = rows.find((row) => row.pair === "brent_usd__n500");
-  const rupee = rows.find((row) => row.pair === "usdinr__n500");
-  if (!crude?.latest.fact_id || !crude.pctile.fact_id || !rupee?.latest.fact_id) return null;
-  const share = crude.pctile.value ?? 0.5;
-  const unusual =
-    share <= 0.1
-      ? "Crude's latest 60-day correlation with the Nifty 500 is unusually low by its own standards: {" +
-        crude.pctile.fact_id +
-        "} of past windows were at or below today's {" +
-        crude.latest.fact_id +
-        "}."
-      : share >= 0.9
-        ? "Crude's latest 60-day correlation with the Nifty 500, {" +
-          crude.latest.fact_id +
-          "}, is unusually high by its own standards (percentile {" +
-          crude.pctile.fact_id +
-          "})."
-        : "Crude's latest 60-day correlation with the Nifty 500, {" +
-          crude.latest.fact_id +
-          "}, is within its usual range (percentile {" +
-          crude.pctile.fact_id +
-          "}).";
-  const typical = (rupee.pctile.value ?? 0) > 0.25 && (rupee.pctile.value ?? 1) < 0.75;
-  return sentences(
-    facts,
-    unusual,
-    typical
-      ? "The rupee's, {" +
-          rupee.latest.fact_id +
-          "}, sits close to its long-run average of {" +
-          rupee.hist_mean.fact_id +
-          "}: today's rupee link is ordinary."
-      : "The rupee's, {" +
-          rupee.latest.fact_id +
-          "}, is away from its long-run average of {" +
-          rupee.hist_mean.fact_id +
-          "} (percentile {" +
-          rupee.pctile.fact_id +
-          "}).",
-  );
-}
-
-const crudeVar = (data: Context["data"]) => data["results/q5_variance.json"].share_oil.fact_id ?? "missing";
-
-export const CHAPTERS: readonly Chapter[] = [
-  { id: "headline", group: "Committee briefing", nav: "Finding and action", scope: "fixed" },
-  {
-    id: "decisions",
-    group: "Committee briefing",
-    nav: "Decision tests",
-    scope: "fixed",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "No test on unseen 2024–26 data supported acting. The shock test had only a {decision.dev.power_at_min_rd.n500.primary} chance of detecting the effect the gate required.",
-      ),
-  },
-  { id: "commentary", group: "Committee briefing", nav: "Monitoring playbook", scope: "fixed" },
-  {
-    id: "metrics",
-    group: "Market evidence",
-    nav: "Market snapshot",
-    // MP-03: the level cards are fixed native snapshots; only the correlations and slopes follow the filters.
-    scope: "snapshot",
-    takeaway: snapshot,
-  },
-  {
-    id: "heatmap",
-    group: "Market evidence",
-    nav: "Correlations",
-    scope: "filters",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "The Nifty 500 has tended to fall when the rupee weakens. Its daily correlation with USD/INR is {q1.corr.daily.usdinr__n500_tri.pearson}, versus {q1.corr.daily.brent_usd__n500_tri.pearson} with Brent in dollars.",
-        "The Nifty 50 and Nifty 500 move closely together (correlation {q1.corr.daily.n50_tri__n500_tri.pearson}).",
-      ),
-  },
-  {
-    id: "rolling",
-    group: "Market evidence",
-    nav: "Change over time",
-    scope: "filters",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "The crude link is not stable: its 60-day correlation with the Nifty 500 has ranged from {q2.rolling60_min.daily.brent_usd__n500_tri.full} to {q2.rolling60_max.daily.brent_usd__n500_tri.full}. A single long-run average hides long stretches in both directions.",
-        "The rupee link is steadier: its 60-day correlation with the Nifty 500 was negative in {kpi.corr60.shareneg.usdinr__n500_tri} of windows. Step through the events under the chart to see what coincided with each turn.",
-      ),
-  },
-  {
-    id: "leadlag",
-    group: "Market evidence",
-    nav: "Timing and lags",
-    scope: "filters",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "Most of the association is same-day. Crude's lag +1 bar is consistent with the three market clocks (Brent is assessed after the NSE close), not with a tradable lead.",
-        "Beyond lag +1, crude in dollars reached {q3.leadlag_maxabs.daily.brent_usd__n500_tri.lags_2_20}, above its family-wise band of {q3.leadlag_band.daily.brent_usd__n500_tri.max_stat}; the rupee stayed within its band ({q3.leadlag_maxabs.daily.usdinr__n500_tri.lags_2_20} against {q3.leadlag_band.daily.usdinr__n500_tri.max_stat}). Both readings are descriptive; neither was tested as a trading rule.",
-      ),
-  },
-  {
-    id: "spread",
-    group: "Exposure and stress",
-    nav: "Broad market vs large caps",
-    scope: "partial",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "The estimated difference in sensitivity (Nifty 500 minus Nifty 50, % index return per % factor return) is {q4.beta_diff.daily.n500_minus_n50.usdinr} to the rupee ({q4.beta_diff.daily.n500_minus_n50.usdinr#ci}) and {q4.beta_diff.daily.n500_minus_n50.brent_usd} to crude ({q4.beta_diff.daily.n500_minus_n50.brent_usd#ci}).",
-        "Both intervals include zero. The data leave room for a modest difference in either direction.",
-      ),
-  },
-  {
-    id: "rupees",
-    group: "Exposure and stress",
-    nav: "Crude and rupee effects",
-    scope: "partial",
-    takeaway: ({ data, facts }) =>
-      sentences(
-        facts,
-        "Pricing crude in rupees adds nothing beyond its two parts. {" +
-          crudeVar(data) +
-          "} of rupee-priced crude's daily variance comes from dollar crude, and the test that crude and the rupee share one coefficient was rejected (p {q5.wald_p.daily.n500_tri.two_factor}).",
-        "Split into its parts, the rupee carries the association ({q5.beta.daily.n500_tri.usdinr_two_factor}) and crude's own coefficient is close to zero ({q5.beta.daily.n500_tri.brent_usd_two_factor}, {q5.beta.daily.n500_tri.brent_usd_two_factor#ci}).",
-      ),
-  },
-  {
-    id: "regimes",
-    group: "Exposure and stress",
-    nav: "Volatility and shocks",
-    scope: "index",
-    takeaway: ({ facts }) =>
-      sentences(
-        facts,
-        "The rupee link is stronger in volatile markets: a slope of {q5.beta.daily.n500_tri.usdinr_two_factor__vol_1} on high-volatility days against {q5.beta.daily.n500_tri.usdinr_two_factor__vol_0} on calm days (difference {regime.diff.vol.usdinr__n500.beta}, {regime.diff.vol.usdinr__n500.beta#ci}).",
-        "Crude's correlation changed sign between two kinds of day, sorted by the signs of Brent and the US-close VIX: {h3.corr.daily.brent_usd__n500_tri.demand} ({h3.corr.daily.brent_usd__n500_tri.demand#ci}, n {h3.corr.daily.brent_usd__n500_tri.demand#n}) when they moved in opposite directions (the demand proxy) and {h3.corr.daily.brent_usd__n500_tri.supply} ({h3.corr.daily.brent_usd__n500_tri.supply#ci}, n {h3.corr.daily.brent_usd__n500_tri.supply#n}) when they moved together (the supply or risk-off proxy). The sign proxy is a description, not an identified oil shock, and it is known only after the Indian close, so it cannot trigger a trade.",
-      ),
-  },
-  { id: "audit", group: "Reference", nav: "Sources and methods", scope: "fixed" },
-  { id: "dictionary", group: "Reference", nav: "Data dictionary", scope: "fixed" },
-];
-
-export const chapter = (id: string): Chapter | undefined => CHAPTERS.find((entry) => entry.id === id);
-
-export const SCOPE_TEXT: Record<Scope, { signed: string; explore: string }> = {
-  // Fixed chapters read the same in both modes: their text must never change (QA_SPEC §2).
-  fixed: {
-    signed: "Signed-off result · filters do not apply",
-    explore: "Signed-off result · filters do not apply",
-  },
-  filters: {
-    signed: "Follows the evidence filters",
-    explore: "Recomputed for your selection",
-  },
-  partial: {
-    signed: "Signed-off tables · rolling charts follow the period",
-    explore: "Rolling charts recomputed · tables stay signed-off",
-  },
-  index: {
-    signed: "Signed-off result · follows the index filter",
-    explore: "Signed-off result · not recomputed for your selection",
-  },
-  snapshot: {
-    signed: "Latest levels fixed · correlations and slopes follow the filters",
-    explore: "Correlations and slopes recomputed · latest levels stay fixed",
-  },
+const hypothesisStatus = {
+  supported: "Supported",
+  not_supported: "Evidence did not support the claim",
+  inconclusive: "Inconclusive",
+  pending_P07: "Pending",
 };
 
-/** The chapter header pieces added to every section: a kicker, the filter scope tag,
- *  and the "In short" takeaway, inserted after the subtitle. */
 export function decorate(node: HTMLElement, context: Context): void {
   const entry = chapter(node.id);
-  if (!entry || entry.id === "headline") return;
-  node.classList.add("chapter");
-  node.dataset.scope = entry.scope;
-  const heading = node.querySelector(".section-heading");
-  const scope = el(
-    "p",
-    "scope-tag",
-    context.explore ? SCOPE_TEXT[entry.scope].explore : SCOPE_TEXT[entry.scope].signed,
+  const heading = node.querySelector<HTMLElement>(":scope > .section-heading > h2");
+  const body = node.querySelector<HTMLElement>(":scope > .section-body");
+  if (!entry || !heading || !body) return;
+  const { facts, data } = context;
+  node.classList.add("detail-page");
+  heading.textContent = entry.question;
+  const subtitle = node.querySelector(":scope > .subtitle");
+  const help = node.querySelector<HTMLElement>(":scope > .read-panel");
+  const deep = disclosure("Go deeper");
+  deep.classList.add("detail-fold");
+  const method = disclosure("Method and source");
+  method.classList.add("detail-fold");
+  const headline = node.querySelector<HTMLElement>(".headline__sentence");
+  const answer = headline ?? answerText(facts, entry);
+  answer.classList.add("detail-answer");
+  if (headline) {
+    const recommendation = body.querySelector(".action-card__chip");
+    if (recommendation) answer.after(recommendation);
+  } else heading.parentElement?.after(answer);
+  const primary = body.querySelector<HTMLElement>(
+    ":scope > .detail-exhibit, :scope > .answer-grid > .answer-chart",
   );
-  scope.dataset.scope = entry.scope;
-  if (context.explore) scope.dataset.mode = "explore";
-  // The rail already names the group. Show filter scope when it matters.
-  if (entry.scope !== "fixed") heading?.before(el("div", "chapter-meta", scope));
-  const related: Record<string, [string, string]> = {
-    metrics: ["heatmap", "Compare returns across frequencies"],
-    heatmap: ["rolling", "See how the correlations changed over time"],
-    rolling: ["leadlag", "Examine the timing of market moves"],
-    leadlag: ["rupees", "Compare oil and currency sensitivities"],
-    rupees: ["spread", "Compare broad-market and large-cap exposure"],
-    spread: ["regimes", "Compare exposure across market conditions"],
-    regimes: ["decisions", "Review the tests on unseen data"],
-    decisions: ["commentary", "Open the monitoring playbook"],
-    audit: ["dictionary", "Look up a data field"],
-  };
-  const next = related[entry.id];
-  if (next) {
-    const link = el("a", "pv-evidence", next[1] + " →");
-    link.href = "#" + next[0];
+  if (primary) primary.classList.add("detail-exhibit");
+  const exhibit = primary ?? body.querySelector<HTMLElement>(":scope > .chart, :scope > .table-scroll");
+  if (exhibit && !exhibit.querySelector(".detail-scope") && !exhibit.classList.contains("chart")) {
+    const mark = el("span", "detail-scope detail-scope--exhibit", "▣");
+    mark.title = "Fixed result";
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "Fixed result");
+    exhibit.prepend(mark);
+  }
+  const detailGroup = el("div", "detail-fold__body");
+  for (const child of [...body.children]) if (child !== exhibit) detailGroup.append(child);
+  if (subtitle?.textContent) method.append(el("p", "", subtitle.textContent));
+  subtitle?.remove();
+  if (help?.textContent) method.append(el("p", "", help.textContent));
+  help?.remove();
+  node.querySelector(".read-button")?.remove();
+  const oldConfidence = node.querySelector(".headline__certainty");
+  oldConfidence?.remove();
+
+  const claims = data["results/hypotheses.json"].rows.filter((row) => entry.hypotheses?.includes(row.id));
+  if (claims.length)
+    detailGroup.append(
+      el("h3", "", "Checks behind this answer"),
+      el(
+        "ul",
+        "",
+        ...claims.map((row) =>
+          el("li", "", el("strong", "", row.claim), " · " + hypothesisStatus[row.status]),
+        ),
+      ),
+    );
+  deep.append(detailGroup);
+  method.append(publishers(), el("p", "source", "Trace: " + entry.source));
+  const certainty = el("div", "detail-note", el("h3", "", "How sure are we"), el("p", "", entry.certainty));
+  for (const id of entry.facts ?? []) {
+    if (!facts.has(id)) continue;
+    const row = facts.get(id);
+    const ci = row.ci_low !== null ? fact(facts, id, true) : null;
+    const n = row.n === null ? null : el("span", "", "n = ", factPart(facts, id, "n"));
+    if (ci || n) certainty.append(el("p", "detail-interval", fact(facts, id), ci, n));
+  }
+  body.replaceChildren(
+    ...(exhibit ? [exhibit] : []),
+    el(
+      "div",
+      "detail-notes",
+      el("div", "detail-note", el("h3", "", "What it means for the committee"), el("p", "", entry.meaning)),
+      certainty,
+    ),
+    deep,
+    method,
+  );
+  if (entry.id === "headline") {
+    const evidence = el("a", "pv-evidence", "Review the shock test →");
+    evidence.href = "#decision-shock";
+    node.append(evidence);
+  }
+  if (entry.next) {
+    const [id, label] = entry.next;
+    const link = el("a", "pv-evidence", label + " →");
+    link.href = "#" + id;
     node.append(link);
   }
-  const text = entry.takeaway?.(context);
-  if (!text) return;
-  const box = el(
-    "aside",
-    "takeaway",
-    el(
-      "p",
-      "takeaway__label",
-      context.explore && entry.scope !== "fixed" ? "In short · signed-off reading" : "In short",
-    ),
-    text,
-  );
-  box.setAttribute("aria-label", "In short");
-  const subtitle = node.querySelector(":scope > .subtitle");
-  (subtitle ?? heading)?.after(box);
 }

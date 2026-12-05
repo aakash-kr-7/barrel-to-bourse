@@ -302,7 +302,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             and not mismatches
         )
         page.locator('.rail__link[data-target="heatmap"]').click()
-        page.locator("#heatmap-frequency").select_option("annual_fy")
+        page.locator('#heatmap-frequency [data-value="annual_fy"]').click()
         fy_ok = (
             page.locator("#heatmap").get_by_text(meta["annual_caveat"], exact=False).is_visible()
         )

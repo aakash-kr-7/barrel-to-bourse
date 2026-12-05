@@ -85,9 +85,6 @@ export function segments<T extends string>(
   };
 }
 
-const crudeSummary = { usd: "Crude in USD", inr: "Crude in INR", both: "Crude in USD and INR" };
-const indexSummary = { n50: "Nifty 50", n500: "Nifty 500", both: "Both indices" };
-
 /** The app shell (D-131): a sticky app bar that always states the view and offers the way
  *  back to the signed-off result, and the evidence filter panel placed above the chapters
  *  it changes. Control ids and the explore label are fixed by QA_SPEC.md §2-§3. */
@@ -98,11 +95,9 @@ export function shell(
   initial: Filters,
   update: (f: Filters, preset?: PresetId) => void,
   reset: () => void,
-  toggleFilters: () => void,
   toggleTheme: () => void,
 ) {
   let state = initial;
-  const badge = el("span", "mode-badge");
   const bar = el("header", "topbar appbar");
   const title = el("p", "appbar__title", meta.title);
   const date = el("span", "appbar__asof", "Data as of ", fact(facts, meta.cutoff_fact_id));
@@ -160,9 +155,6 @@ export function shell(
   const explore = el("div", "explore-bar", el("span", "", EXPLORE_LABEL), range, resetExplore);
   explore.setAttribute("role", "status");
   explore.dataset.mode = "explore";
-  const summary = el("span", "appbar__view");
-  const jump = el("button", "button-quiet appbar__jump", "Filters");
-  jump.type = "button";
   const theme = el("button", "button-quiet theme-toggle", "Dark");
   theme.type = "button";
   theme.setAttribute("aria-label", "Dark mode");
@@ -170,28 +162,13 @@ export function shell(
 
   const lens = el("div", "lens");
   lens.id = "filters";
-  lens.hidden = true;
   lens.setAttribute("role", "region");
   lens.setAttribute("aria-labelledby", "filters-title");
   const lensTitle = el("h2", "lens__title", "Evidence filters");
   lensTitle.id = "filters-title";
-  const lensState = el("p", "lens__state");
   lens.append(
-    el(
-      "div",
-      "lens__head",
-      el(
-        "div",
-        "",
-        lensTitle,
-        el(
-          "p",
-          "lens__hint",
-          "Use these filters to explore the charts. The finding and decision tests stay signed-off.",
-        ),
-      ),
-      lensState,
-    ),
+    lensTitle,
+    el("p", "lens__key", el("span", "", "▣ Fixed result"), el("span", "", "↔ Follows filters")),
     el(
       "div",
       "filters",
@@ -201,51 +178,21 @@ export function shell(
       el("div", "filter-group filter-group--reset", resetButton),
     ),
   );
-  jump.setAttribute("aria-controls", lens.id);
-  jump.setAttribute("aria-expanded", "false");
-  jump.addEventListener("click", toggleFilters);
   bar.append(
-    el(
-      "div",
-      "appbar__inner",
-      el("div", "appbar__brand", title, date),
-      el("div", "appbar__state", badge, summary, jump, theme),
-    ),
+    el("div", "appbar__inner", el("div", "appbar__brand", title, date), el("div", "appbar__state", theme)),
     explore,
     notice,
   );
   return {
     node: bar,
     lens,
-    showFilters(open: boolean) {
-      lens.hidden = !open;
-      jump.setAttribute("aria-expanded", String(open));
-    },
-    focusFilters() {
-      preset.input.focus({ preventScroll: true });
-    },
     syncTheme(dark: boolean) {
       theme.setAttribute("aria-pressed", String(dark));
     },
     sync(filters: Filters, period: PresetId, invalid = false) {
       state = filters;
       const active = isExplore(state, defaults);
-      badge.dataset.mode = active ? "explore" : "signed-off";
-      badge.textContent = active ? "Exploring" : "Signed-off view";
-      const periodText =
-        period === "custom" || !names[period] ? state.start + " to " + state.end : names[period];
-      const parts = [
-        periodText,
-        frequencyLabels[state.freq],
-        crudeSummary[state.crude],
-        indexSummary[state.index],
-      ];
-      summary.textContent = parts.join(" · ");
       range.textContent = state.start + " to " + state.end + " · " + frequencyLabels[state.freq];
-      lensState.textContent = active
-        ? "Exploring: " + state.start + " to " + state.end + ", " + frequencyLabels[state.freq].toLowerCase()
-        : "Showing the signed-off view";
-      lensState.dataset.mode = active ? "explore" : "signed-off";
       lens.dataset.mode = active ? "explore" : "signed-off";
       explore.hidden = !active;
       notice.hidden = !invalid;

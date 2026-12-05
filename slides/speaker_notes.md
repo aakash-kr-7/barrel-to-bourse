@@ -15,16 +15,13 @@ Slide titles and figures are in `slides/SLIDE_SPEC.md`.
 The committee asked one question: when crude oil or the rupee moves sharply, should we
 do something about our Indian equity book?
 
-Here is the answer. It is the rupee, not crude. For every 1% the rupee weakens, the
-Nifty 500 moved {{ f(B) }}% on the same trading date, with an interval from
-{{ ci(B) }}, over {{ nobs(B) }} trading days. That is a descriptive association, not a
-cause, and the interval is conditional on that model. And crude's correlation changes sign
-between two kinds of day, which I will show you.
+For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same trading
+date with Brent in dollars held fixed. That is a descriptive association across
+{{ nobs(B) }} trading days. The {{ ci(B) }} is conditional on the fitted model.
+Crude's correlation changes sign across groups of days defined by Brent and VIX returns.
 
-The action is short: no action; monitor rupee-led stress. The tests we set up in advance
-do not support a hedge or a rebalance.
-
-The rest of this talk is why, and when you should not trust it.
+Monitor rupee stress. Keep the equity allocation in place. All three decision tests
+fell short of the thresholds we set before looking at the unseen data.
 
 ## 2. Three clocks (1:00–2:00)
 
@@ -40,11 +37,12 @@ clocks: Brent's day ends after ours. It does not tell us which market moved firs
 I do not claim it as a signal. I have no timestamped evidence that the public Brent price
 was out before the next NSE open, so nothing here is a trade at the open.
 
-## 3. Finding one: the rupee, not crude (2:00–3:00)
+## 3. Q5 Crude in rupees vs dollars (2:00–3:00)
 
-The first finding. Put crude in dollars and the rupee in the same model, and crude shows
-no clear same-day association. Its slope is {{ f(OIL) }}, with an interval that includes
-zero, so a small association either way is not ruled out. The rupee's slope is {{ f(B) }}.
+In the same-day model with both the rupee and Brent in dollars, the descriptive slope for
+Brent is {{ f(OIL) }} ({{ ci(OIL) }}). Because the interval includes zero, a small
+association in either direction remains possible. The rupee's descriptive slope is
+{{ f(B) }} ({{ ci(B) }}). Both estimates use {{ nobs(B) }} trading days.
 
 On its own, the rupee explains {{ f("q5.r2.daily.n500_tri.usdinr_only") }} of daily
 Nifty 500 variance. Crude in dollars explains {{ f("q5.r2.daily.n500_tri.brent_usd_only") }}.
@@ -59,21 +57,18 @@ slope, but its interval still excludes zero.
 
 ## 4. Finding two: crude depends on the shock (3:00–3:55)
 
-So is crude irrelevant? No. Its correlation changes sign between two kinds of day.
-
-I sort days by the signs of Brent and the US VIX. When they moved in opposite directions,
-which I call the demand proxy, crude and the Nifty 500 had a correlation of
+Crude's correlation with the Nifty 500 changes sign between two groups of days. When
+Brent and the US VIX moved in opposite directions, the correlation was
 {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}, over
-{{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }} days. When they moved together, the
-supply or risk-off proxy, it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}, over
-{{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }} days. Averaged together, they
-cancel. That clause rests on the pre-registered test H3, which held on these data.
+{{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }} days. When they moved in the same
+direction, it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}, over
+{{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }} days. The pooled result masks that
+difference. The pre-registered test H3 supported this finding.
 
-One caution: the VIX closes in New York, after our market. So these labels describe past
-days; they do not identify an oil supply shock and they are not a real-time classifier.
+The VIX closes in New York, after our market. The groups describe past days using
+the observed signs of the returns.
 
-The rupee link, by contrast, held its sign in every regime, and it was stronger on
-high-volatility days.
+The rupee link held its sign in every regime and was stronger on high-volatility days.
 
 ## 5. Finding three: broad market and large caps (3:55–4:35)
 
@@ -88,13 +83,14 @@ That is not proof they are the same, but this is not a mid-cap story.
 Let me show you where all of this lives. The dashboard is one file; it opens offline,
 and every number on it is tied to the same checked registry as this talk.
 
-**Click one.** The headline card: the number, its interval and the action, with the
-sign convention right under it.
+**Click one.** Start on Dashboard. Open **Answer and recommendation** and point to
+the estimate, interval and action. The full FX definition stays in the header.
 
-**Click two.** The model comparison: crude in dollars, crude in rupees and the rupee,
-side by side with their intervals. This is finding one, live.
+**Click two.** Open **Q5 Crude in rupees vs dollars**. Show the model comparison and
+the intervals for Brent in dollars and the rupee.
 
-**Click three.** The decisions panel: the three tests, each against its gate, each failed.
+**Click three.** Open **Decision tests (unseen 2024–26)**. Compare each outcome with its
+threshold. **Monitoring playbook** shows what the risk team checks after the fixing.
 
 If you change the period or frequency, the dashboard recomputes in the browser and labels
 the view as exploratory; one click returns to the signed-off view.
@@ -152,13 +148,7 @@ What would change my mind is a new, registered test on fresh data that clears th
 
 ## 10. Recap and action (9:10–9:40)
 
-To close. It is the rupee, not crude: {{ f(B) }}%, with its interval, descriptive. Crude's
-association changes sign with the type of shock. The tests set before the unseen data do
-not support a hedge or a rebalance.
-
-So: no action; monitor rupee-led stress. Here is one real day. On 27 November, at the
-FBIL fixing, the rupee leg was off. The crude leg waits for the London-close Brent prints,
-so it was pending; once the 25 November print came in, it showed a crude shock, and the
-state for those days reads on. The risk team reports "rupee off, crude on", and the
-committee reviews exposure at its next meeting. Nobody trades, because the shock interval
-spans both harm and benefit. Thank you. I am happy to take questions.
+Monitor rupee stress. Keep the equity allocation in place. The risk team checks after
+the FBIL fixing. On 27 November the rupee signal was off and Brent was pending.
+Once the 25 November Brent print arrived, the crude signal was on. The committee
+reviews exposure at its next meeting. Thank you. I am happy to take questions.

@@ -92,7 +92,6 @@ def read_slides(store: FactStore, *, check: bool) -> list[Slide]:
         )
         speaker = notes[key][1] if key in notes else ""
         if key == "6":
-            body = ["Live demo", "index.html"]
             speaker += "\n\nFallback files:\n" + "\n".join(
                 re.findall(r"\x60(build/[^\x60]+\.png)\x60", figure_field)
             )

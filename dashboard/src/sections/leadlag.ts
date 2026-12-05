@@ -6,11 +6,12 @@ import { choose } from "../components/filters";
 import { section } from "../components/section";
 import { chartValue } from "../format/chart";
 import { ANNUAL_MESSAGE, factors, indices, seriesLabels, UNAVAILABLE } from "../state/selection";
+import { estimateDisclosure } from "../story/market";
 import type { FactorId, IndexId, PairId } from "../types/contract";
 import { source, type Context } from "./context";
 
 const THREE_CLOCKS =
-  "Why +1 day? Nifty closes at 15:30 IST, Brent is assessed at the London close after Nifty has shut, and FBIL fixes USD/INR around midday IST. A correlation at +1 day is consistent with these different clocks; it does not show which market moved first. It is not a tradable lead: the study has no timestamped evidence of when the public Brent price reaches Indian traders (see the overnight/intraday panel).";
+  "Nifty closes at 15:30 IST, Brent is assessed at the London close, and FBIL fixes USD/INR around midday IST. The lag uses observation dates. Trading on the next NSE open would require knowing when the public Brent price reached Indian traders. The study lacked that timestamp.";
 const returns = { close_to_close: "Close to close", open_to_close: "Open to close" } as const;
 
 export function renderLeadLag(context: Context): HTMLElement {
@@ -21,10 +22,12 @@ export function renderLeadLag(context: Context): HTMLElement {
   const view = section(
     "leadlag",
     "Does crude or the rupee move first, or only at the same time?",
-    `Compare a crude or currency return with the index return at a different date. Lags are measured in ${lagUnit}. A positive lag puts the factor first.`,
-    "Compare bars at each lag against the band. Positive lags put the factor first. Read the overnight and intraday estimates alongside the next-day bar.",
+    `At lag 0, the returns share a date. Positive lags put crude or the currency first and negative lags put the Nifty first. Lags are measured in ${lagUnit}.`,
+    "Compare each bar with the shaded band for all lags. See the overnight and intraday estimates for a closer look at the timing.",
   );
-  const output = el("div", "split-grid leadlag-grid");
+  chartData(view.node.querySelector<HTMLElement>(".subtitle")!, "results/q3_leadlag.json#curves");
+  const output = el("div");
+  const depth = el("div", "leadlag-depth");
   const factorOptions = factors(filters);
   let factor: FactorId = factorOptions[0]!,
     index: IndexId = indices(filters).at(-1)!;
@@ -49,10 +52,15 @@ export function renderLeadLag(context: Context): HTMLElement {
     },
   );
   v.input.disabled = filters.freq !== "daily";
-  view.body.append(el("div", "local-controls", a.label, b.label, v.label), output);
+  view.body.append(
+    el("div", "detail-exhibit", el("div", "local-controls", a.label, b.label, v.label), output),
+    depth,
+  );
   function draw() {
     disposeCharts(output);
+    disposeCharts(depth);
     output.replaceChildren();
+    depth.replaceChildren();
     const path = explore ? "returns_daily.json#columns" : "results/q3_leadlag.json#curves";
     const pair: PairId = `${factor}__${index}`;
     const stored = data["results/q3_leadlag.json"].curves.find(
@@ -66,6 +74,12 @@ export function renderLeadLag(context: Context): HTMLElement {
           ? stored.k.map((k, i) => ({ k, rho: stored.rho[i] ?? null, n: stored.n[i] ?? 0 }))
           : [];
     const band = !explore ? stored?.maxstat_band : undefined;
+    const outsideBand = (rho: number | null) => band !== undefined && rho !== null && Math.abs(rho) > band;
+    const equityFirst =
+      factor !== "usdinr" &&
+      filters.freq === "daily" &&
+      variant === "close_to_close" &&
+      [-14, -15].every((k) => outsideBand(lags.find((row) => row.k === k)?.rho ?? null));
     const pw = lags.map((row, i) => ({
       low: !explore ? stored?.pw_lo[i] : row.n ? -1.96 / Math.sqrt(row.n) : null,
       high: !explore ? stored?.pw_hi[i] : row.n ? 1.96 / Math.sqrt(row.n) : null,
@@ -119,7 +133,9 @@ export function renderLeadLag(context: Context): HTMLElement {
                     chartValue("correlation", row.rho) +
                     " · n = " +
                     chartValue("count", row.n) +
-                    (row.k === 1 ? "\n" + THREE_CLOCKS.replaceAll(". ", ".\n") : "")
+                    (row.k === 1 && filters.freq === "daily"
+                      ? "\n" + THREE_CLOCKS.replaceAll(". ", ".\n")
+                      : "")
                   );
                 },
               },
@@ -128,18 +144,27 @@ export function renderLeadLag(context: Context): HTMLElement {
                   type: "bar",
                   barMaxWidth: "70%",
                   data: lags.map((row) => {
-                    const outside = band !== undefined && row.rho !== null && Math.abs(row.rho) > band;
+                    const outside = outsideBand(row.rho);
+                    const highlight = row.k === 0 || row.k === 1;
+                    const equity = equityFirst && (row.k === -14 || row.k === -15);
                     return {
                       value: row.rho,
                       itemStyle: {
                         color: seriesColour(factor),
-                        borderWidth: outside || row.k === 1 ? 2 : 0,
-                        borderColor: token("ink"),
+                        opacity: highlight || equity ? 1 : 0.43,
+                        borderWidth: outside || highlight || equity ? 2 : 0,
+                        borderColor: token(highlight ? "ink" : "ink-2"),
                         borderRadius: (row.rho ?? 0) < 0 ? [0, 0, 4, 4] : [4, 4, 0, 0],
                       },
-                      label: outside
-                        ? { show: true, formatter: "*", position: (row.rho ?? 0) < 0 ? "bottom" : "top" }
-                        : undefined,
+                      label:
+                        outside || highlight
+                          ? {
+                              show: true,
+                              formatter: (highlight ? chartValue("lag", row.k) : "") + (outside ? "*" : ""),
+                              color: token("ink"),
+                              position: (row.rho ?? 0) < 0 ? "bottom" : "top",
+                            }
+                          : undefined,
                     };
                   }),
                   markLine: { ...zero(), data: [{ yAxis: 0 }] },
@@ -181,7 +206,46 @@ export function renderLeadLag(context: Context): HTMLElement {
           chartValue("correlation", pw[i]?.high),
         ]),
     });
-    if (lags.length) {
+    if (!explore && stored && lags.length) {
+      const quick = el(
+        "div",
+        "lag-readouts",
+        ...([0, 1] as const).flatMap((k) => {
+          const id = stored.fact_ids[String(k)];
+          const row = lags.find((entry) => entry.k === k);
+          if (!row || !id) return [];
+          return [
+            el(
+              "article",
+              "lag-readout",
+              el("h4", "", k === 0 ? "Same period · lag 0" : "Factor one period earlier · lag +1"),
+              estimateDisclosure(facts, id),
+              band === undefined
+                ? null
+                : el(
+                    "p",
+                    "source",
+                    outsideBand(row.rho) ? "Outside the band for all lags" : "Inside the band for all lags",
+                  ),
+            ),
+          ];
+        }),
+      );
+      left.prepend(chartData(quick, path));
+    }
+    if (equityFirst) {
+      left.append(
+        chartData(
+          el(
+            "p",
+            "lag-interpretation",
+            "The Brent bars at k = −14 and k = −15 fall outside the band. They compare earlier Nifty returns with later Brent returns, so these are equity-first observations.",
+          ),
+          path,
+        ),
+      );
+    }
+    if (lags.length && filters.freq === "daily") {
       const clock = el("button", "read-button", "Why lag +1?");
       clock.type = "button";
       const note = el("p", "read-panel", THREE_CLOCKS);
@@ -255,7 +319,7 @@ export function renderLeadLag(context: Context): HTMLElement {
       right.append(
         el("p", "source", "Signed-off result (full sample); not recomputed for the selected period."),
       );
-    output.append(right);
+    depth.append(right);
   }
   draw();
   return view.node;

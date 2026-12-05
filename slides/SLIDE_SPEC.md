@@ -15,17 +15,17 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title is the takeaway**: a full sentence, as written below. Do not shorten it into a
   topic label.
-- **Wording** follows the signed-off headline [D-112]: "association", "moved with" or
-  "coincided with", never a causal verb; the headline slope always carries its interval
-  and the word "descriptive"; "not crude" is always followed by "crude's association
-  changes sign with the type of shock"; the action is "no action; monitor rupee-led
-  stress"; no signal is described as tradable at the next NSE open; the hedge comparator
-  is "a static hedge matched to the conditioned hedge's average development notional".
+- **Wording** follows the signed-off finding [D-112] and the dashboard opening [D-138].
+  Describe associations. Give the headline slope with its confidence interval, conditional
+  on the fitted model, and label it descriptive. The action is "Monitor rupee stress.
+  Keep the equity allocation in place." State the limits of next-open timing. The hedge
+  comparator is "a static hedge matched to the conditioned hedge's average development
+  notional".
 - **Figures** are used as files, at their native aspect ratio. Static figures are in
   `build/figures/static/` (`uv run crn docs figures`); dashboard screenshots are in
   `build/figures/dashboard/` (built by the dashboard test run, kept out of git because
   they show licensed data). Every figure carries its own source line.
-- **Footer** on every main slide: "Descriptive associations; USD/INR is INR per 1 USD."
+- **Footer** on every slide [D-136]: "Descriptive associations. USD/INR is INR per 1 USD; a positive return means the rupee weakens."
 - **Type**: IBM Plex Sans, the dashboard palette (`dashboard/src/styles/tokens.css`).
   Body text no smaller than eighteen points.
 - **Timing**: seconds per slide are given; the main talk totals five hundred and eighty
@@ -36,15 +36,15 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 ### 1. Headline and action
 
-- **Title:** It is the rupee, not crude, and the committee needs no action today.
+- **Title:** The Nifty 500 tended to fall when the rupee weakened
 - **Body:**
-  - For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same
-    trading date ({{ ci(B) }}; {{ nobs(B) }} trading days). A descriptive association.
-  - Crude's association changes sign with the type of shock.
-  - Action chip: "No action; monitor rupee-led stress".
-- **Figure:** `build/figures/dashboard/1440_headline.png` (the dashboard's headline card).
-- **Speaker notes:** the committee's question in one line; the answer; the action; "the
-  rest of the talk is why, and when not to trust it".
+  - For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same
+    trading date with Brent in dollars held fixed.
+  - Descriptive association over {{ nobs(B) }} trading days ({{ ci(B) }}, conditional on the fitted model).
+  - Crude's correlation changes sign across groups of days defined by Brent and VIX returns.
+  - Monitor rupee stress. Keep the equity allocation in place.
+- **Figure:** `build/figures/dashboard/1440_headline.png` (Answer and recommendation).
+- **Speaker notes:** pose the committee's question, give the estimate and interval, and state the action.
 - **Seconds:** 60
 
 ### 2. Three clocks
@@ -63,17 +63,16 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
   is tradable at the next open because the Brent print's release time is not evidenced.
 - **Seconds:** 60
 
-### 3. Finding one: the rupee, not crude
+### 3. Q5 Crude in rupees vs dollars
 
-- **Title:** Once the rupee is in the model, crude in dollars shows no clear same-day
-  association.
+- **Title:** Brent shows no clear same-day link after accounting for the rupee
 - **Body:**
-  - Rupee slope {{ f(B) }} ({{ ci(B) }}); crude slope {{ f(OIL) }} ({{ ci(OIL) }}), an
-    interval that includes zero: a small association either way is not ruled out.
+  - Descriptive slopes over {{ nobs(B) }} trading days.
+  - Rupee slope {{ f(B) }} ({{ ci(B) }}).
+  - Brent in dollars {{ f(OIL) }} ({{ ci(OIL) }}). Its interval includes zero.
   - The rupee alone explains {{ f("q5.r2.daily.n500_tri.usdinr_only") }} of daily Nifty 500
-    variance; crude in dollars alone, {{ f("q5.r2.daily.n500_tri.brent_usd_only") }}.
-  - Brent priced in rupees is not the better measure: alone it explains
-    {{ f("q5.r2.daily.n500_tri.brent_inr_only") }}.
+    variance. Brent alone explains {{ f("q5.r2.daily.n500_tri.brent_usd_only") }} in dollars
+    and {{ f("q5.r2.daily.n500_tri.brent_inr_only") }} in rupees.
 - **Figure:** `build/figures/static/headline_betas.png`.
 - **Speaker notes:** Brent-INR adds two legs that point opposite ways; the two-factor model
   separates them; same-day VIX control shrinks the rupee slope but its interval still
@@ -95,9 +94,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
     and not a real-time classifier.
 - **Figure:** `build/figures/static/shock_type.png`. The volatility-regime figure stays in
   the dashboard regimes section; a half-width companion was illegible when projected.
-- **Speaker notes:** the two sign buckets have opposite correlations; averaged together they
-  cancel, which is why "not crude" needs this clause. The buckets are a proxy, not a shock
-  identification.
+- **Speaker notes:** the groups have opposite correlations. The pooled result masks this
+  difference. The groups are defined by the observed signs of Brent and VIX returns.
 - **Seconds:** 55
 
 ### 5. Finding three: broad market and large caps
@@ -116,9 +114,11 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 ### 6. Live dashboard (cue slide)
 
-- **Title:** The dashboard holds every number in this talk, and each one is checked.
-- **Body:** a single line, "Live demo", and the file name `index.html`. Clicks: headline
-  card; model comparison (rupees section); decision tests.
+- **Title:** Follow the recommendation and its evidence in the dashboard
+- **Body:**
+  - Open `index.html` offline.
+  - In the sidebar follow Answer and recommendation, Q5 Crude in rupees vs dollars and
+    Decision tests (unseen 2024–26).
 - **Figure:** none on the slide; fallback screenshots in order:
   `build/figures/dashboard/1440_headline.png`, `build/figures/dashboard/1440_rupees.png`,
   `build/figures/dashboard/1440_decisions.png`.
@@ -179,15 +179,15 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 ### 10. Recap and action
 
-- **Title:** No action today; watch rupee-led stress, because that is where the risk
-  showed up.
+- **Title:** Monitor rupee stress. Keep the equity allocation in place.
 - **Body:**
-  - The rupee, not crude ({{ f(B) }}%, {{ ci(B) }}, descriptive); crude's association
-    changes sign with the type of shock.
-  - The tests set before unseen data do not support a hedge or a rebalance.
-  - Monitor: twenty-session rupee weakness at its development ninetieth percentile
-    ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}); the risk team checks it daily and
-    the committee reviews a trip at its next meeting.
+  - For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same
+    trading date with Brent in dollars held fixed ({{ ci(B) }}, conditional on the fitted
+    model). This is descriptive.
+  - All three decision tests fell short of the thresholds set before the unseen data.
+  - The risk team checks twenty-session rupee weakness after the FBIL fixing. At the
+    development ninetieth percentile ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}%),
+    the committee reviews exposure at its next meeting.
 - **Figure:** none.
 - **Speaker notes:** close on the action; invite questions.
 - **Seconds:** 30

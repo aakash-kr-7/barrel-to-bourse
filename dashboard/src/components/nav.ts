@@ -9,18 +9,11 @@ export function chapterNav(open: (id: string) => void) {
   const picker = el("select");
   picker.addEventListener("change", () => open(picker.value));
   const links = new Map<string, HTMLAnchorElement>();
-  let group: HTMLOptGroupElement | undefined;
-
   for (const entry of CHAPTERS) {
-    if (entry.group !== group?.label) {
-      group = el("optgroup");
-      group.label = entry.group;
-      picker.append(group);
-      list.append(el("li", "rail__group", entry.group));
-    }
+    if (entry.supporting) continue;
     const option = el("option", "", entry.nav);
     option.value = entry.id;
-    group.append(option);
+    picker.append(option);
     const link = el("a", "rail__link", entry.nav);
     link.href = "#" + entry.id;
     link.dataset.target = entry.id;
@@ -32,10 +25,11 @@ export function chapterNav(open: (id: string) => void) {
   return {
     node,
     mark(id: string, href: (id: string) => string) {
-      picker.value = id;
+      const selected = id === "metrics" ? "headline" : id === "dictionary" ? "audit" : id;
+      picker.value = selected;
       for (const [key, link] of links) {
         link.href = href(key);
-        if (key === id) link.setAttribute("aria-current", "page");
+        if (key === selected) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       }
     },

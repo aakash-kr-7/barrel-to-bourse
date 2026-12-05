@@ -48,7 +48,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             scan(f"signed_off_{chapter}")
 
         navigate("headline")
-        page.locator("#headline a[href='#decision-shock']").click()
+        page.locator("#headline a[href='#decision-shock']:visible").first.click()
         if (
             not page.locator("#decision-shock").is_visible()
             or page.locator("#headline").is_visible()
@@ -57,7 +57,8 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.go_back()
         if not page.locator("#headline").is_visible():
             issues.append("Browser Back did not restore the finding")
-        navigate("dictionary")
+        navigate("audit")
+        page.locator("#audit a[href='#dictionary']:visible").first.click()
         search = page.locator("#dictionary-query")
         search.fill("zzzz_no_matching_column")
         if not page.get_by_text("No matching columns.", exact=True).is_visible():
@@ -79,7 +80,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         if "&v=heatmap" not in page.url or page.evaluate("window.__crn.mode()") != "explore":
             issues.append("Opening a chapter lost the selected filters")
         page.evaluate("window.__crn.prepare(true)")
-        page.locator(".appbar__jump").click()
+        page.locator("#preset").focus()
         scan("explore")
         page.keyboard.press("Shift+Tab")
         reached = []
@@ -108,15 +109,17 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             issues.append("The crude radiogroup did not respond to ArrowRight")
         page.locator("#reset").click()
         navigate("headline")
-        button = page.locator("#headline .read-button")
-        button.focus()
+        method = page.locator("#headline .detail-fold").last
+        method.locator("summary").focus()
         page.keyboard.press("Enter")
-        if not page.locator("#headline-help").is_visible():
-            issues.append("Enter did not open the chart help panel")
-        page.keyboard.press("Escape")
-        if page.locator("#headline-help").is_visible():
-            issues.append("Escape did not close the chart help panel")
-        page.locator(".chart details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
+        if method.get_attribute("open") is None:
+            issues.append("Enter did not open Method and source")
+        page.keyboard.press("Space")
+        if method.get_attribute("open") is not None:
+            issues.append("Space did not close Method and source")
+        page.locator(".detail-fold, .chart details").evaluate_all(
+            "nodes => nodes.forEach(n => n.open = true)"
+        )
         page.wait_for_function("""[...document.querySelectorAll('.chart details')]
           .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
         for chapter in chapters:

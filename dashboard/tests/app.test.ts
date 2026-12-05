@@ -37,7 +37,8 @@ test("opens one chapter at a time and gives the dictionary its own view", () => 
       (node) => (node as HTMLElement).dataset.slot,
     );
   expect(visible()).toEqual(["headline"]);
-  document.querySelector<HTMLAnchorElement>('.rail a[href="#dictionary"]')!.click();
+  document.querySelector<HTMLAnchorElement>('.rail a[href="#audit"]')!.click();
+  document.querySelector<HTMLAnchorElement>('#audit a[href="#dictionary"]')!.click();
   expect(visible()).toEqual(["dictionary"]);
   expect(location.hash).toBe("#dictionary");
   expect(document.activeElement?.id).toBe("dictionary-title");

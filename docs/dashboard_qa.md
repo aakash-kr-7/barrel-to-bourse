@@ -27,6 +27,22 @@ that overflowed a phone screen, and overlapping axis labels on the summary chart
 screenshot script now allows more Tab presses before the filters, because the chapter
 rail and the summary's links come first in reading order.
 
+## Detailed analysis organised by the assignment questions
+
+Detailed analysis now follows the assignment [D-142]. The sidebar reads: Answer and
+recommendation, Q1 to Q5 in the assignment's own wording, When it breaks, Decision tests,
+Monitoring playbook, Compile and clean, AI use and checks, and Sources, dictionary and
+limits. Every page answers its question in one sentence before the main chart, then says
+what the result means for the committee and how sure the estimate is; tables, p-values
+and method notes sit in collapsed blocks. The filters are a sticky bar, and each chart
+carries one icon: fixed result or follows filters. Two new pages show the alignment funnel
+with the reason each date was left out, and the AI event and commentary checks. No
+registered number changed; the facts hash is the frozen one.
+
+All seven gates pass on this build. The gate run caught two copy slips, both fixed: the
+rolling page had lost its required event-pin sentence, and its subtitle used window
+lengths in a form the number check does not accept.
+
 ## Automated gates on the final build
 
 `uv run python dashboard/scripts/qa_all.py`, run on the rebuilt dashboard after every fix

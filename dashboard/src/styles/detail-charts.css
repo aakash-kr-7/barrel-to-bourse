@@ -1,0 +1,98 @@
+.detail-exhibit .heat-labels {
+  inset: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--heat-rows), minmax(0, 1fr));
+  line-height: 1.2;
+}
+.detail-exhibit .heat-labels > span {
+  align-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+}
+.heat-pair {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.heat-value {
+  font-size: var(--fs-base);
+}
+.heat-value small {
+  font-size: var(--fs-xs);
+}
+.rolling-anomaly-key {
+  border-inline-start: 3px solid var(--unfrozen-ink);
+  padding-inline-start: var(--sp-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.rolling-annotations,
+.lag-readouts,
+.shock-findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+.rolling-annotations {
+  list-style: none;
+  padding: 0;
+}
+.rolling-annotations li,
+.lag-readout,
+.shock-finding {
+  border: 1px solid var(--hairline);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3);
+}
+.rolling-annotations strong {
+  display: block;
+  margin-bottom: var(--sp-1);
+}
+.rolling-annotations span,
+.shock-finding p:last-child {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.lag-readout h4,
+.shock-finding h4,
+.lag-readout p,
+.shock-finding p {
+  margin: 0;
+}
+.lag-readout .source {
+  margin-top: var(--sp-1);
+}
+.lag-interpretation,
+.shock-uncertainty {
+  padding: var(--sp-3);
+  background: var(--accent-wash);
+  border-radius: var(--radius-sm);
+}
+.shock-exhibit .test-head {
+  border-top: 0;
+  padding-top: 0;
+}
+.shock-finding--baseline {
+  border-inline-start-color: var(--ink-3);
+}
+.shock-finding--trigger {
+  background: var(--accent-wash);
+}
+.shock-finding--action {
+  border-inline-start-color: var(--unfrozen-ink);
+}
+.shock-finding .shock-finding__value {
+  margin: var(--sp-1) 0;
+  color: var(--ink);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+@media print {
+  .rolling-annotations li,
+  .lag-readout,
+  .shock-finding {
+    break-inside: avoid;
+  }
+}

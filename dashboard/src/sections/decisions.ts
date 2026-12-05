@@ -91,23 +91,23 @@ export function renderDecisions(context: Context): HTMLElement {
     "Would the three rules set before the 2024–26 holdout have helped?",
     "Each test shows the result against its baseline and the threshold for acting.",
   );
-  view.body.append(fixedNote(explore) ?? el("span"));
+  const exhibit = el("div", "detail-exhibit shock-exhibit", fixedNote(explore));
   const overview = el("div", "small-grid decision-grid");
-  view.body.append(overview);
+  view.body.append(exhibit, overview);
   const [shockVerdict, hedgeVerdict, modelVerdict] = verdicts(data);
   const shock = data["results/decision_shock.json"],
     shockPath = "results/decision_shock.json";
-  if (shock.status === "pending") pending(overview, "Shock study", shock._meta.notes);
+  if (shock.status === "pending") pending(exhibit, "Shock study", shock._meta.notes);
   else {
-    overview.append(testHead(shockVerdict!, "one"));
+    exhibit.append(testHead(shockVerdict!, "one"));
     const selected = shock.summary.filter(
       (row) => row.trigger === "primary" && row.index !== "n500_minus_n50",
     );
     const marks = selected.flatMap((row) => {
       const index = row.index === "n50" ? "n50" : "n500";
       return [
-        { label: seriesLabels[index] + " · Trigger", entry: row.p_loss_trigger },
-        { label: seriesLabels[index] + " · Baseline", entry: row.p_loss_baseline },
+        { label: seriesLabels[index] + "\nBaseline", group: "Baseline", entry: row.p_loss_baseline },
+        { label: seriesLabels[index] + "\nAfter trigger", group: "After trigger", entry: row.p_loss_trigger },
       ];
     });
     const intervals: CustomSeriesOption = {
@@ -131,10 +131,58 @@ export function renderDecisions(context: Context): HTMLElement {
         };
       },
     };
-    const shockChart = el("div");
-    renderChart(shockChart, {
+    const episodes = selected.find((row) => row.index === "n500");
+    if (episodes) {
+      const { p_loss_trigger: trigger, p_loss_baseline: baseline, rd_pp: difference } = episodes;
+      exhibit.append(
+        el(
+          "div",
+          "shock-findings",
+          el(
+            "article",
+            "shock-finding shock-finding--baseline",
+            el("h4", "", "Nifty 500 baseline"),
+            el("p", "shock-finding__value", estimate(facts, baseline)),
+            el("p", "", "Eligible days without a trigger."),
+          ),
+          el(
+            "article",
+            "shock-finding shock-finding--trigger",
+            el("h4", "", "Nifty 500 after a trigger"),
+            el("p", "shock-finding__value", estimate(facts, trigger)),
+            el("p", "", "Days with a sharp move in Brent priced in rupees."),
+          ),
+          el(
+            "article",
+            "shock-finding shock-finding--action",
+            el("h4", "", "Crude trigger decision"),
+            el("p", "shock-finding__value", actionChip(shock.gate_status.value)),
+            shock.gate_status.value === "NO-ACTION"
+              ? el("p", "", "Keep the equity allocation in place when this trigger fires on its own.")
+              : null,
+          ),
+        ),
+        el(
+          "p",
+          "shock-uncertainty",
+          difference.value !== null && difference.value < 0
+            ? "Losses were less frequent after a trigger in this sample. "
+            : "",
+          "Estimated change versus baseline ",
+          estimate(facts, difference, true),
+          ".",
+          difference.ci_lo !== null &&
+            difference.ci_hi !== null &&
+            difference.ci_lo < 0 &&
+            difference.ci_hi > 0
+            ? " The interval allows for both lower and higher loss risk."
+            : "",
+        ),
+      );
+    }
+    renderChart(exhibit, {
       id: "loss-probability",
-      title: "Loss probability after a trigger and at baseline",
+      title: "Frequency of a loss of at least two percent over five sessions",
       source: shockPath + "#summary",
       caption: source(context, shockPath, true),
       options: {
@@ -158,11 +206,12 @@ export function renderDecisions(context: Context): HTMLElement {
           {
             type: "bar",
             barMaxWidth: "70%",
-            data: marks.map((row, i) => ({
+            data: marks.map((row) => ({
               value: row.entry.value,
               itemStyle: {
-                color: seriesColour(i < 2 ? "n50" : "n500"),
-                opacity: i % 2 ? 0.55 : 1,
+                color: token(row.group === "Baseline" ? "rule" : "accent"),
+                borderColor: token(row.group === "Baseline" ? "ink-2" : "accent"),
+                borderWidth: 1,
                 borderRadius: [4, 4, 0, 0],
               },
             })),
@@ -183,8 +232,7 @@ export function renderDecisions(context: Context): HTMLElement {
       rows: () =>
         marks.map((row) => [row.label, estimate(facts, row.entry), fact(facts, row.entry.fact_id, true)]),
     });
-    const episodes = selected.find((row) => row.index === "n500");
-    shockChart.append(
+    exhibit.append(
       el(
         "p",
         "",
@@ -256,8 +304,9 @@ export function renderDecisions(context: Context): HTMLElement {
       ),
       shockPath + "#events",
     );
-    shockChart.append(events);
-    overview.append(shockChart, gate);
+    gate.append(events);
+    gate.classList.add("span-all");
+    overview.append(gate);
   }
   const hedge = data["results/decision_hedge.json"],
     hedgePath = "results/decision_hedge.json";

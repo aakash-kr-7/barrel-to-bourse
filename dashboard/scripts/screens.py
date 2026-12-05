@@ -23,6 +23,8 @@ SECTIONS = (
     "regimes",
     "decisions",
     "commentary",
+    "compile",
+    "ai",
     "audit",
     "dictionary",
 )
@@ -63,7 +65,14 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 page.screenshot(path=full, full_page=True)
                 files.append(full)
                 for section in SECTIONS:
-                    if width > 950:
+                    if section in {"metrics", "dictionary"}:
+                        owner = "headline" if section == "metrics" else "audit"
+                        if width > 950:
+                            page.locator(f'.rail__link[data-target="{owner}"]').click()
+                        else:
+                            page.locator(".rail__picker select").select_option(owner)
+                        page.locator(f'#{owner} a[href="#{section}"]:visible').first.click()
+                    elif width > 950:
                         page.locator(f'.rail__link[data-target="{section}"]').click()
                     else:
                         page.locator(".rail__picker select").select_option(section)
@@ -71,6 +80,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                         issues.append(f"More than one chapter is open in {section} at {width}px")
                     if page.evaluate("document.documentElement.scrollWidth") > width:
                         issues.append(f"Horizontal overflow in {section} at {width}px")
+                    page.evaluate("window.__crn.prepare(true)")
                     screenshot = figures / f"{width}_{section}.png"
                     section_node = page.locator(f"section#{section}")
                     section_node.evaluate(
@@ -91,7 +101,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     page.evaluate(
                         "filters => window.__crn.setFilters(filters)", explore_filters(folder)
                     )
-                    page.locator(".appbar__jump").click()
+                    page.locator("#preset").focus()
                     focused_filters = set()
                     expected = {"preset", "start", "end", "frequency", "crude", "index", "reset"}
                     page.keyboard.press("Shift+Tab")

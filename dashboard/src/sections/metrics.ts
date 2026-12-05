@@ -27,7 +27,7 @@ export function renderMetrics(context: Context): HTMLElement {
     "metrics",
     "Where are the five series now, and is today's relationship unusual?",
     "Latest levels, this year's change, and how today's 60-day correlations compare with their own history.",
-    "Each bar spans the lowest to highest 60-day correlation since 2016. The shaded part holds the middle 80% of history; the triangle is today. A triangle outside the shaded part means today's relationship is unusual by its own standards.",
+    "Each bar spans the lowest to highest 60-day correlation since 2016. The shaded part holds the middle eight tenths of history; the triangle is today. A triangle outside the shaded part means today's relationship is unusual by its own standards.",
   );
   chartData(view.help, "results/q2_kpi.json#pairs");
   // MP-03: the cards show each series' latest native close in every mode. Say so beside them,
@@ -40,7 +40,7 @@ export function renderMetrics(context: Context): HTMLElement {
       : "Fixed snapshot: each card shows the series' latest published value and its change this year. Filters do not change these cards.",
   );
   if (explore) cardScope.dataset.mode = "explore";
-  const cards = el("div", "level-grid");
+  const cards = el("div", "level-grid detail-exhibit");
   for (const { label, key, unit } of levels) {
     cards.append(
       el(

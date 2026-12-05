@@ -1,3 +1,4 @@
+import type { MarkLineComponentOption } from "echarts/components";
 import { disposeCharts, renderChart, updateChart } from "../charts/base";
 import { lineHeaders, lineOptions, lineRows, type Curve } from "../charts/options";
 import { seriesColour, token } from "../charts/theme";
@@ -16,13 +17,25 @@ import {
 import type { PairId } from "../types/contract";
 import { source, type Context } from "./context";
 
+const oilAnnotations: Record<string, { label: string; context: string }> = {
+  EV013: {
+    label: "Fed emergency rate cut",
+    context: "The cut coincided with an unusually positive stretch for Brent and Nifty 500 correlations.",
+  },
+  EV019: {
+    label: "Russia invades Ukraine",
+    context:
+      "The invasion coincided with a large Brent move while its correlation with the Nifty 500 was near zero.",
+  },
+};
+
 export function renderRolling(context: Context): HTMLElement {
   const { data, facts, filters, explore, selection } = context;
   const view = section(
     "rolling",
     "Has the relationship changed over time?",
-    "The correlation measured over the previous 60 (or 180) trading days, recalculated every day since 2016.",
-    "Each point is the correlation over the previous 60 trading days. The shaded band is its 95% interval; where it crosses zero the link is not distinguishable from none. Amber areas are statistically unusual stretches found by a rule fixed in advance. Pins mark verified events coincident with the highlighted periods.",
+    "The correlation over the previous 60-day or 180-day window, recalculated every day since 2016.",
+    "Each point gives the correlation over the selected window. Its shaded confidence interval can include zero. Amber shading marks unusually strong departures from a pair's past correlations. Pins mark verified events coincident with the highlighted periods.",
   );
   chartData(view.help, "results/q2_rolling.json#series");
   chartData(view.node.querySelector<HTMLElement>(".subtitle")!, "results/q2_rolling.json#series");
@@ -33,11 +46,12 @@ export function renderRolling(context: Context): HTMLElement {
   let window: 60 | 180 = 60;
   let selectedEvent: number | null = null;
   const output = el("div");
+  const depth = el("div", "rolling-depth");
   const windowSelect = choose(
     "rolling-window",
     "Window",
     ["60", "180"],
-    { "60": "60 sessions", "180": "180 sessions" },
+    { "60": "60-day window", "180": "180-day window" },
     "60",
     (value) => {
       window = value === "60" ? 60 : 180;
@@ -59,17 +73,20 @@ export function renderRolling(context: Context): HTMLElement {
   shock.disabled = true;
   shock.type = "button";
   shock.title = SHOCK_NOTE;
-  view.body.append(
+  const exhibit = el("div", "detail-exhibit");
+  exhibit.append(
     chartData(
       el("div", "local-controls", windowSelect.label, pairSelect.label, explore ? shock : null),
       "results/q2_rolling.json#series",
     ),
   );
-  if (explore) view.body.append(el("p", "source", SHOCK_NOTE));
-  view.body.append(output);
+  if (explore) exhibit.append(el("p", "source", SHOCK_NOTE));
+  exhibit.append(output);
+  view.body.append(exhibit, depth);
   function draw() {
     disposeCharts(output);
     output.replaceChildren();
+    depth.replaceChildren();
     const path = explore ? "returns_daily.json#columns" : "results/q2_rolling.json#series";
     const dates = explore ? (selection.frame?.dates ?? []) : result.dates;
     const pairs: PairId[] =
@@ -107,13 +124,21 @@ export function renderRolling(context: Context): HTMLElement {
     const anomalies = data["results/q2_anomalies.json"].anomalies.filter(
       (row) => pairs.includes(row.pair) && row.window === window,
     );
+    const anomalyMarks: NonNullable<MarkLineComponentOption["data"]> = [];
     for (const anomaly of anomalies) {
       const start = dates.find((date) => date >= anomaly.start),
         end = dates
           .slice()
           .reverse()
           .find((date) => date <= anomaly.end);
-      if (start && end && start <= end)
+      if (start && end && start === end) {
+        anomalyMarks.push({
+          xAxis: start,
+          name: "Unusual window",
+          lineStyle: { color: token("unfrozen-ink"), width: 2, type: "dashed" },
+          label: { show: false },
+        });
+      } else if (start && end && start < end)
         areas.push([
           {
             xAxis: start,
@@ -123,13 +148,13 @@ export function renderRolling(context: Context): HTMLElement {
               chartValue("correlation", anomaly.peak_value) +
               " · z-score " +
               chartValue("statistic", anomaly.z_score),
-            // At the bottom, so the label never sits under the event pin numbers (P12 QA).
-            label: { formatter: "Unusual window", position: "insideBottom" },
+            label: { show: false },
           },
           { xAxis: end },
         ]);
     }
     const events = data["events.json"].events;
+    const annotateOil = !explore && pair === "brent_usd__n500" && window === 60;
     const id = pair.replace(/__(n50|n500)$/, "__$1_tri");
     const minId = "q2.rolling60_min.daily." + id + ".full";
     const maxId = "q2.rolling60_max.daily." + id + ".full";
@@ -142,7 +167,7 @@ export function renderRolling(context: Context): HTMLElement {
         el(
           "p",
           "",
-          "The 60-day correlation of " + pairLabel(pair) + " has ranged from ",
+          "The 60-day correlation of " + pairLabel(pair) + " ranged from ",
           fact(facts, minId),
           " to ",
           fact(facts, maxId),
@@ -156,51 +181,50 @@ export function renderRolling(context: Context): HTMLElement {
           el(
             "p",
             "",
-            "Latest 60-session correlation ",
+            "Latest 60-day correlation ",
             fact(facts, latest.fact_id),
             " · ",
             fact(facts, latest.fact_id, true),
           ),
         );
     }
-    // Pin numbers a few sessions apart collide (FIX-LOOP-003). Stagger close pins over
-    // three rows; on narrow screens show hairlines only, since the list below names each pin.
+    // Name the two featured oil events on the chart; the list still exposes every verified event.
     const narrow = (globalThis.innerWidth ?? 1440) < 700;
-    let eventsBlock: HTMLElement | null = null;
-    const rowEnds: number[] = [-Infinity, -Infinity, -Infinity];
-    const gap = Math.max(1, Math.round(dates.length * 0.025));
     const placed = events.flatMap((event, i) => {
       if (!dates.length || event.date < dates[0]! || event.date > dates.at(-1)!) return [];
       const nearest = dates.find((date) => date >= event.date);
-      const at = nearest ? dates.indexOf(nearest) : 0;
-      let level = rowEnds.findIndex((end) => at - end >= gap);
-      if (level < 0) level = rowEnds.indexOf(Math.min(...rowEnds));
-      rowEnds[level] = at;
-      return [{ event, i, nearest, level }];
+      return [{ event, i, nearest }];
     });
-    // The selected pin is drawn in the accent colour and always labelled (D-131).
-    const buildMarks = (selected: number | null) =>
-      placed.map(({ event, i, nearest, level }) => {
+    const buildMarks = (selected: number | null) => [
+      ...anomalyMarks,
+      ...placed.map(({ event, i, nearest }) => {
         const on = i === selected;
+        const annotation = annotateOil ? oilAnnotations[event.event_id] : undefined;
+        const featured = on || (selected === null && Boolean(annotation));
         return {
           xAxis: nearest,
           name: event.label + " (" + event.date + ") · " + event.category + " · " + event.source_url,
-          lineStyle: { color: token(on ? "accent" : "axis"), width: on ? 2 : 1, type: "solid" },
+          lineStyle: {
+            color: token(featured ? "accent" : "axis"),
+            width: featured ? 2 : 1,
+            opacity: featured ? 1 : 0.35,
+            type: "solid",
+          },
           label: {
-            show: on || !narrow,
-            formatter: String(i + 1),
-            distance: level === 0 ? 5 : -6 - 20 * level,
-            backgroundColor: token(on ? "accent" : "surface"),
-            color: on ? token("surface") : token("ink"),
-            borderColor: token(on ? "accent" : "axis"),
-            borderWidth: 1,
-            borderRadius: 8,
-            padding: [2, 4],
-            position: "end",
-            fontWeight: on ? 600 : 400,
+            show: featured,
+            formatter: annotation?.label ?? event.label,
+            width: narrow ? 94 : 180,
+            overflow: "break",
+            distance: 5,
+            backgroundColor: token("surface"),
+            color: token("accent"),
+            padding: [3, 5],
+            position: annotation && event.event_id === "EV019" ? "insideEndBottom" : "insideEndTop",
+            fontWeight: 600,
           },
         };
-      });
+      }),
+    ];
     const noteFor = (i: number) => {
       const event = events[i]!;
       return (
@@ -209,7 +233,7 @@ export function renderRolling(context: Context): HTMLElement {
         event.date +
         "), " +
         event.category +
-        ". Coincident with this period; no causal inference. Source: " +
+        ". Verified timing and context. Source: " +
         event.source_url +
         " (grade " +
         event.source_grade +
@@ -245,6 +269,33 @@ export function renderRolling(context: Context): HTMLElement {
       headers: lineHeaders("Date", curves),
       rows: () => lineRows(dates, curves, "correlation"),
     });
+    if (anomalies.length)
+      output.append(
+        el(
+          "p",
+          "rolling-anomaly-key",
+          "Amber shading and dashes mark statistically unusual windows in the full sample.",
+        ),
+      );
+    const notes = placed.filter(({ event }) => annotateOil && oilAnnotations[event.event_id]);
+    if (notes.length)
+      output.append(
+        chartData(
+          el(
+            "ul",
+            "rolling-annotations",
+            ...notes.map(({ event }) =>
+              el(
+                "li",
+                "",
+                el("strong", "", oilAnnotations[event.event_id]!.label),
+                el("span", "", oilAnnotations[event.event_id]!.context),
+              ),
+            ),
+          ),
+          "events.json#events",
+        ),
+      );
     if (events.length) {
       const detail = el("div", "event-detail");
       detail.setAttribute("aria-live", "polite");
@@ -314,13 +365,12 @@ export function renderRolling(context: Context): HTMLElement {
         detail,
         el("div", "event-pins", ...buttons),
       );
-      eventsBlock = chartData(pins, "events.json#events");
-      output.append(eventsBlock);
+      depth.append(chartData(pins, "events.json#events"));
       select(selectedEvent);
     } else if (data["events.json"]._meta.placeholder)
       output.append(el("p", "source", "Pending: events are produced after event verification."));
     if (anomalies.length)
-      output.append(
+      depth.append(
         chartData(
           disclosure(
             "Unusual windows",
@@ -375,9 +425,7 @@ export function renderRolling(context: Context): HTMLElement {
       appendRun();
       ribbon.append(el("div", "ribbon-row", el("span", "", label), points));
     }
-    output.append(ribbon);
-    // Keep the ribbon directly under the chart's time axis; the events panel follows it.
-    if (eventsBlock) output.append(eventsBlock);
+    depth.append(ribbon);
     if (message && !curves.length && !output.querySelector("[data-insufficient]"))
       output.append(insufficient(message));
   }

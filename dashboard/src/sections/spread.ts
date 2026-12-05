@@ -19,6 +19,28 @@ export function renderSpread(context: Context): HTMLElement {
   const file = data["results/q4_spread.json"],
     path = "results/q4_spread.json";
   view.body.append(fixedNote(explore) ?? el("span"));
+  const lead = el("div", "detail-exhibit");
+  const differences = file.diff_boot.filter((row) => row.freq === "daily");
+  whiskers(
+    lead,
+    context,
+    "spread-daily-gap",
+    "The broad-market and large-cap estimates were close",
+    path + "#diff_boot",
+    differences.map(({ factor, diff }) => ({
+      label: seriesLabels[factor],
+      value: diff.value,
+      lo: diff.ci_lo,
+      hi: diff.ci_hi,
+      colour: seriesColour(factor),
+      factId: diff.fact_id,
+      n: diff.n,
+    })),
+    "beta",
+    "Nifty 500 minus Nifty 50 sensitivity",
+    true,
+  );
+  view.body.append(lead);
   const paired = el("div", "small-grid");
   for (const x of ["brent_usd", "usdinr"] as const) {
     const diff = file.diff_boot.find((row) => row.factor === x && row.freq === "daily")?.diff;

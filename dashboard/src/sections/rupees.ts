@@ -112,7 +112,7 @@ export function renderRupees(context: Context): HTMLElement {
   const values = [variance.share_oil.value, variance.share_fx.value];
   const varianceChart = renderChart(view.body, {
     id: "variance",
-    title: "How much of rupee-priced crude's variation comes from oil?",
+    title: "Dollar oil accounts for most of rupee-priced Brent’s variation",
     source: vPath,
     caption: source(context, vPath, true),
     compact: true,
@@ -162,6 +162,7 @@ export function renderRupees(context: Context): HTMLElement {
       ],
     ],
   });
+  varianceChart.classList.add("detail-exhibit");
   varianceChart.append(
     el(
       "p",

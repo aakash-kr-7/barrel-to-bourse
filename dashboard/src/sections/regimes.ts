@@ -2,6 +2,7 @@ import { seriesColour } from "../charts/theme";
 import { el, estimate, table } from "../components/dom";
 import { fixedNote, section } from "../components/section";
 import { indices, pairLabel, seriesLabels, splitPair } from "../state/selection";
+import { estimateDisclosure } from "../story/market";
 import { source, type Context } from "./context";
 import { whiskers, type ResultWhisker } from "./result-charts";
 
@@ -24,13 +25,57 @@ export function renderRegimes(context: Context): HTMLElement {
   const file = data["results/regimes.json"],
     path = "results/regimes.json";
   const grid = el("div", "small-grid");
+  const index = indices(filters).at(-1)!;
+  const pair = `usdinr__${index}` as const;
+  const lead = el("div", "detail-exhibit");
+  const vol = file.splits.find((split) => split.split === "vol");
+  const marks = (vol?.rows ?? []).filter((row) => row.pair === pair).sort((a, b) => b.state - a.state);
+  whiskers(
+    lead,
+    context,
+    "regime-volatile-calm",
+    seriesLabels[index] + " had a stronger currency link in volatile markets",
+    path + "#splits",
+    marks.map((row) => ({
+      label: (row.state === 1 ? "Volatile" : "Calm") + " · " + seriesLabels.usdinr,
+      value: row.beta.value,
+      lo: row.beta.ci_lo,
+      hi: row.beta.ci_hi,
+      factId: row.beta.fact_id,
+      n: row.n,
+      colour: seriesColour("usdinr"),
+      shape: row.state === 1 ? "square" : "circle",
+    })),
+    "beta",
+    "Index return (%) per % currency move",
+    true,
+  );
+  const ranked = file.splits
+    .filter((split) => split.split !== "shock_type")
+    .flatMap((split) => {
+      const row = split.diff_tests.find((e) => e.stat === "beta" && e.pair === pair);
+      return row ? [{ name: split.label, ...row.diff }] : [];
+    })
+    .sort((a, b) => Math.abs(b.value ?? 0) - Math.abs(a.value ?? 0));
+  lead.append(
+    el(
+      "div",
+      "table-scroll",
+      table(
+        "Currency sensitivity differences, largest first",
+        ["Market condition", "Difference in sensitivity"],
+        ranked.map((row) => [row.name, estimateDisclosure(facts, row.fact_id)]),
+      ),
+    ),
+  );
+  view.body.append(lead);
   for (const split of file.splits) {
     const panel = el(
       "div",
       "regime-panel",
       el("h3", "", split.label + " · " + seriesLabels[indices(filters).at(-1)!]),
     );
-    const y = indices(filters).at(-1)!;
+    const y = index;
     const keep = split.rows.filter((row) => splitPair(row.pair)[1] === y);
     const charts = el("div", "regime-charts");
     const point = (row: (typeof keep)[number], stat: "rho" | "rho_fr" | "beta"): ResultWhisker => {
@@ -101,7 +146,7 @@ export function renderRegimes(context: Context): HTMLElement {
   const { h3, h6 } = file;
   view.body.append(
     grid,
-    el("h3", "", "H3 · Brent and Nifty correlations by Brent–VIX direction"),
+    el("h3", "", "Brent and Nifty correlations by Brent–VIX direction"),
     el(
       "p",
       "",
@@ -113,7 +158,7 @@ export function renderRegimes(context: Context): HTMLElement {
       " · Difference ",
       estimate(facts, h3.diff, true),
     ),
-    el("h3", "", "H6 · Crude beta across calendar windows"),
+    el("h3", "", "Crude sensitivity across calendar windows"),
     el(
       "p",
       "",

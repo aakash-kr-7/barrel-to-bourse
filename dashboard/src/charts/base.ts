@@ -61,7 +61,22 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
   const block = el("article", "chart");
   block.id = spec.id;
   const title = fxLabel(spec.title);
-  block.append(el("h3", "", title, spec.titleValue ? el("span", "", " (", spec.titleValue, ")") : null));
+  const followedBy = /^(heatmap-chart|rolling-chart|leadlag-chart)$/.test(spec.id)
+    ? "Date, frequency, crude and index, where applicable"
+    : /^(spread-rolling-|q5-rolling)/.test(spec.id)
+      ? "Selected dates"
+      : /^(regime-|q5-coefficients)/.test(spec.id)
+        ? "Selected index or available frequency; estimates remain signed off"
+        : null;
+  const explorable = spec.explore || followedBy !== null;
+  const label = explorable ? "Follows filters" : "Fixed result";
+  const icon = el("span", "detail-scope", explorable ? "↔" : "▣");
+  icon.title = followedBy ? label + " · " + followedBy : label;
+  icon.setAttribute("role", "img");
+  icon.setAttribute("aria-label", icon.title);
+  block.append(
+    el("h3", "", icon, title, spec.titleValue ? el("span", "", " (", spec.titleValue, ")") : null),
+  );
   if (spec.message) block.append(chartData(insufficient(spec.message), spec.source, spec.explore));
   if (spec.options) {
     const plot = chartData(

@@ -1,7 +1,7 @@
 import { chartOptions, disposeCharts, prepareCharts } from "../charts/base";
 import { runParityCase } from "../engine";
 import { Facts } from "../format/facts";
-import { renderAudit, renderDictionary } from "../sections/audit";
+import { renderAi, renderAudit, renderCompile, renderDictionary } from "../sections/audit";
 import { renderCommentary } from "../sections/commentary";
 import type { Context } from "../sections/context";
 import { renderDecisions } from "../sections/decisions";
@@ -20,7 +20,7 @@ import { defaultFilters, isExplore, type Filters } from "../state/mode";
 import { createSelection } from "../state/selection";
 import type { DataBundle } from "../types/contract";
 import { renderBanners } from "./banners";
-import { decorate, SCOPE_TEXT, type Scope } from "./chapters";
+import { decorate } from "./chapters";
 import { el, errorBox } from "./dom";
 import { shell } from "./filters";
 import { chapterNav } from "./nav";
@@ -36,6 +36,8 @@ const sections = [
   { id: "spread", renderer: renderSpread, inputs: "range" },
   { id: "rupees", renderer: renderRupees, inputs: "filters" },
   { id: "regimes", renderer: renderRegimes, inputs: "index" },
+  { id: "compile", renderer: renderCompile, inputs: "fixed" },
+  { id: "ai", renderer: renderAi, inputs: "fixed" },
   { id: "audit", renderer: renderAudit, inputs: "fixed" },
   { id: "dictionary", renderer: renderDictionary, inputs: "fixed" },
 ] as const;
@@ -67,7 +69,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   let printState: { filters: Filters; preset: PresetId } | undefined;
   let active = 0;
   let activeId = "headline";
-  let filtersOpen = false;
   let printing = false;
   let dark = false;
   // Local-file storage can be disabled by the browser.
@@ -93,7 +94,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     filters,
     (next, period) => apply(next, period),
     () => apply(defaults, "full"),
-    toggleFilters,
     toggleTheme,
   );
   bar.sync(filters, preset, initial.invalid);
@@ -104,7 +104,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   main.tabIndex = -1;
   const nav = chapterNav(navigate);
   const layout = el("div", "layout", nav.node, main);
-  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
+  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase), bar.lens);
   root.append(bar.node, notice, layout);
   const nodes = sections.map((entry) => {
     const slot = el("div", "section-slot");
@@ -112,7 +112,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     slot.hidden = true;
     return slot;
   });
-  main.append(bar.lens, ...nodes);
+  main.append(...nodes);
 
   // Build the committee overview on first use. The detailed workspace keeps its own filters.
   let storyView: Story | undefined;
@@ -179,6 +179,10 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
 
   function focusView(id: string) {
     const target = document.getElementById(id) ?? nodes[active]!.firstElementChild;
+    if (target) {
+      for (let parent = target.parentElement; parent && parent !== main; parent = parent.parentElement)
+        if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
     const heading = target?.querySelector<HTMLElement>(":scope > .section-heading > h2, :scope > h3");
     (target ?? main).scrollIntoView?.({ block: "start" });
     const focus = heading ?? main;
@@ -191,8 +195,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     active = destinations.get(id) ?? 0;
     if (!rendered.has(active)) render(active);
     for (const [index, slot] of nodes.entries()) slot.hidden = index !== active;
-    if (sections[active]!.inputs === "fixed") filtersOpen = false;
-    bar.showFilters(filtersOpen);
     nav.mark(sections[active]!.id, (key) => viewHash(key, true));
     if (focus) focusView(id);
   }
@@ -205,16 +207,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
       history.pushState(null, "", url.href);
     }
     show(id, true);
-  }
-
-  function toggleFilters() {
-    if (sections[active]!.inputs === "fixed") navigate("metrics");
-    filtersOpen = !filtersOpen;
-    bar.showFilters(filtersOpen);
-    if (filtersOpen) {
-      bar.lens.scrollIntoView?.({ block: "start" });
-      bar.focusFilters();
-    }
   }
 
   function updateTheme() {
@@ -259,19 +251,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     }
   }
 
-  function syncScopes() {
-    for (const tag of main.querySelectorAll<HTMLElement>(".scope-tag")) {
-      const scope = tag.dataset.scope as Scope;
-      tag.textContent = explore ? SCOPE_TEXT[scope].explore : SCOPE_TEXT[scope].signed;
-      if (explore) tag.dataset.mode = "explore";
-      else delete tag.dataset.mode;
-    }
-    for (const label of main.querySelectorAll<HTMLElement>(".takeaway__label")) {
-      const scope = label.closest<HTMLElement>(".chapter")?.dataset.scope;
-      label.textContent = explore && scope !== "fixed" ? "In short · signed-off reading" : "In short";
-    }
-  }
-
   function apply(next: Filters, period?: PresetId, write = true, invalid = false) {
     const old = filters,
       oldMode = explore;
@@ -303,7 +282,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
       )
         render(index, true);
     }
-    if (oldMode !== explore) syncScopes();
   }
   function prepare(allCharts = false) {
     for (const [index] of sections.entries()) if (!rendered.has(index)) render(index);
@@ -367,11 +345,14 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
       if (slot.dataset.slot !== "dictionary") slot.hidden = false;
     }
     if (dark) updateTheme();
-    prepare(true);
-    for (const drawer of main.querySelectorAll<HTMLDetailsElement>(".print-audit:not([open])")) {
+    prepare();
+    for (const drawer of main.querySelectorAll<HTMLDetailsElement>(
+      ".detail-fold:not([open]), .print-audit:not([open])",
+    )) {
       drawer.dataset.printOpened = "";
       drawer.open = true;
     }
+    prepare(true);
   });
   window.addEventListener("afterprint", () => {
     for (const drawer of main.querySelectorAll<HTMLDetailsElement>("[data-print-opened]")) {
