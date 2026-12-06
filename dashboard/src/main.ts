@@ -6,6 +6,7 @@ import "./styles/shell.css";
 import "./styles/story.css";
 import "./styles/detail.css";
 import "./styles/detail-charts.css";
+import "./styles/views.css";
 import { data } from "./data/bundle";
 import { mountApp } from "./components/app";
 

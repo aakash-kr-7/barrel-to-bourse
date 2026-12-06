@@ -42,22 +42,22 @@ test("keeps the overview and every chapter mounted while navigating", () => {
     );
   const sections = visible();
   expect(sections).toEqual([
+    "metrics",
+    "headline",
     "heatmap",
     "rolling",
     "leadlag",
     "spread",
     "rupees",
-    "metrics",
-    "headline",
+    "regimes",
     "decisions",
     "commentary",
-    "regimes",
     "compile",
     "ai",
     "audit",
     "dictionary",
   ]);
-  expect(document.querySelector("main > #dashboard")).not.toBeNull();
+  expect(document.querySelector('main > [data-view="overview"] > #dashboard')).not.toBeNull();
   expect(document.querySelectorAll("main")).toHaveLength(1);
   const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
   expect(ids).toEqual([...new Set(ids)]);
@@ -258,9 +258,78 @@ test("overview and detail share filter changes and retain registered findings", 
   await app.setFilters({ crude: "inr", index: "n50" });
   expect(matrix().textContent).toContain("Brent");
   expect(matrix().querySelector(".check-source")).not.toBeNull();
-  document.querySelector<HTMLAnchorElement>('.report-jumps a[href*="analysis"]')!.click();
+  document.querySelector<HTMLAnchorElement>('.route-nav a[data-view="analysis"]')!.click();
   expect(location.hash).toContain("&v=analysis");
-  expect(document.activeElement?.id).toBe("analysis");
-  expect(view.hidden).toBe(false);
+  expect(document.activeElement?.id).toBe("analysis-title");
+  expect(view.closest<HTMLElement>("[data-view]")!.hidden).toBe(true);
   expect(monthly.getAttribute("aria-checked")).toBe("true");
+});
+
+test("routes show one view at a time and label every analysis section", () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  mountApp(host(), fixture());
+  const shown = () =>
+    [...document.querySelectorAll<HTMLElement>("main > [data-view]")]
+      .filter((node) => !node.hidden)
+      .map((node) => node.dataset.view);
+  expect(shown()).toEqual(["overview"]);
+  const entries = [...document.querySelectorAll<HTMLAnchorElement>(".entry-points a")];
+  expect(entries.map((link) => link.getAttribute("href"))).toEqual(["#analysis", "#replay"]);
+  entries[0]!.click();
+  expect(shown()).toEqual(["analysis"]);
+  expect(document.querySelector("#analysis #filters, [data-view='analysis'] #filters")).not.toBeNull();
+  expect(document.querySelectorAll("nav.rail")).toHaveLength(1);
+  expect(document.querySelector(".report-jumps, .study-questions")).toBeNull();
+  for (const id of ["metrics", "heatmap", "rolling", "leadlag", "spread", "rupees", "commentary", "audit"]) {
+    const kicker = document.querySelector(`#${id} > .output-kicker`);
+    expect(kicker?.querySelector(".output-scope")?.textContent, id).toMatch(/Fixed result|Follows/);
+  }
+  expect(document.querySelector("#heatmap .output-scope")?.textContent).toContain("Follows filters");
+  expect(document.querySelector("#commentary .output-scope")?.textContent).toContain("Fixed result");
+  document.querySelector<HTMLAnchorElement>('.route-nav a[data-view="replay"]')!.click();
+  expect(shown()).toEqual(["replay"]);
+  expect(document.activeElement?.id).toBe("replay-title");
+  document.querySelector<HTMLAnchorElement>('.rail a[href="#audit"]')!.click();
+  expect(shown()).toEqual(["analysis"]);
+});
+
+test("the replay hides the outcome until a decision is recorded and resets cleanly", () => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  mountApp(host(), fixture(), "#replay");
+  const replay = document.querySelector<HTMLElement>("#replay")!;
+  expect(replay.textContent).toContain("Retrospective replay");
+  const reveal = document.querySelector<HTMLButtonElement>("#replay-reveal")!;
+  const outcome = document.querySelector<HTMLElement>("#replay-outcome")!;
+  expect(reveal.disabled).toBe(true);
+  expect(outcome.hidden).toBe(true);
+  expect(outcome.textContent).toBe("");
+  const options = [...document.querySelectorAll<HTMLInputElement>('input[name="replay-choice"]')];
+  expect(options.map((input) => input.value)).toEqual(["keep", "hedge", "cut"]);
+  options[2]!.click();
+  expect(reveal.disabled).toBe(false);
+  reveal.click();
+  expect(outcome.hidden).toBe(false);
+  expect(document.activeElement?.id).toBe("replay-outcome-title");
+  expect(outcome.textContent).toContain("Cut equity exposure now");
+  expect(outcome.textContent).toContain("Study recommendation");
+  expect(outcome.querySelector("#replay-chart")).not.toBeNull();
+  expect(options.every((input) => input.disabled)).toBe(true);
+  document.querySelector<HTMLButtonElement>("#replay-reset")!.click();
+  expect(outcome.hidden).toBe(true);
+  expect(outcome.textContent).toBe("");
+  expect(options.some((input) => input.checked || input.disabled)).toBe(false);
+  expect(reveal.disabled).toBe(true);
+  expect(document.activeElement?.id).toBe("replay-title");
 });

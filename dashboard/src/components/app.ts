@@ -10,6 +10,7 @@ import { renderHeatmap } from "../sections/heatmap";
 import { renderLeadLag } from "../sections/leadlag";
 import { renderMetrics } from "../sections/metrics";
 import { renderRegimes } from "../sections/regimes";
+import { renderReplay } from "../sections/replay";
 import { renderRolling } from "../sections/rolling";
 import { renderRupees } from "../sections/rupees";
 import { renderSpread } from "../sections/spread";
@@ -17,31 +18,117 @@ import { story as buildStory } from "../story/story";
 import { verdicts } from "../sections/verdicts";
 import { presetFor, readHash, writeHash, type PresetId } from "../state/hash";
 import { defaultFilters, isExplore, type Filters } from "../state/mode";
-import { createSelection } from "../state/selection";
+import { createSelection, FX_LABEL } from "../state/selection";
 import type { DataBundle } from "../types/contract";
 import { renderBanners } from "./banners";
-import { decorate } from "./chapters";
+import { decorate, labelOutput, SCOPE_TEXT, type SectionInputs } from "./chapters";
 import { el, errorBox } from "./dom";
 import { evidenceDialog } from "./evidence";
 import { shell } from "./filters";
 import { chapterNav } from "./nav";
 
+// Detailed analysis order follows the assignment's expected output: key metrics, the
+// five questions, regimes and decision, commentary, then the data notes.
 const sections = [
-  { id: "headline", renderer: renderHeadline, inputs: "fixed" },
-  { id: "decisions", renderer: renderDecisions, inputs: "fixed" },
-  { id: "commentary", renderer: renderCommentary, inputs: "fixed" },
   { id: "metrics", renderer: renderMetrics, inputs: "filters" },
+  { id: "headline", renderer: renderHeadline, inputs: "fixed" },
   { id: "heatmap", renderer: renderHeatmap, inputs: "filters" },
   { id: "rolling", renderer: renderRolling, inputs: "filters" },
   { id: "leadlag", renderer: renderLeadLag, inputs: "filters" },
   { id: "spread", renderer: renderSpread, inputs: "range" },
   { id: "rupees", renderer: renderRupees, inputs: "filters" },
   { id: "regimes", renderer: renderRegimes, inputs: "index" },
+  { id: "decisions", renderer: renderDecisions, inputs: "fixed" },
+  { id: "commentary", renderer: renderCommentary, inputs: "fixed" },
   { id: "compile", renderer: renderCompile, inputs: "fixed" },
   { id: "ai", renderer: renderAi, inputs: "fixed" },
   { id: "audit", renderer: renderAudit, inputs: "fixed" },
   { id: "dictionary", renderer: renderDictionary, inputs: "fixed" },
 ] as const;
+
+type View = "overview" | "analysis" | "replay";
+const VIEWS: readonly [View, string, string][] = [
+  ["overview", "dashboard", "Overview"],
+  ["analysis", "analysis", "Detailed analysis"],
+  ["replay", "replay", "Run a simulation"],
+];
+
+/** The assignment's expected output, where each element lives and whether it follows filters. */
+function outputMap() {
+  const link = (id: string, label: string) => {
+    const node = el("a", "", label);
+    node.href = "#" + id;
+    return node;
+  };
+  const scope = (inputs: SectionInputs | "route") => {
+    const node = el(
+      "span",
+      "output-scope",
+      inputs === "route" ? "Filter controls" : (inputs === "fixed" ? "▣ " : "↔ ") + SCOPE_TEXT[inputs],
+    );
+    node.dataset.scope = inputs;
+    return node;
+  };
+  const rows: [string, HTMLElement[], SectionInputs | "route"][] = [
+    ["Headline and recommendation", [link("dashboard", "Overview")], "fixed"],
+    [
+      "Key metrics: latest level and year-to-date change, current 60-session correlations vs their full history",
+      [link("metrics", "Market numbers")],
+      "filters",
+    ],
+    ["Key metrics: Nifty betas to crude and " + FX_LABEL, [link("headline", "Full-study betas")], "fixed"],
+    ["Correlation heatmap with daily, weekly, monthly and FY toggle", [link("heatmap", "Q1")], "filters"],
+    ["Rolling correlation since 2016, events marked", [link("rolling", "Q2")], "filters"],
+    ["Lead–lag chart", [link("leadlag", "Q3")], "filters"],
+    ["Nifty 500 vs Nifty 50", [link("spread", "Q4")], "range"],
+    ["Crude in rupees vs crude in dollars", [link("rupees", "Q5")], "filters"],
+    [
+      "Drill-down: date range, return frequency, crude in USD or INR, index",
+      [link("filters", "Filters")],
+      "route",
+    ],
+    [
+      "Commentary and recommendation",
+      [link("commentary", "Commentary"), link("decisions", "Decision tests")],
+      "fixed",
+    ],
+    [
+      "Data notes: sources, date range, last refresh and known limits",
+      [link("audit", "Sources and limits"), link("compile", "Compile"), link("ai", "AI use")],
+      "fixed",
+    ],
+  ];
+  const tableNode = el(
+    "table",
+    "data-table output-map",
+    el("caption", "", "Assignment expected output and where to find it"),
+    el(
+      "thead",
+      "",
+      el(
+        "tr",
+        "",
+        ...["Expected output", "Section", "Filters"].map((label) => {
+          const th = el("th", "", label);
+          th.scope = "col";
+          return th;
+        }),
+      ),
+    ),
+    el(
+      "tbody",
+      "",
+      ...rows.map(([label, links, inputs]) => {
+        const th = el("th", "", label);
+        th.scope = "row";
+        const where = el("td", "output-map__links");
+        links.forEach((node, index) => where.append(...(index ? [" · ", node] : [node])));
+        return el("tr", "", th, where, el("td", "", scope(inputs)));
+      }),
+    ),
+  );
+  return el("div", "table-scroll", tableNode);
+}
 
 export function mountApp(root: HTMLElement, data: DataBundle, initialHash = location.hash) {
   const t0 = performance.now(),
@@ -51,6 +138,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   const destinations = new Set([
     "dashboard",
     "analysis",
+    "replay",
     "filters",
     ...sections.map(({ id }) => id),
     ...verdicts(data).map(({ anchor }) => anchor),
@@ -107,55 +195,49 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   main.tabIndex = -1;
   const nav = chapterNav(navigate);
   const storyView = buildStory(context());
-  const jumps = el("nav", "report-jumps");
-  jumps.setAttribute("aria-label", "Jump to report area");
-  for (const [id, label] of [
-    ["dashboard", "Overview"],
-    ["analysis", "Five study questions"],
-    ["metrics", "Market numbers"],
-    ["filters", "Filters"],
-    ["audit", "Data and sources"],
-  ] as const) {
-    const link = el("a", "", label);
+  const routes = el("nav", "route-nav");
+  routes.setAttribute("aria-label", "Views");
+  const routeLinks = new Map<View, HTMLAnchorElement>();
+  for (const [view, id, label] of VIEWS) {
+    const link = el("a", "route-nav__link", label);
     link.href = "#" + id;
-    jumps.append(link);
+    link.dataset.view = view;
+    routeLinks.set(view, link);
+    routes.append(link);
   }
-  const analysisTitle = el("h2", "report-analysis-title", "Five study questions");
-  analysisTitle.id = "analysis";
-  const questionLinks = el(
-    "nav",
-    "study-questions",
-    ...(
-      [
-        ["heatmap", "How closely did returns move?"],
-        ["rolling", "How did the link change?"],
-        ["leadlag", "Which market moved first?"],
-        ["spread", "Did the two Nifty indices differ?"],
-        ["rupees", "Did pricing Brent in rupees help?"],
-      ] as const
-    ).map(([id, label]) => {
-      const link = el("a", "", label);
-      link.href = "#" + id;
-      return link;
-    }),
+  bar.node.querySelector(".appbar__inner")?.insertBefore(routes, bar.node.querySelector(".appbar__state"));
+  const analysisTitle = el("h1", "analysis-title", "Detailed analysis");
+  analysisTitle.id = "analysis-title";
+  const analysisIntro = el(
+    "section",
+    "analysis-intro",
+    analysisTitle,
+    el(
+      "p",
+      "",
+      "Each section is labelled with the assignment output it delivers. ",
+      el("strong", "", "↔ Follows filters"),
+      " marks exhibits that recompute for your date range, frequency, crude currency or index. ",
+      el("strong", "", "▣ Fixed result"),
+      " marks registered study results that do not change.",
+    ),
+    outputMap(),
   );
-  questionLinks.setAttribute("aria-label", "Five assignment questions");
+  analysisIntro.id = "analysis";
   const nodes = sections.map(({ id }) => {
     const slot = el("div", "section-slot");
     slot.dataset.slot = id;
     return slot;
   });
-  const byId = new Map(sections.map((section, i) => [section.id, nodes[i]!]));
-  const first = ["heatmap", "rolling", "leadlag", "spread", "rupees", "metrics"] as const;
-  const detail = el("div", "report-detail", ...new Set([...first.map((id) => byId.get(id)!), ...nodes]));
-  main.append(
-    storyView.node,
-    bar.evidenceBar,
-    jumps,
-    analysisTitle,
-    questionLinks,
-    el("div", "layout", nav.node, detail),
-  );
+  const detail = el("div", "report-detail", analysisIntro, bar.evidenceBar, ...nodes);
+  const replayView = renderReplay(context());
+  const views: Record<View, HTMLElement> = {
+    overview: el("div", "view view--overview", storyView.node),
+    analysis: el("div", "view view--analysis layout", nav.node, detail),
+    replay: el("div", "view view--replay", replayView),
+  };
+  for (const [view, node] of Object.entries(views)) node.dataset.view = view;
+  main.append(views.overview, views.analysis, views.replay);
   bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
   root.append(bar.node, notice, main);
   evidenceDialog(root, context);
@@ -177,8 +259,27 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     }
   }
 
+  const viewOf = (id: string): View =>
+    id === "dashboard" ? "overview" : id === "replay" ? "replay" : "analysis";
+  let activeView: View | undefined;
+  function showView(view: View) {
+    if (view === activeView) return;
+    activeView = view;
+    for (const [key, node] of Object.entries(views)) node.hidden = key !== view;
+    for (const [key, link] of routeLinks) {
+      if (key === view) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    document.title = (VIEWS.find(([key]) => key === view)?.[2] ?? "") + " · " + meta.title;
+  }
+
   function focusView(id: string) {
-    const target = document.getElementById(id);
+    const target =
+      id === "analysis"
+        ? document.getElementById("analysis-title")
+        : id === "replay"
+          ? document.getElementById("replay-title")
+          : document.getElementById(id);
     if (target) {
       for (let parent = target.parentElement; parent && parent !== main; parent = parent.parentElement)
         if (parent instanceof HTMLDetailsElement) parent.open = true;
@@ -204,10 +305,15 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
 
   function show(id: string, focus = false) {
     activeId = id;
+    showView(viewOf(id));
     const current = sectionFor(id) ?? ({ id: "dashboard", inputs: "fixed" } as const);
     bar.syncSection(current);
     syncLinks(bar.evidenceBar);
-    nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
+    nav.mark(
+      ["analysis", "filters"].includes(id) ? id : current.id,
+      (key) => viewHash(key, true),
+      updatedSections(),
+    );
     if (focus) focusView(id);
   }
 
@@ -248,6 +354,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     try {
       const node = descriptor.renderer(context());
       decorate(node, context());
+      labelOutput(node, descriptor.inputs);
       syncLinks(node);
       target.replaceChildren(node);
     } catch (error) {
@@ -328,12 +435,10 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
         getComputedStyle(bar.evidenceBar).position === "sticky" ? bar.evidenceBar.offsetHeight : 0;
       const style = document.documentElement.style;
       style.setProperty("--brand-h", brand + "px");
-      style.setProperty("--jumps-h", jumps.offsetHeight + "px");
       style.setProperty("--header-h", brand + filtersHeight + "px");
     });
     observer.observe(bar.node);
     observer.observe(bar.evidenceBar);
-    observer.observe(jumps);
   }
   const renderMs = performance.now() - t0;
   const restore = () => {
@@ -345,6 +450,8 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   window.addEventListener("hashchange", restore);
   window.addEventListener("beforeprint", () => {
     printing = true;
+    // Print the whole report, whichever view is on screen.
+    for (const node of Object.values(views)) node.hidden = false;
     if (explore) {
       printState = { filters, preset };
       apply(defaults, "full", false);
@@ -370,6 +477,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     }
     printing = false;
     if (dark) updateTheme();
+    activeView = undefined;
     show(activeId);
     notice.hidden = true;
   });

@@ -39,6 +39,107 @@ function exhibit(
   );
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+function shape(tag: string, attributes: Record<string, string | number>) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+  return node;
+}
+
+/** The overview's one compact chart: the USD/INR and Nifty 500 same-date correlation in
+ *  each fixed period, with its 95% interval, on a shared -0.8 to +0.2 scale. */
+function compactChart(evidence: CommitteeEvidence) {
+  const { daily } = evidence;
+  const rows: [string, CommitteeSample][] = [
+    ["Full study", daily.full],
+    ["2024–25", daily["2024_25"]],
+    ["2026 to cutoff", daily["2026"]],
+    ["2024–26 to cutoff", daily.recent],
+  ];
+  const [lo, hi] = [-0.8, 0.2];
+  const width = 220,
+    rowH = 26,
+    top = 6,
+    height = top + rows.length * rowH + 16;
+  const x = (value: number) => (width * (Math.min(hi, Math.max(lo, value)) - lo)) / (hi - lo);
+  const plot = shape("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    class: "compact-chart__plot",
+    "aria-hidden": "true",
+    focusable: "false",
+  });
+  for (const tick of [-0.6, -0.4, -0.2, 0]) {
+    plot.append(
+      shape("line", {
+        x1: x(tick),
+        x2: x(tick),
+        y1: 0,
+        y2: height - 14,
+        class: tick === 0 ? "compact-chart__zero" : "compact-chart__grid",
+      }),
+    );
+    const label = shape("text", { x: x(tick), y: height - 2, class: "compact-chart__tick" });
+    label.textContent = tick === 0 ? "0" : tick.toFixed(1).replace("-", "−");
+    plot.append(label);
+  }
+  const labels = el("ul", "compact-chart__labels");
+  const summary: string[] = [];
+  rows.forEach(([period, sample], index) => {
+    const estimate = sample.pairs.fx_n500;
+    const y = top + index * rowH + rowH / 2;
+    labels.append(
+      el("li", "", el("span", "", period), el("strong", "", estimate ? number(estimate.r) : "—")),
+    );
+    if (!estimate) return;
+    summary.push(`${period} ${number(estimate.r)} (${number(estimate.lo)} to ${number(estimate.hi)})`);
+    plot.append(
+      shape("line", { x1: x(estimate.lo), x2: x(estimate.hi), y1: y, y2: y, class: "compact-chart__range" }),
+      shape("circle", { cx: x(estimate.r), cy: y, r: 4, class: "compact-chart__point" }),
+    );
+  });
+  const figure = el(
+    "figure",
+    "compact-chart",
+    el("div", "compact-chart__body", labels, plot),
+    el(
+      "figcaption",
+      "",
+      "Same-date daily correlation and 95% interval · correlation of log returns · fixed result",
+    ),
+  );
+  figure.setAttribute("role", "img");
+  figure.setAttribute(
+    "aria-label",
+    FX_LABEL + " and Nifty 500 daily correlation by period, with 95% intervals: " + summary.join("; ") + ".",
+  );
+  return chartData(figure, "committee.json#daily");
+}
+
+/** The two routes out of the overview: a visible pair of primary links. */
+export function entryPoints() {
+  const card = (href: string, title: string, text: string) => {
+    const link = el("a", "entry-point", el("strong", "", title, " →"), el("span", "", text));
+    link.href = href;
+    return link;
+  };
+  const nav = el(
+    "nav",
+    "entry-points",
+    card(
+      "#analysis",
+      "Detailed analysis",
+      "Key metrics, the five study answers, filters, commentary and data notes.",
+    ),
+    card(
+      "#replay",
+      "Run a simulation",
+      "Replay a recorded 2026 alert: decide at the open, then see the outcome.",
+    ),
+  );
+  nav.setAttribute("aria-label", "Explore the study");
+  return nav;
+}
+
 export function committeeAnswer(evidence: CommitteeEvidence) {
   const { daily, volatility } = evidence;
   const current = daily["2026"].pairs.fx_n500!;
@@ -74,13 +175,9 @@ export function committeeAnswer(evidence: CommitteeEvidence) {
       ),
     ),
     el("p", "", `2026 estimate, 95% confidence interval ${number(current.lo)} to ${number(current.hi)}`),
+    compactChart(evidence),
     checkSource({ key: "committee", title: "2026 rupee and Nifty 500 correlation" }),
   );
-  const anchor = (href: string, label: string) => {
-    const link = el("a", "", label);
-    link.href = href;
-    return link;
-  };
   return el(
     "div",
     "pv-hero",
@@ -111,8 +208,8 @@ export function committeeAnswer(evidence: CommitteeEvidence) {
               "decision.holdout.downside_bss_vs_vol_pct.n500.holdout",
             ],
           }),
-          anchor("#analysis", "Read the five study answers"),
         ),
+        entryPoints(),
       ),
       chartData(comparison, "committee.json#daily.2026"),
     ),

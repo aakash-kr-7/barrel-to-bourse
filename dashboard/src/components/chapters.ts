@@ -41,7 +41,7 @@ export const CHAPTERS: readonly Chapter[] = [
       "The likely range (95% confidence interval) is shown below. The two markets can move together in response to the same news.",
     facts: [FX_BETA],
     source: "results/q5_models.json and results/decision_shock.json",
-    next: ["metrics", "See the market snapshot"],
+    next: ["heatmap", "Compare returns at each frequency"],
   },
   {
     id: "heatmap",
@@ -173,6 +173,7 @@ export const CHAPTERS: readonly Chapter[] = [
       "The trigger was fixed before the test. The likely range covers the possible change in next-week loss risk following an alert.",
     facts: [SHOCK],
     source: "docs/playbook.md and docs/ai/commentary_edit_diff.md",
+    next: ["compile", "Read the data notes"],
   },
   {
     id: "compile",
@@ -226,7 +227,7 @@ export const CHAPTERS: readonly Chapter[] = [
     certainty: "The likely range applies to the latest matched window for dollar Brent and the Nifty 500.",
     facts: [LATEST_OIL],
     source: "results/q2_kpi.json and results/q5_models.json",
-    next: ["heatmap", "Compare returns at other frequencies"],
+    next: ["headline", "See the full-study betas"],
   },
   {
     id: "dictionary",
@@ -403,4 +404,39 @@ export function decorate(node: HTMLElement, context: Context): void {
     link.href = "#" + id;
     node.append(link);
   }
+}
+
+// Assignment "expected output" element each section delivers, and whether its exhibits
+// follow the analysis filters. Shown above every section heading and in the output map.
+export type SectionInputs = "fixed" | "filters" | "range" | "index";
+export const OUTPUTS: Record<string, string> = {
+  metrics: "Key metrics · latest level, YTD, 60-session vs full history, betas",
+  headline: "Key metrics · full-study betas to crude and the rupee",
+  heatmap: "Correlation heatmap · Q1",
+  rolling: "Rolling correlation with events · Q2",
+  leadlag: "Lead–lag chart · Q3",
+  spread: "Nifty 500 vs Nifty 50 · Q4",
+  rupees: "Crude in rupees vs dollars · Q5",
+  regimes: "Regime comparison",
+  decisions: "Decision tests on 2024–26 data",
+  commentary: "Commentary and recommendation",
+  compile: "Data notes · compile and clean",
+  ai: "Data notes · AI use",
+  audit: "Data notes · sources, refresh and limits",
+  dictionary: "Data notes · data dictionary",
+};
+export const SCOPE_TEXT: Record<SectionInputs, string> = {
+  fixed: "Fixed result",
+  filters: "Follows filters",
+  range: "Follows date range",
+  index: "Follows index filter",
+};
+
+export function labelOutput(node: HTMLElement, inputs: SectionInputs): void {
+  const heading = node.querySelector<HTMLElement>(":scope > .section-heading");
+  const output = OUTPUTS[node.id];
+  if (!heading || !output || node.querySelector(":scope > .output-kicker")) return;
+  const scope = el("span", "output-scope", (inputs === "fixed" ? "▣ " : "↔ ") + SCOPE_TEXT[inputs]);
+  scope.dataset.scope = inputs;
+  heading.before(el("p", "output-kicker", el("span", "", output), scope));
 }

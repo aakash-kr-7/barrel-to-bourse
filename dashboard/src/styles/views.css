@@ -1,0 +1,380 @@
+/* Three routes in one offline file: Overview, Detailed analysis and Run a simulation.
+   Loaded last. Colours, type and spacing come from tokens.css and shell.css. */
+:root {
+  --jumps-h: 0px;
+}
+
+/* ---- route links in the app bar --------------------------------------------- */
+.route-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.route-nav__link {
+  padding: 6px var(--sp-3);
+  border-radius: var(--radius-md);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.route-nav__link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.route-nav__link[aria-current="page"] {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.route-nav__link:focus-visible,
+.entry-point:focus-visible,
+.output-map a:focus-visible,
+.replay a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- overview: entry points and the compact chart ---------------------------- */
+.entry-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+.entry-point {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+.entry-point strong {
+  color: var(--accent);
+  font-size: var(--fs-md);
+}
+.entry-point:hover {
+  border-color: var(--accent);
+}
+.committee-lead {
+  grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 1fr);
+}
+.compact-chart {
+  margin: var(--sp-3) 0 var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--hairline);
+}
+.compact-chart__body {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
+  gap: var(--sp-2);
+  align-items: start;
+}
+.compact-chart__labels {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.compact-chart__labels li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  height: 26px;
+  align-items: center;
+  font-size: var(--fs-xs);
+}
+.compact-chart__plot {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.compact-chart__grid {
+  stroke: var(--grid);
+}
+.compact-chart__zero {
+  stroke: var(--axis);
+}
+.compact-chart__tick {
+  fill: var(--ink-3);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.compact-chart__range {
+  stroke: var(--ink-2);
+  stroke-width: 2;
+}
+.compact-chart__point {
+  fill: var(--accent);
+}
+.compact-chart figcaption {
+  margin-top: var(--sp-1);
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}
+
+/* ---- detailed analysis ------------------------------------------------------ */
+.analysis-intro {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5) var(--sp-6);
+  margin-bottom: var(--sp-5);
+}
+.analysis-intro p {
+  max-width: 88ch;
+}
+.analysis-title,
+#replay-title,
+.replay-step__title {
+  scroll-margin-top: calc(var(--header-h, var(--appbar-h)) + var(--sp-4));
+}
+.analysis-title {
+  margin: 0 0 var(--sp-2);
+  font-size: 1.5rem;
+}
+.output-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0 0 var(--sp-2);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.output-scope {
+  padding: 1px var(--sp-2);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.output-scope:not([data-scope="fixed"], [data-scope="route"]) {
+  border-color: var(--explore-line);
+}
+.output-map {
+  width: 100%;
+}
+.output-map th[scope="row"] {
+  font-weight: 400;
+}
+.output-map__links a {
+  font-weight: 600;
+}
+.report-detail > .evidence-bar {
+  margin-bottom: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.report-detail > .evidence-bar .lens {
+  padding: var(--sp-3) var(--sp-4);
+}
+.report-detail > .evidence-bar .explore-bar {
+  padding: var(--sp-2) var(--sp-4);
+}
+.rail__section {
+  list-style: none;
+}
+.rail__section .rail__list {
+  display: block;
+}
+
+.detail-page > .pv-evidence + .pv-evidence {
+  margin-inline-start: var(--sp-5);
+}
+
+/* ---- simulation ------------------------------------------------------------- */
+.view--replay {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--sp-5) clamp(14px, 4vw, 32px) var(--sp-8);
+}
+.replay h2 {
+  margin: 0 0 var(--sp-2);
+}
+.replay-badge {
+  display: inline-block;
+  margin: 0 0 var(--sp-3);
+  padding: 2px var(--sp-3);
+  border: 1px solid var(--explore-line);
+  border-radius: 999px;
+  background: var(--explore-wash);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.replay-lede {
+  max-width: 72ch;
+}
+.replay-step,
+.replay-outcome {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--hairline);
+}
+.replay-step__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-md);
+}
+.replay-step__number::before {
+  content: attr(data-step);
+}
+.replay-step__number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--fs-sm);
+}
+.replay-facts,
+.replay-sources {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+}
+.replay-facts > div,
+.replay-sources > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.replay-facts dt,
+.replay-sources dt {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.replay-facts dd,
+.replay-sources dd {
+  margin: 0;
+}
+.replay-timeline {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-4);
+  padding-left: var(--sp-5);
+}
+.replay-time p {
+  margin: 0;
+}
+.replay-time__known {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.replay-status {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.replay-status[data-kind="decision"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.replay-status[data-kind="uncertain"],
+.replay-status[data-kind="after"] {
+  border-color: var(--explore-line);
+}
+.replay-choices {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+}
+.replay-choices legend {
+  padding: 0 var(--sp-1);
+  font-weight: 600;
+}
+.replay-choice {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  min-height: 32px;
+  cursor: pointer;
+}
+.replay-choice input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+.replay-choice input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.replay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.replay-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+.replay-verdict {
+  margin: var(--sp-4) 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+}
+.replay-verdict h4 {
+  margin-top: 0;
+}
+.replay-source-details {
+  margin-top: var(--sp-3);
+}
+
+@media (max-width: 950px) {
+  .appbar__inner {
+    flex-wrap: wrap;
+  }
+  .route-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 899px) {
+  .committee-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 599px) {
+  .entry-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .analysis-intro {
+    padding: var(--sp-4);
+  }
+  .replay-facts > div,
+  .replay-sources > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media print {
+  .route-nav,
+  .entry-points,
+  .replay-actions,
+  .replay-choices {
+    display: none !important;
+  }
+}

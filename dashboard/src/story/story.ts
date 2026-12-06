@@ -4,7 +4,7 @@ import { checkSource } from "../components/evidence";
 import { type Facts } from "../format/facts";
 import type { Context } from "../sections/context";
 import type { DataBundle } from "../types/contract";
-import { committeeAnswer } from "./committee";
+import { committeeAnswer, entryPoints } from "./committee";
 import { interval } from "./market";
 import { questionBox } from "./questions";
 
@@ -125,6 +125,12 @@ function decisions(data: DataBundle, facts: Facts) {
   );
 }
 
+function lead(hero: HTMLElement) {
+  const chapter = el("section", "pv-chapter", hero);
+  if (!hero.querySelector(".entry-points")) hero.append(entryPoints());
+  return chapter;
+}
+
 export function story({ data, facts }: Context) {
   const link = (id: string, label: string) => {
     const node = el("a", "pv-evidence", label);
@@ -137,7 +143,7 @@ export function story({ data, facts }: Context) {
     el(
       "article",
       "pv-article",
-      el("section", "pv-chapter", answer(data, facts)),
+      lead(answer(data, facts)),
       el(
         "details",
         "pv-chapter committee-tests",
