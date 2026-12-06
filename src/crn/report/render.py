@@ -17,6 +17,7 @@ from typing import Any
 
 from crn import paths
 from crn.facts import FactStore
+from crn.report.committee_facts import with_committee_facts
 from crn.templating import make_env
 from crn.verify import numcheck
 
@@ -99,6 +100,7 @@ def render_all(
 ) -> DocsResult:
     r = root or paths.ROOT
     cdir = check_dir or (r / "build" / "rendered_check")
+    store = with_committee_facts(store, r)
     res = DocsResult()
     base = doc_context(r)
     for tdir, name, out_rel in DOCS:

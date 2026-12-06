@@ -11,15 +11,18 @@ back from the dashboard by 6:00. The Q&A sheet and appendix are outside the main
 
 ## 1. Headline and action (0:00–1:00)
 
-Should a sharp move in crude oil or the rupee change our equity allocation?
-Keep the allocation and monitor the rupee.
+Should sharp moves in Brent or the rupee change the Indian equity allocation?
 
-For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same trading
-date with Brent in dollars held fixed. The estimate covers {{ nobs(B) }} trading days.
-[Point to the likely range.] The likely range (95% confidence interval) is {{ ci(B, "") }}.
-This describes how the two markets moved together.
+[Point to the two periods.] USD/INR and the Nifty 500 had a same-date daily
+correlation of {{ f("committee.corr.daily.fx_n500.current") }} in 2026 through
+27 November ({{ nobs("committee.corr.daily.fx_n500.current") }} sessions) and
+{{ f("committee.corr.daily.fx_n500.earlier") }} in 2024–2025
+({{ nobs("committee.corr.daily.fx_n500.earlier") }} sessions). A higher USD/INR
+means a weaker rupee. The range around the change includes zero, so a lasting
+shift is uncertain.
 
-I’ll compare time horizons, then show whether the association supports a trade.
+Keep the allocation and monitor the rupee. The later slides explain how the
+three trading tests led to that decision.
 
 ## 2. Three clocks (1:00–1:55)
 
@@ -69,12 +72,9 @@ differences are possible, and the recommendation applies to the equity book.
 [Open the local HTML if it is already loaded. Otherwise stay on these cards.] Here’s
 where the committee can check the evidence after the meeting.
 
-**At 4:45, open Answer and recommendation.** The opening makes the measure, likely range
-and action visible together. The currency legend stays at the top.
+**At 4:45, open Answer and recommendation.** Open Check source for the matched dates and the range on the change.
 
-**At 5:10, open Q5 Crude in rupees vs dollars.** Show the model comparison. The
-period and frequency controls let you explore different scopes. The dashboard labels
-the changed results and Reset restores the signed-off view.
+**At 5:10, open the five study answers.** Use the Q5 jump and open its source card. The card shows how the comparison was made and links to the publishers.
 
 **At 5:35, open Decision tests.** Show the trading thresholds and point to Monitoring
 playbook in the rail. The risk team checks the fixing and the committee owns the call.
@@ -84,7 +84,7 @@ on the slide.]
 
 ## 7. Decision tests on 2024–26 data we had not looked at (6:00–7:05)
 
-We set three trading tests in advance on the 2024–26 data we had not looked at.
+We set three trading tests in advance on 2024–26 data reserved for testing.
 
 [Point to each threshold line.] After a large crude move in rupees, the next-week risk
 difference was {{ f(H ~ "shock_rd.n500.primary") }} (in percentage points). Its wide range comes from

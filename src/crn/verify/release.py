@@ -125,9 +125,10 @@ def check_pdfs(root: Path) -> list[str]:
     from pypdf import PdfReader
 
     from crn.facts import FactStore
+    from crn.report.committee_facts import with_committee_facts
     from crn.verify import numcheck
 
-    store = FactStore.load(root / "build" / "facts" / "facts.json")
+    store = with_committee_facts(FactStore.load(root / "build/facts/facts.json"), root)
     problems: list[str] = []
     handouts = (
         root / "brief" / "out" / "brief.pdf",

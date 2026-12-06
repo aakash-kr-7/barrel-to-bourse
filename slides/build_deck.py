@@ -23,6 +23,7 @@ from pypdf import PdfReader
 
 from crn import paths
 from crn.facts import FactStore
+from crn.report.committee_facts import with_committee_facts
 from crn.report.render import doc_context
 from crn.templating import make_env, wrap
 from crn.verify import numcheck
@@ -240,24 +241,28 @@ def layout(
             )
 
     if key == "1":
-        fact = BETA + "usdinr_two_factor"
-        headline = value(fact)
-        if not check:
-            headline = headline.replace("-", "−", 1)
         boxes.extend(
             [
-                Box(0.65, 1.68, 6.4, 1.38, headline + "%", 80, "accent", True),
-                Box(0.72, 3.06, 6.4, 0.48, ci(fact, "likely range") + " · Nifty 500", 21, bold=True),
-                *interval(store, fact, 0.77, 3.83, 5.98, (-1.60, 0.15), "accent"),
-                Box(6.01, 4.05, 0.78, 0.30, "Zero", 12, "ink-2"),
-                Box(0.72, 4.38, 6.08, 0.96, bodies[0], 19),
-                Box(0.72, 5.42, 6.08, 0.96, bodies[1], 15, "ink-2"),
-                panel(7.22, 1.77, 5.45, 4.10, "accent-wash"),
-                panel(7.22, 1.77, 0.07, 4.10, "accent"),
-                Box(7.51, 2.04, 4.80, 0.37, "Committee decision", 17, "accent", True),
-                Box(7.51, 2.55, 4.80, 3.10, bodies[2], 21, bold=True),
+                Box(0.65, 1.52, 12.0, 0.57, bodies[0], 23),
+                Box(0.65, 2.35, 6.4, 0.46, bodies[1], 20, bold=True),
+                panel(7.35, 2.35, 5.30, 3.68, "accent-wash"),
+                Box(7.65, 2.62, 4.70, 0.43, "Committee decision", 20, "accent", True),
+                Box(7.65, 3.18, 4.70, 2.50, bodies[2], 25, bold=True),
             ]
         )
+        for x, variant, period in (
+            (0.65, "current", "2026 through 27 November"),
+            (4.00, "earlier", "2024–2025"),
+        ):
+            fact = f"committee.corr.daily.fx_n500.{variant}"
+            boxes.extend(
+                [
+                    Box(x, 2.88, 3.25, 1.05, value(fact), 51, "accent", True),
+                    Box(x, 3.95, 3.25, 0.59, period, 17, bold=True),
+                    Box(x, 4.52, 3.25, 0.46, f"{count(fact)} sessions", 18, "ink-2"),
+                ]
+            )
+        boxes.append(Box(0.65, 5.40, 6.30, 0.90, bodies[3], 19))
     elif key in {"2", "6"}:
         gap = 0.22
         width = (12.22 - 2 * gap) / 3
@@ -428,7 +433,15 @@ def layout(
                     Box(x + 0.21, 1.90, width - 0.42, 0.43, label, 22, "accent", True),
                     Box(x + 0.21, 2.44, width - 0.42, 0.86, detail, 16),
                     Box(x + 0.21, 3.43, width - 0.42, 0.63, value(fact), 33, bold=True),
-                    Box(x + 0.21, 4.13, width - 0.42, 0.61, f"{ci(fact, 'likely range')}\n{units}", 13, "ink-2"),
+                    Box(
+                        x + 0.21,
+                        4.13,
+                        width - 0.42,
+                        0.61,
+                        f"{ci(fact, 'likely range')}\n{units}",
+                        13,
+                        "ink-2",
+                    ),
                     *interval(
                         store,
                         fact,
@@ -709,7 +722,7 @@ def build() -> dict[str, object]:
     """Build and verify the PPTX, PDF and one thumbnail per slide."""
     out = paths.ensure_dir(paths.SLIDES_DIR / "out")
     thumbs = paths.ensure_dir(out / "thumbs")
-    store = FactStore.load()
+    store = with_committee_facts(FactStore.load())
     ctx = doc_context()
     date = "data.analytical_cutoff.daily.core"
     palette = dict(

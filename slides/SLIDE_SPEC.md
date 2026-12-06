@@ -16,8 +16,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Title is the takeaway**: a full sentence, as written below. Do not shorten it into a
   topic label.
 - **Wording** follows the signed-off finding [D-112] and the dashboard opening [D-138].
-  Describe associations. Give the headline slope with its confidence interval, conditional
-  on the fitted model, and label it descriptive. The action is "Monitor rupee stress.
+  Lead with the matched-date rupee correlation and label the period and sample. Give the
+  full-study sensitivity as supporting evidence. The action is "Monitor rupee stress.
   Keep the equity allocation in place." State the limits of next-open timing. The hedge
   comparator is "a static hedge matched to the conditioned hedge's average development
   notional".
@@ -36,10 +36,11 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** The Nifty 500 tended to fall when the rupee weakened
 - **Body:**
-  - For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed.
-  - Descriptive association over {{ nobs(B) }} trading days. Likely range means the 95% confidence interval. Big rupee days are rare: before 2024, about one day in twenty reached {{ f("protocol.threshold.daily.usdinr.q95") }}%.
-  - Keep the equity allocation and make no trade unless a fresh test clears its threshold, reviewing exposure at the next meeting if the rupee weakens {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% over twenty sessions or rupee-priced Brent rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% in a day within five sessions.
-- **Figure:** none; editable interval bar.
+  - Should sharp moves in Brent or the rupee change the Indian equity allocation?
+  - Daily USD/INR and Nifty 500 correlation
+  - Keep the allocation. Monitor the rupee. Review exposure at the next meeting if an existing alert fires.
+  - The range for the change includes zero. A lasting shift is uncertain.
+- **Figure:** none; editable period comparison.
 - **Seconds:** 60
 
 ### 2. Three clocks
@@ -87,9 +88,9 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** Follow the decision from headline to evidence
 - **Body:**
-  - Answer and recommendation|Read the estimate and likely range, then point to the committee decision.
-  - Q5 Crude in rupees vs dollars|Compare the two factors. Open Method for the model and the data behind it.
-  - Decision tests|Check the trading rules against 2024–26 data we had not looked at. Open Monitoring playbook to show who reviews an alert.
+  - Headline|Use Check source to see the matched dates and the range for the change.
+  - Five study answers|Use the five jumps to find each answer. Open its source card for the method and publisher links.
+  - Decision tests|See what happened after crude shocks, when switching the hedge and when forecasting losses.
 - **Figure:** none; editable walk-through cards double as the offline fallback.
 - **Seconds:** 85
 
@@ -98,9 +99,9 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Title:** None of the trading tests cleared its threshold
 - **Body:**
   - Crude shock|Change in next-week loss risk across {{ f(H ~ "shock_episodes.n500.primary") }} shock episodes.|Lower bound must exceed {{ f("protocol.gate_min_rd.holdout.n500.primary") }}.
-  - Rupee-stress hedge|Extra tail loss versus a static hedge of matched average development size.|The likely range must be below zero.
+  - Rupee-stress hedge|Average loss on the worst five-session outcomes versus a fixed hedge of comparable size.|The likely range must be below zero.
   - Loss forecast|Improvement over recent volatility alone.|The lower bound must be above zero.
-  - We set three trading tests in advance on 2024–26 data we had not looked at.
+  - Three rules set in advance and tested on 2024–26 data.
 - **Figure:** none; editable intervals and preset thresholds.
 - **Seconds:** 65
 

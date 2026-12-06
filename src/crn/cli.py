@@ -546,6 +546,7 @@ def verify_numcheck(
 ) -> None:
     """Fail on any number outside a fact sentinel that the whitelist does not allow."""
     from crn.facts import FactStore
+    from crn.report.committee_facts import with_committee_facts
     from crn.verify import numcheck
 
     ok, msg = numcheck.self_test()
@@ -565,7 +566,7 @@ def verify_numcheck(
     store = None
     fj = facts_json or (paths.FACTS_JSON if paths.FACTS_JSON.exists() else None)
     if fj is not None:
-        store = FactStore.load(fj)
+        store = with_committee_facts(FactStore.load(fj))
     if evidence is None and target.is_file() and target.suffix.lower() == ".pdf":
         companion = target.with_name(target.stem + ".numbers.txt")
         if companion.is_file():
