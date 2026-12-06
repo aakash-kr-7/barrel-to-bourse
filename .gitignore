@@ -191,10 +191,18 @@ Desktop.ini
 /submission/deck.pptx
 /submission/deck.pdf
 /submission/committee/
+/submission/final/
 /docs/ownership_extract.md
 
 # Local ownership review derived from private decision records
 /OWNERSHIP.md
+
+# Local working notes and build rules (never committed)
+/prompts-v2.md
+/V2_INVARIANTS.md
+/docs/handoffs/
+/docs/committee_submission_handoff.md
+/docs/evaluator_dashboard_handoff.md
 
 # Brent increment study (contract brent-increment-v1): aggregates of restricted series [D-027, D-085]
 /build/results/brent_increment/

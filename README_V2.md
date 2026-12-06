@@ -2,7 +2,7 @@
 
 ## Zero-setup offline dashboard
 
-Open [dashboard/dist/index.html](dashboard/dist/index.html) in a browser. The single
+Open `dashboard/dist/index.html` from the private distribution in a browser. The single
 self-contained file opens with the Executive Dashboard and continues into Detailed
 Analysis and Audit & Data. Use the jump links or scroll through the report. Date,
 frequency, crude unit and index filters update the exploratory exhibits throughout
@@ -71,7 +71,7 @@ monthly periods limit precision, especially in smaller or incomplete samples.
 
 ## Verification
 
-`uv run pytest` local result with compiled data and Chromium available: 290 passed, 9 skipped, 1 xfailed.
+`uv run pytest` local result with compiled data and Chromium available: 316 passed, 7 skipped, 1 xfailed.
 `uv run ruff check src tests app.py` and `uv run mypy src` check lint and types.
 Provider protocol tests use mocked service responses. The smoke check exercises Guided
 mode against the local compiled panel.

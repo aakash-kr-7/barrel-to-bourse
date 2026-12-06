@@ -1,27 +1,28 @@
 # Crude, the rupee and Indian equities
 
-[Open Barrel to Bourse](https://aakash-kr-7.github.io/barrel-to-bourse/) for the public dashboard, detailed analysis, simulation and PDF downloads.
+[Open Barrel to Bourse](https://aakash-kr-7.github.io/barrel-to-bourse/) for the public summary, detailed analysis, committee exercise and downloads.
 
-## Six main deliverables
+## Read it here
 
-- [Offline dashboard](dashboard/dist/index.html)
-- [One-page brief](brief/out/committee_brief.pdf)
-- [Presentation](slides/out/committee/deck.pdf) and [speaker notes](docs/rendered/committee_speaker_notes.md)
-- [Compiled dataset](data/final/crude_rupee_nifty_dataset.xlsx)
-- [Methodology](docs/methodology.md)
-- [AI usage note](docs/rendered/ai_usage_note.md)
+- [One-page committee brief](public-companion/brief.pdf)
+- [Presentation](public-companion/deck.pdf) ([PowerPoint](public-companion/deck.pptx)) and [speaker script source](slides/committee_notes.md)
+- [Methodology](docs/methodology.md) and [data dictionary](data/final/data_dictionary.csv)
+- [AI usage note source](docs/ai_usage_note.md)
+- [Optional live workbench](README_V2.md)
 
-## Verify the finding
+## In the private evaluator ZIP
 
-1. Open the [offline dashboard](dashboard/dist/index.html).
-2. Read the [one-page committee brief](brief/out/committee_brief.pdf).
-3. In the extracted evaluator ZIP, run `python -I reproduce_headline.py`. It checks the hashes and headline arithmetic. The [locked reproduction](docs/verify_committee_finding.md) regenerates the intervals and chart data.
+Publisher terms restrict the underlying data, so the offline dashboard with full filters,
+the compiled dataset and the rendered documents are not in this public repository.
+In the extracted ZIP, open Start here. To check the headline, run
+`python -I reproduce_headline.py`: it checks the hashes and headline arithmetic. The
+[locked reproduction](docs/verify_committee_finding.md) regenerates the intervals and chart data.
 
 The ZIP starts at the compiled dataset. It supports reproducing the headline and
 rebuilding the offline dashboard from its included inputs. Recompiling the dataset
 from publishers requires the exact EIA, NSE Indices, RBI, FBIL and Cboe VIX snapshots
 listed in the raw manifest. The guarded decision tests also require the tagged source
-checkout and the owner's opt-in. [Evaluator file guide](START_HERE.md) · [Licensing](LICENSING.md)
+checkout and the owner's opt-in. [Licensing](LICENSING.md)
 
 I built this to answer one question for an investment committee: when crude oil or
 the rupee moves sharply, should we hedge or rebalance our Indian equity exposure?
@@ -100,7 +101,7 @@ flowchart LR
 | `src/crn/` | The pipeline: `ingest`, `align`, `stats`, `analysis`, `decision`, `ai`, `export`, `report`, `verify`. |
 | `data/` | Raw downloads with manifest, cleaned tables, the compiled dataset. |
 | `build/` | Fact registry, result tables, figures, dashboard data. |
-| `build_control/` | Decision and research records, the AI error log. |
+| `build_control/` | The holdout seal. The decision and research records and the AI error log ship only in the evaluator ZIP. |
 | `tests/` | Unit, integration and dashboard parity tests. |
 
 ## Commands
@@ -136,8 +137,8 @@ uv run crn all
 
 ## Tests
 
-The local run on 6 December 2026 reported **369 passed, 7 skipped, and 1 expected
-failure**. The skipped tests require the holdout opt-in; the expected failure covers
+The local run on 7 December 2026, with the compiled data present, reported **316 passed,
+7 skipped, and 1 expected failure**. The skipped tests require the holdout opt-in; the expected failure covers
 a floating-point boundary in the frozen regression lag rule.
 
 `uv run pytest` runs the unit and integration suites: the statistics engine
@@ -161,7 +162,7 @@ to why it was made.
 ## How AI was used
 
 Claude and ChatGPT wrote most of the code and first drafts and helped with source research and verification. I set the question and rules, made the gate decisions and reviewed outputs; no AI wrote a reported number. The
-[AI usage note](docs/rendered/ai_usage_note.md) sets out each tool's role, how each
+[AI usage note](docs/ai_usage_note.md) sets out each tool's role, how each
 output was checked and the errors the checks caught.
 
 ## Data licensing

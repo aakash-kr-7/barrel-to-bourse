@@ -2,6 +2,8 @@
 {%- set RD50 = "brent.rd.h5.n50.dual_vs_fx_only" -%}
 # Keep the allocation and monitor the rupee
 
+*Links to the dashboard, brief, deck and dataset work in the private evaluator ZIP. The public repository omits publisher-derived files.*
+
 When the rupee was already weaker, a jump in Brent crude showed no clear increase in
 five-session loss risk for either Nifty index. Through {{ f("data.analytical_cutoff.daily.core") }},
 the Nifty 500 estimate was **{{ f(RD5) }}** (95% interval {{ ci(RD5, "") }}).
