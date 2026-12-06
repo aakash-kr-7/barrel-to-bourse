@@ -10,50 +10,78 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="study.js"></script>
+  <script type="module" src="analysis.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to findings</a>
   <header class="mast wrap">
     <a class="brand" href="#top">Barrel to Bourse</a>
     <nav aria-label="On this page">
-      <a href="#compare">Compare</a><a href="#answers">Study answers</a><a href="#decision">Decision</a>
+      <a href="#analysis">Detailed analysis</a><a href="#downloads">Brief and deck</a><a href="#simulate">Committee playground</a><a href="#publishers">Sources</a>
     </nav>
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <div class="hero-main">
-        <h1 id="headline"><span>The rupee</span><span>and the Nifty</span></h1>
-        <p class="standfirst">In 2026, the Nifty 500 tended to fall when the rupee weakened.</p>
-        <p class="qualification">The daily link was stronger than in 2024–25. The change could reflect sampling variation.</p>
+        <h1 id="headline"><span>Keep the allocation.</span><span>Monitor the rupee.</span></h1>
+        <p class="standfirst">When the rupee was already weaker, a jump in Brent crude showed no clear increase in five-session loss risk.</p>
+        <p class="qualification">For the Nifty 500, the difference was +0.5 percentage points, with a 95% range of −18.5 to +22.1. Only 14 episodes had both moves, so a large increase is still possible.</p>
       </div>
       <div class="hero-context">
-        <p>Brent crude, the rupee and Indian equities</p>
+        <p>The Nifty 50 estimate was +10.6 percentage points, with a 95% range of −10.5 to +33.3. Both ranges include zero.</p>
         <p>April 2016 to 27 November 2026</p>
-        <a class="action" href="#compare">Compare periods <span aria-hidden="true">↓</span></a>
+        <div class="actions">
+          <a class="action" href="#analysis">Detailed analysis <span aria-hidden="true">↓</span></a>
+          <a class="action action-quiet" href="#simulate">Committee playground <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="hero-materials"><a href="#downloads">Open or download the brief and deck</a></p>
       </div>
     </section>
 
     <section class="finding" aria-labelledby="why">
       <div class="wrap finding-grid">
         <div class="headline-proof" role="group" data-ui aria-label="Daily correlations for USD/INR and Nifty 500">
-          <div><strong>−0.46</strong><span>2026 to 27 November</span></div>
-          <div><strong>−0.27</strong><span>2024–25</span></div>
-          <p>Daily correlation · USD/INR and Nifty 500</p>
+          <div><strong>−0.46</strong><span>2026 through 27 November · 213 sessions</span></div>
+          <div><strong>−0.27</strong><span>2024–2025 · 472 sessions</span></div>
+          <p>Supporting evidence · Daily correlation between USD/INR and the Nifty 500</p>
+          <div class="proof-chart" id="proof-chart" hidden aria-hidden="true"></div>
+          <p class="proof-note">Bars show each 95% range on a −1 to +1 scale · fixed study results</p>
         </div>
         <div>
-          <h2 id="why">Why it matters</h2>
-          <p>A weaker rupee and weaker equities often came together on the same date. That makes the rupee worth watching alongside equity exposure.</p>
-          <p><strong>Committee decision.</strong> Keep the allocation. Monitor the rupee and review exposure at the next meeting if an existing alert fires.</p>
-          <button class="source" type="button" data-source="headline" hidden>Check source<span class="sr"> for the headline</span></button>
+          <h2 id="why">What to do when an alert fires</h2>
+          <p>Review equity exposure at the next meeting if the rupee weakens at least 2.15% over 20 trading sessions, or Brent priced in rupees rises at least 3.88% on any of the last five sessions. Keep the existing alerts, hedge and index mix.</p>
+          <button class="source" type="button" data-source="headline" hidden>Check source<span class="sr"> for the headline and its uncertainty</span></button>
         </div>
       </div>
     </section>
 
     <section class="wrap chapter" id="compare" aria-labelledby="compare-title">
       <div class="section-intro">
-        <h2 id="compare-title">Compare periods</h2>
-        <div><p>See how daily moves in Brent, the rupee and the two Nifty indices lined up on the same dates. The Nifty returns include dividends.</p>
-        <p class="note">USD/INR is rupees per US dollar. When it rises, the rupee weakens.</p></div>
+        <h2 id="compare-title"><span id="analysis">Detailed analysis</span></h2>
+        <div><p>For the headline, a loss means the price index fell at least 2% from the next Indian market open to the fifth session’s close. The study compared 16 days when both moves were unusually large with 104 days when only the rupee move was unusually large. The next-open timing is a retrospective estimate because the daily Brent publication time could not be verified.</p>
+        <p>The daily comparison below shows how returns moved together on the same dates. It uses total returns, which include dividends.</p>
+        <p class="note">USD/INR is rupees per US dollar. When it rises, the rupee weakens. For market comparisons, calculate returns after matching common trading sessions and leave missing days out. Daily log returns measure the change using a log price ratio. Weekly, monthly and annual returns use the last common observation in each period.</p></div>
+      </div>
+      <nav class="topic-nav" aria-label="Jump to an exhibit">
+        <a href="#loss-risk">Loss risk</a><a href="#frequency">Return correlations</a><a href="#change">Changes over time</a><a href="#timing">Which moved first?</a><a href="#indices">Both Nifty indices</a><a href="#oil">Brent in rupees</a>
+      </nav>
+      <div class="analysis-exhibit" id="loss-risk">
+        <h3>How often did each index lose at least 2%?</h3>
+        <div class="analysis-scroll">
+          <table class="frequency">
+            <caption>Five-session losses by the moves that came before them</caption>
+            <thead><tr><th scope="col">What moved</th><th scope="col">Days</th><th scope="col">Nifty 50</th><th scope="col">Nifty 500</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Neither move crossed its threshold</th><td>2,281</td><td>12.1%</td><td>13.4%</td></tr>
+              <tr><th scope="row">Only Brent jumped</th><td>118</td><td>13.6%</td><td>13.6%</td></tr>
+              <tr><th scope="row">Only the rupee weakened sharply</th><td>104</td><td>14.4%</td><td>18.3%</td></tr>
+              <tr><th scope="row">Both moves crossed their thresholds</th><td>16</td><td>25.0%</td><td>18.8%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>For the Nifty 500, the difference between the last two rows was +0.5 percentage points (95% range −18.5 to +22.1). For the Nifty 50 it was +10.6 points (−10.5 to +33.3). Use the ranges to judge how much uncertainty there is around each estimate.</p>
+        <p class="note">The comparison used a Brent rise of at least 3.85% and a rupee weakening of at least 0.51%, set using 2016–23. Alert days close together count as one episode when estimating the ranges. The later data were already seen when this comparison was designed.</p>
+        <button class="source" type="button" data-source="headline" hidden>Check source<span class="sr"> for the five-session loss exhibit</span></button>
       </div>
       <fieldset id="periods" hidden><legend>Choose a period</legend><div class="period-options">
         <label><input type="radio" name="period" value="full" checked><span>Full study</span></label>
@@ -74,7 +102,7 @@
         </div>
       </div>
       <noscript><p>USD/INR and Nifty 500 daily correlation (95% range). Full study, −0.33 (−0.38 to −0.27). 2024–25, −0.27 (−0.37 to −0.16). 2026 through 27 November, −0.46 (−0.58 to −0.28). 2024–26 through 27 November, −0.35 (−0.45 to −0.23).</p></noscript>
-      <p class="coverage">The comparison shares fixed estimates. Daily prices, rates, returns and custom date ranges are available for evaluator review under the applicable terms. <a href="#publishers">Find the publishers</a>.</p>
+      <p class="coverage">Compare fixed periods here, then use the frequency, window and series controls in the <a href="#answers">five study answers</a>.</p>
     </section>
 
     <section class="answers" id="answers" aria-labelledby="answers-title">
@@ -90,7 +118,10 @@
               <tbody><tr><th scope="row">Daily</th><td>−0.33</td><td>+0.06</td></tr><tr><th scope="row">Weekly</th><td>−0.34</td><td>+0.04</td></tr><tr><th scope="row">Monthly</th><td>−0.51</td><td>+0.31</td></tr></tbody>
             </table>
             <p>Brent and Nifty 500 were at +0.86 across 10 financial years and +0.49 across nine calendar years. With so few years, the annual readings are fragile.</p>
-            <p class="coverage">The private evaluator has the full set of pair comparisons and intervals at all four frequencies.</p>
+            <div class="analysis-exhibit" id="matrix-exhibit" hidden>
+              <label>Return frequency <select id="matrix-frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="annual_fy">Annual, financial year</option><option value="annual_cy">Annual, calendar year</option></select></label>
+              <div id="matrix-output" aria-live="polite"></div>
+            </div>
             <button class="source" type="button" data-source="frequency" hidden>Check source<span class="sr"> for return frequency</span></button>
           </div>
         </article>
@@ -109,7 +140,21 @@
               <p>2020 lifted the full-study reading. The recent 95% range runs from −0.17 to +0.62 and includes zero.</p>
               <button class="source" type="button" data-source="volatility" hidden>Check source<span class="sr"> for the volatility comparison</span></button>
             </div>
-            <p class="coverage">The private evaluator has the rolling charts and dated anomaly views. The public page shows selected summaries.</p>
+            <div class="analysis-exhibit" id="rolling-exhibit" hidden>
+              <h4>Rolling correlations across the study</h4>
+              <p class="note">Each point is the median of the moving correlations ending that year. The latest reading and historical average below use 60-session windows. The 2020 pandemic and 2022 invasion of Ukraine provide context for the chart.</p>
+              <div class="analysis-controls">
+                <label>Series pair <select id="rolling-pair"></select></label>
+                <label>Window <select id="rolling-window"><option value="60">60 sessions</option><option value="180">180 sessions</option></select></label>
+              </div>
+              <div id="rolling-output" aria-live="polite"></div>
+            </div>
+            <div class="analysis-exhibit" id="regime-exhibit" hidden>
+              <h4>Different market conditions</h4>
+              <p class="note">A regime is a group of days with similar conditions. The oil-shock grouping uses market signs as a proxy.</p>
+              <label>Group days by <select id="regime-split"></select></label>
+              <div id="regime-output" aria-live="polite"></div>
+            </div>
             <button class="source" type="button" data-source="change" hidden>Check source<span class="sr"> for changes over time</span></button>
           </div>
         </article>
@@ -118,7 +163,13 @@
           <div>
             <p>One Brent lead stood out in the historical scan. The next-session checks split the Nifty 500 move into overnight and intraday returns. Both ranges included zero, leaving the timing unresolved. The rupee scan gave no clear lead beyond the next aligned date.</p>
             <p>The rupee fixing, Indian equity close and Brent assessment happen at different times. Matching dates can pair prices recorded hours apart.</p>
-            <p class="coverage">The full day and week timing curves and session-level inputs stay with the private study.</p>
+            <div class="analysis-exhibit" id="lag-exhibit" hidden>
+              <div class="analysis-controls">
+                <label>Series pair <select id="lag-pair"></select></label>
+                <label>Lag unit <select id="lag-frequency"><option value="daily">Trading days</option><option value="weekly">Weeks</option></select></label>
+              </div>
+              <div id="lag-output" aria-live="polite"></div>
+            </div>
             <button class="source" type="button" data-source="timing" hidden>Check source<span class="sr"> for which market moved first</span></button>
           </div>
         </article>
@@ -134,7 +185,11 @@
               </table>
               <p class="note">Differences are in percentage points of daily equity return. Both ranges include zero. Full study, 2,524 sessions.</p>
             </div>
-            <p class="coverage">The comparison above includes both indices. Detailed spreads, dated weights and index returns stay with the private study. NSE Indices publishes the original series.</p>
+            <div class="analysis-exhibit" id="beta-exhibit" hidden>
+              <h4>Daily sensitivity by index</h4>
+              <p class="note">A beta is the estimated daily index return for a 1% move in the input. The separate oil and rupee estimates hold the other input fixed.</p>
+              <div id="beta-output"></div>
+            </div>
             <button class="source" type="button" data-source="indices" hidden>Check source<span class="sr"> for the two Nifty indices</span></button>
           </div>
         </article>
@@ -142,7 +197,12 @@
           <h3>Did pricing Brent in rupees help?</h3>
           <div>
             <p>Brent priced in rupees and Brent priced in dollars moved almost identically day to day. Using dollar Brent and USD/INR as separate inputs explained the same-day equity moves better than combining them into a single rupee Brent price.</p>
-            <p class="coverage">The public result is about same-day fit. The detailed model tables and the rupee-priced series derived from EIA and RBI/FBIL inputs stay with the private study.</p>
+            <div class="analysis-exhibit" id="fit-exhibit" hidden>
+              <h4>Compare model fit</h4>
+              <p class="note">R² is the share of variation explained on the same dates. A higher reading shows a closer fit to observed returns.</p>
+              <label>Return frequency <select id="fit-frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+              <div id="fit-output" aria-live="polite"></div>
+            </div>
             <button class="source" type="button" data-source="oil" hidden>Check source<span class="sr"> for Brent in rupees</span></button>
           </div>
         </article>
@@ -163,6 +223,97 @@
         </div>
       </div>
     </section>
+    <section class="wrap chapter materials" id="downloads" aria-labelledby="materials-title">
+      <div class="section-intro">
+        <h2 id="materials-title">Brief and deck</h2>
+        <p>Read the one-page decision brief or step through the presentation here. The PowerPoint includes the speaker notes.</p>
+      </div>
+      <article class="material">
+        <h3>One-page brief</h3>
+        <div>
+          <div class="file-actions">
+            <a href="brief.pdf" target="_blank" rel="noopener">Open brief PDF</a>
+            <a href="brief.pdf" download>Download brief (PDF)</a>
+          </div>
+          <details class="material-preview">
+            <summary>Read the brief here</summary>
+            <img src="previews/brief.webp" loading="lazy" width="1280" height="1811" alt="One-page brief preview. Open the brief PDF for selectable text." />
+          </details>
+        </div>
+      </article>
+      <article class="material">
+        <h3>Presentation</h3>
+        <div>
+          <div class="file-actions">
+            <a href="deck.pdf" target="_blank" rel="noopener">Open deck PDF</a>
+            <a href="deck.pdf" download>Download deck (PDF)</a>
+            <a href="deck.pptx" download>Download PowerPoint</a>
+          </div>
+          <details class="material-preview">
+            <summary>View the slides here</summary>
+            <figure class="slide-viewer">
+              <img id="slide-image" src="previews/slide-01.webp" loading="lazy" width="1280" height="720" alt="Slide 1 of 11: Keep the allocation and monitor the rupee" />
+              <figcaption id="slide-controls" hidden>
+                <button type="button" id="previous-slide" disabled>Previous slide</button>
+                <span id="slide-position" aria-live="polite">Slide 1 of 11</span>
+                <button type="button" id="next-slide">Next slide</button>
+              </figcaption>
+            </figure>
+          </details>
+        </div>
+      </article>
+    </section>
+
+    <section class="wrap chapter simulate" id="simulate" aria-labelledby="playground">
+      <div class="section-intro">
+        <h2 id="playground">Committee playground</h2>
+        <div>
+          <p>Take the committee’s seat when a monitoring alert fires. Choose to keep, hedge or cut exposure, then compare your decision with the study’s results across the 2024–26 alerts.</p>
+          <p class="note">The online scenario uses aggregate results. The evaluator ZIP includes a <a href="#offline-replay">guided replay of a recorded alert</a>.</p>
+        </div>
+      </div>
+      <div class="sim" data-ui>
+        <div class="sim-step">
+          <h3><span class="step">1</span> The signal</h3>
+          <p>Brent priced in rupees jumps past the existing alert. The rupee has also weakened. Assume the alert is available by the next Indian market open, when you make your choice.</p>
+        </div>
+        <form class="sim-step" id="sim-form" hidden>
+          <fieldset>
+            <legend><span class="step">2</span> Your decision at the next open</legend>
+            <label><input type="radio" name="sim-choice" value="keep"><span>Keep the allocation and review exposure at the next committee meeting</span></label>
+            <label><input type="radio" name="sim-choice" value="hedge"><span>Switch on the stress hedge</span></label>
+            <label><input type="radio" name="sim-choice" value="cut"><span>Cut equity exposure</span></label>
+          </fieldset>
+          <div class="sim-actions">
+            <button class="action" type="submit" id="sim-reveal" disabled>Show what the study found</button>
+            <p class="note" id="sim-hint" aria-live="polite">Choose one option to continue.</p>
+          </div>
+        </form>
+        <div class="sim-step" id="sim-outcome" hidden tabindex="-1">
+          <h3><span class="step">3</span> What followed alerts in the 2024–26 test</h3>
+          <ul class="decision-list">
+            <li><strong>Next-week loss risk.</strong> −3.1 percentage points versus ordinary days without an alert, with a 95% range of −18.0 to +13.8 points, over 23 independent episodes.</li>
+            <li><strong>Switched hedge.</strong> Its worst five-session outcomes averaged 0.72 percentage points deeper than a comparable fixed hedge after costs (95% range +0.37 to +0.94).</li>
+            <li><strong>Loss forecast.</strong> Adding oil and currency inputs did no better than using recent equity volatility alone.</li>
+          </ul>
+          <div class="sim-verdict"><p id="sim-choice-text"></p><p id="sim-feedback"></p><p><strong>Study recommendation:</strong> keep the allocation, monitor the rupee and review exposure at the next meeting if an existing alert fires.</p></div>
+          <div class="sim-actions">
+            <button class="source" type="button" id="sim-reset">Reset the simulation</button>
+            <button class="source" type="button" data-source="decision" hidden>Check source<span class="sr"> for the simulation results</span></button>
+          </div>
+        </div>
+        <noscript><p>Enable scripts to choose a decision. The aggregate results are also in the <a href="#decision">committee decision</a>.</p></noscript>
+      </div>
+      <aside class="offline-instructions" id="offline-replay" aria-labelledby="offline-title">
+        <h3 id="offline-title">Launch the recorded replay from the ZIP</h3>
+        <ol>
+          <li>Extract all files from the evaluator ZIP.</li>
+          <li>Open <code>START_HERE.html</code> in your browser.</li>
+          <li>Choose <strong>Run simulation</strong>, pick an action and reveal the outcome.</li>
+        </ol>
+        <p class="note">The recorded replay works offline and needs no install or sign-in.</p>
+      </aside>
+    </section>
   </main>
 
   <footer id="publishers" class="wrap chapter">
@@ -174,6 +325,17 @@
       <div><dt>Additional study series</dt><dd>The U.S. dollar index and VIX were used in broader study checks. Their histories are available from their publishers. <a href="https://www.federalreserve.gov/releases/h10/">Open the Federal Reserve Board’s H.10</a>. <a href="https://www.cboe.com/tradable-products/vix/vix-historical-data">Open Cboe’s VIX history</a>.</dd></div>
     </dl>
     <p><a href="https://github.com/aakash-kr-7/barrel-to-bourse/blob/main/docs/HUMAN_DOWNLOADS.md">Read the publisher download instructions on GitHub</a>. A full study rebuild requires the original publisher files and the applicable access rights.</p>
+    <div class="access" id="access">
+      <div>
+        <h3>Evidence and verification</h3>
+        <p>Use <strong>Check source</strong> for the method, limits and publishers behind each result. The <a href="#downloads">brief and deck</a> use the same study results.</p>
+        <p>AI suggested events to investigate. The study checked the dates and claims against original sources, including the government notice on the March 2026 fuel tax change. The deck shows examples of accepted, corrected and rejected suggestions.</p>
+      </div>
+      <div>
+        <h3>Evaluator package</h3>
+        <p>The private package includes the detailed offline dashboard, compiled data and reproduction commands. <a href="#offline-replay">Open the recorded replay from the ZIP</a>.</p>
+      </div>
+    </div>
     <div class="footer-end"><a class="brand" href="#top">Barrel to Bourse</a><span>Study through 27 November 2026</span></div>
   </footer>
 
