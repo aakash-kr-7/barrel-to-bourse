@@ -1,72 +1,88 @@
-{%- set B = "q5.beta.daily.n500_tri.usdinr_two_factor" -%}
+{%- set CURRENT = "committee.corr.daily.fx_n500.current" -%}
+{%- set PRIOR = "committee.corr.daily.fx_n500.earlier" -%}
 # Start here
 
-## Read these six files
+**Should sharp moves in Brent or the rupee change the Indian equity allocation?**
 
-| File | What it gives you |
-|---|---|
-| [Offline dashboard](dashboard/dist/index.html) | The decision and all five assignment answers. |
-| [One-page brief](brief/out/brief.pdf) | The recommendation, evidence and limits in print. |
-| [Presentation](slides/out/deck.pdf) | The committee talk. [PowerPoint](slides/out/deck.pptx) · [Speaker notes](docs/rendered/speaker_notes.md) |
-| [Compiled workbook](data/final/crude_rupee_nifty_dataset.xlsx) | Returns, source references and the calendar audit. [Data dictionary](docs/data_dictionary.md) |
-| [Methodology](docs/methodology.md) | How the returns, comparisons and decision tests were built. |
-| [AI usage note](docs/rendered/ai_usage_note.md) | Which AI outputs were used, checked or rejected. |
+**Finding.** The Nifty 500 tended to fall when the rupee weakened. Same-date daily
+correlation was **{{ f(CURRENT) }}** in 2026 through 27 November
+({{ nobs(CURRENT) }} sessions) and **{{ f(PRIOR) }}** in 2024–2025
+({{ nobs(PRIOR) }} sessions). USD/INR is rupees per US dollar and rises when the rupee weakens.
 
-For questions, use the [one-page Q&A sheet](slides/out/qa_cheat_sheet.pdf)
-or the [full question bank](docs/rendered/qa_bank.md). For an individual number,
-start at the [fact trace sheet](docs/rendered/explain_every_number.md) and follow
-its source table and the [raw-file manifest](data/raw/manifest.csv). For the
-optional live Streamlit workbench and AI Analyst, run `uv run streamlit run app.py`
-and see the interactive workbench readme at the package root.
+**Decision.** Keep the allocation. Monitor the rupee and review exposure at the next
+meeting if an existing alert fires. [Monitoring rules](docs/rendered/playbook.md)
 
-## Verify in one minute
+**Biggest limit.** The range for the change includes zero. A lasting shift is
+uncertain. The three preset trading tests on 2024–26 data support monitoring.
 
-1. Open the [offline dashboard](dashboard/dist/index.html).
-2. Read the [one-page committee brief](brief/out/brief.pdf).
-3. In the extracted ZIP, run `python reproduce_headline.py` to check the compiled files and reproduce the headline and interval. Python's standard library is sufficient.
+[Open the offline dashboard](dashboard/dist/index.html) · [One-page brief](brief/out/brief.pdf) ·
+[Presentation PDF](slides/out/deck.pdf) · [PowerPoint](slides/out/deck.pptx) ·
+[Speaker notes](docs/rendered/speaker_notes.md) ·
+[Public study and publisher links](https://aakash-kr-7.github.io/barrel-to-bourse/)
 
-The ZIP supports checking the report from compiled data and rebuilding the dashboard
-from its included inputs. Recompiling the dataset from scratch requires the original
-publisher snapshots, including the locally held VIX history. [Rebuild prerequisites](#rebuild-from-the-publishers)
-The compiled rows retain their `src_*` provenance fields, and the raw-file manifest
-ships the source hashes. `crn align` requires the withheld local VIX history and
-licensed publisher snapshots; the ZIP alone cannot rebuild the aligned dataset.
+## Five assignment answers
 
-## The committee decision
+| Question | Dashboard | Evidence and sources |
+|---|---|---|
+| Q1. How closely did returns move at different frequencies? | [Return correlations](dashboard/dist/index.html#heatmap) | [Results](docs/rendered/results_q1_q3.md#return-frequency) |
+| Q2. How did the relationships change over time? | [Rolling evidence](dashboard/dist/index.html#rolling) | [Results](docs/rendered/results_q1_q3.md#rolling-stability) · [Volatility check](docs/committee_evidence.md#exploratory-check--do-brent-and-equities-get-volatile-together) |
+| Q3. Which market moved first? | [Timing](dashboard/dist/index.html#leadlag) | [Results](docs/rendered/results_q1_q3.md#market-timing) · [Market clocks](docs/source_timing.md) |
+| Q4. Did the two Nifty indices differ? | [Index comparison](dashboard/dist/index.html#spread) | [Results](docs/rendered/results_q4_q5_regimes.md#compare-indices) |
+| Q5. Did pricing Brent in rupees help? | [Currency comparison](dashboard/dist/index.html#rupees) | [Results](docs/rendered/results_q4_q5_regimes.md#compare-oil-currencies) |
 
-**No trade.** Keep the current allocation and review exposure at the next committee
-meeting if the monitoring rule trips. [Thresholds and worked example](docs/rendered/playbook.md)
+Use **Check source** beside each dashboard answer to see how it was measured and
+which publishers supplied its data. The evidence pages and source cards open
+offline. Publisher websites require a connection.
 
-**Why.** For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same
-trading date with Brent in dollars held fixed ({{ ci(B, "likely range") }}, meaning the 95% confidence interval; {{ nobs(B) }} trading days
-through {{ f("data.analytical_cutoff.daily.core") }}). This is a descriptive association.
-We fixed three trading tests in advance. None passed on the 2024–26 data we had not looked at.
+## Verify from the compiled data
 
-USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+Run `python reproduce_headline.py` from the extracted archive. The script uses only
+Python's standard library. It checks the compiled files and reproduces both
+headline correlations, their sample sizes and the full-study rupee sensitivity
+and its confidence interval.
 
-## Appendix: build log
+[Compiled workbook](data/final/crude_rupee_nifty_dataset.xlsx) ·
+[Daily CSV](data/final/dataset_daily.csv) · [Data dictionary](docs/data_dictionary.md) ·
+[Sources and cleaning notes](docs/data_sources.md) · [Validation report](data/interim/validation_report.md) ·
+[AI usage and checks](docs/rendered/ai_usage_note.md)
 
-### Rebuild from the publishers
-
-The ZIP omits the original EIA, NSE Indices, RBI, FBIL and Cboe VIX snapshots.
-Follow the [publisher download guide](docs/HUMAN_DOWNLOADS.md) and compare the
-exact vintages with the [raw-file manifest](data/raw/manifest.csv). Publishers
-can revise their history, so a new download can have a different hash.
-
-The full source build uses the tagged repository, including the `protocol-frozen`
-tag and its [seal record](build_control/holdout_seal.json). The fact registry was
-frozen in the version tagged `v1.0-submission`. The current package and that tag
-share facts sha256 {{ facts_sha }}. The [registry lock](build/facts/facts.lock.json)
-records the full hash. With the matching source files staged and the owner opt-in
-recorded in the [holdout runbook](docs/p07_runbook.md), run from the repository root:
+To number-check the printed outputs after installing the locked Python dependencies:
 
 ```powershell
 uv sync --frozen
-npm ci --prefix dashboard
-uv run crn all
-uv run pytest
+uv run crn verify numcheck brief.pdf
+uv run crn verify numcheck deck.pdf
 ```
 
-The compiled-data check at the top is the ZIP-only route. It independently recalculates
-the daily regression and its confidence interval from aligned levels, checks the Brent
-currency identity and verifies the compiled-data and frozen-registry hashes.
+To rebuild the offline dashboard from the included compiled bundle, use Node and npm
+(see [dashboard requirements](dashboard/package.json)) and run
+`npm ci --prefix dashboard`, then `npm run build --prefix dashboard`.
+The dependency install needs network access or a populated cache.
+
+## Rebuild from the publishers
+
+The [publisher download guide](docs/HUMAN_DOWNLOADS.md) explains how to retrieve and
+stage the withheld EIA, NSE Indices, RBI, FBIL and Cboe VIX originals under their
+[applicable access and licence terms](LICENSING.md). Match the exact vintages and
+SHA-256 hashes in the [raw-file manifest](data/raw/manifest.csv). Revised histories
+may produce different results. Keep VIX and restricted originals local.
+
+The full rebuild requires the tagged source checkout with `protocol-frozen`,
+the staged originals, locked Python and Node dependencies and Chromium for
+PDF and browser checks. Use the [holdout runbook](docs/p07_runbook.md) for the
+owner's opt-in before running the guarded tests. Run
+`uv run crn verify code-hash` before starting. The workbench includes statistics
+code added after the seal; use a separate tagged checkout whose decision code
+passes that check for the guarded rebuild. From that checkout:
+
+```powershell
+uv sync --frozen
+uv run playwright install chromium
+npm ci --prefix dashboard
+uv run crn all
+uv run python -m crn.analysis.committee
+npm run build --prefix dashboard
+```
+
+The frozen registry is recorded in the [registry lock](build/facts/facts.lock.json).
+The headline period comparison uses the separate [matched-date exhibit](docs/committee_evidence.md).

@@ -2,9 +2,13 @@
 
 These are descriptive results. USD/INR is INR per {{ f("context.fx_quote.daily.usdinr.unit") }} USD; a positive return means the rupee weakens.
 
+<a id="compare-indices"></a>
+
 ## Q4 Broad market and large caps
 
 The paired daily spread isolates the difference between the two total-return indices on the same sessions. The oil-beta difference was {{ f("q4.beta_diff.daily.n500_minus_n50.brent_usd") }} and the FX-beta difference was {{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}. Both intervals include zero. The joint-date bootstrap keeps the equity returns paired in each draw. The dated NSE factsheets give composition context for interpreting these differences.
+
+<a id="compare-oil-currencies"></a>
 
 ## Q5 Rupee-priced and dollar-priced crude
 

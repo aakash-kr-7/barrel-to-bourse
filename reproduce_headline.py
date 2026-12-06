@@ -8,7 +8,7 @@ import json
 import math
 from datetime import date
 from pathlib import Path
-from statistics import NormalDist, fmean
+from statistics import NormalDist, correlation, fmean
 
 HEADLINE = "q5.beta.daily.n500_tri.usdinr_two_factor"
 SERIES = ("brent_usd", "usdinr", "n500_tri", "brent_inr")
@@ -42,7 +42,9 @@ def verify_manifest(dataset: Path) -> int:
     return len(verified)
 
 
-def read_returns(path: Path) -> tuple[list[tuple[float, float, float]], float]:
+def read_returns(
+    path: Path, *, study_dates: list[date] | None = None
+) -> tuple[list[tuple[float, float, float]], float]:
     """Recompute headline inputs from consecutive aligned levels and verify the return identity."""
     study: list[tuple[float, float, float]] = []
     worst_identity = 0.0
@@ -68,6 +70,8 @@ def read_returns(path: Path) -> tuple[list[tuple[float, float, float]], float]:
                 worst_identity = max(worst_identity, abs(brent_inr - (brent + rupee)))
                 if row["in_sample"] == "True":
                     study.append((brent, rupee, equity))
+                    if study_dates is not None:
+                        study_dates.append(today)
                 elif row["in_sample"] != "False":
                     raise ValueError(f"Invalid in-sample flag on {today}")
             previous, previous_date = levels, today
@@ -114,6 +118,44 @@ def fit_fx(rows: list[tuple[float, float, float]]) -> tuple[float, float, float]
     return beta_fx, beta_fx - half_width, beta_fx + half_width
 
 
+def verify_periods(
+    exhibit: dict, dates: list[date], returns: list[tuple[float, float, float]]
+) -> list[str]:
+    """Recompute the headline's point estimates and exact matched samples."""
+    if exhibit["usable_return_dates"] != [day.isoformat() for day in dates]:
+        raise ValueError("Committee exhibit dates differ from the compiled study dates.")
+    if exhibit["cutoff"] != dates[-1].isoformat():
+        raise ValueError("Committee exhibit cutoff differs from the last usable return date.")
+    results = []
+    correlations = []
+    for label, key, first_year, last_year in (
+        ("2026 through cutoff", "2026", 2026, 2026),
+        ("2024–25", "2024_25", 2024, 2025),
+    ):
+        rows = [
+            (day, fx, equity)
+            for day, (_, fx, equity) in zip(dates, returns, strict=True)
+            if first_year <= day.year <= last_year
+        ]
+        selected, fx_values, equity_values = zip(*rows, strict=True)
+        estimate = correlation(fx_values, equity_values)
+        sample = exhibit["daily"][key]
+        if (sample["first"], sample["last"], sample["n"]) != (
+            selected[0].isoformat(),
+            selected[-1].isoformat(),
+            len(rows),
+        ) or not math.isclose(estimate, sample["pairs"]["fx_n500"]["r"], rel_tol=0, abs_tol=TOL):
+            raise ValueError(f"Reproduced correlation or sample differs for {label}.")
+        correlations.append(estimate)
+        results.append(f"{label}: {estimate:+.2f} ({len(rows):,} sessions)")
+    change = correlations[0] - correlations[1]
+    if not math.isclose(
+        change, exhibit["change_2026_vs_2024_25"]["fx_n500"]["r"], rel_tol=0, abs_tol=TOL
+    ):
+        raise ValueError("Reproduced change differs from the committee exhibit.")
+    return results
+
+
 def main() -> None:
     """Print the independently reproduced headline and its integrity checks."""
     root = Path(__file__).resolve().parent
@@ -126,7 +168,12 @@ def main() -> None:
             raise ValueError("Fact registry does not match its SHA-256 lock.")
         registry = json.loads((facts / "facts.json").read_text(encoding="utf-8"))["facts"]
         frozen = registry[HEADLINE]
-        study, identity = read_returns(dataset / "dataset_daily.csv")
+        dates: list[date] = []
+        study, identity = read_returns(dataset / "dataset_daily.csv", study_dates=dates)
+        exhibit = json.loads(
+            (root / "build/dashboard_data/committee.json").read_text(encoding="utf-8")
+        )
+        periods = verify_periods(exhibit, dates, study)
         beta, low, high = fit_fx(study)
         matches = all(
             math.isclose(value, frozen[key], rel_tol=0, abs_tol=TOL)
@@ -137,7 +184,9 @@ def main() -> None:
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f"Verification failed: {error}") from error
 
-    print(f"Daily rupee sensitivity: {beta:+.2f}% Nifty 500 return per 1% weaker rupee,")
+    print("USD/INR and Nifty 500 daily correlations:")
+    print("\n".join(periods))
+    print(f"Full-study rupee sensitivity: {beta:+.2f}% Nifty 500 return per 1% weaker rupee,")
     print(f"with Brent held fixed (95% CI {low:+.2f}% to {high:+.2f}%; n = {len(study):,}).")
     print(f"Maximum Brent-in-rupees log-return identity residual: {identity:.3e}")
     print(f"Compiled-data SHA-256 manifest: PASS ({checked} files)")

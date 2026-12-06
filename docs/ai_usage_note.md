@@ -1,8 +1,12 @@
 # How I used AI and checked its work
 
-USD/INR is INR per 1 USD; a positive return means the rupee weakens.
-
 I led this study, set the investment question and the governance rules, and decided at the four human gates. I reviewed outputs and approved the protocol and the number-safe commentary approach after review [D-001, D-014, D-020, D-023, D-068, D-112, D-116, D-130]. Claude and ChatGPT wrote most of the code and first drafts under my direction. Smaller choices made within the work are recorded in the decision log, including choices made by the tools.
+
+## Prompts and outputs
+
+- [Event prompt]({{ evidence_root }}ai/prompts/events_propose_v1.md) asked for dated events with publisher evidence and a plausible connection to the study markets. [Event review]({{ evidence_root }}rendered/event_verification.md) records the source and relevance checks.
+- [Commentary prompt]({{ evidence_root }}ai/prompts/commentary_v1.md) asked for a committee explanation using approved fact placeholders. [Draft and edit comparison]({{ evidence_root }}ai/commentary_edit_diff.md) shows what was changed before publication.
+- The evaluator revision asked Codex to align the first screen, brief and presentation around the question, finding, decision and main limit. Codex edited the copy, linked the evidence, rebuilt the outputs and checked them against the compiled data and recorded results. The headline correlations can be recomputed with the included verification script.
 
 ## Tools and checks
 

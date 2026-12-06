@@ -74,17 +74,16 @@ development tenth percentile it was {{ opt(H ~ "shock_rd_q10loss.n500.primary", 
 
 **Test.** Strategy C shorts Nifty futures equal to the walk-forward beta while a
 rupee or crude stress state is on and is flat otherwise. Strategy S holds a
-constant short of the same average size as C had in development. The question
-is whether C's five-session expected shortfall (the mean of the worst
-twentieth of overlapping 5-session returns) is lower than S's on the holdout,
-net of base trading costs. Supported means the whole interval of CVaR(C) minus
-CVaR(S) lies below zero.
+constant short of the same average size as C had in development. The test compares the average loss on the worst five-session
+outcomes (CVaR, also called expected shortfall) after trading costs. It uses the
+worst twentieth of overlapping five-session returns. The switched hedge passes
+only if the entire range for its extra loss lies below zero.
 
 **Result.** For a Nifty 500 total-return portfolio, CVaR(C) minus CVaR(S) was
 {{ f(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }} percentage points, with the
 upper end of its interval at {{ f(H ~ "hedge_cvar_c_minus_s_ci_hi.n500_tri.base") }}.
 **Answer to the confirmatory question:**
-{% if hedge == 1 %}yes, supported: the stress-conditioned hedge reduced five-session tail loss relative to a static hedge matched to the conditioned hedge's average development notional.{% elif hedge == -1 %}no, not supported: the stress-conditioned hedge did not reduce five-session tail loss relative to a static hedge matched to the conditioned hedge's average development notional.{% else %}inconclusive: the point estimate favours the stress-conditioned hedge but the interval includes zero.{% endif %}
+{% if hedge == 1 %}yes, supported: the stress-conditioned hedge reduced five-session tail loss relative to a static hedge matched to the conditioned hedge's average development hedge size.{% elif hedge == -1 %}no, not supported: the stress-conditioned hedge did not reduce five-session tail loss relative to a static hedge matched to the conditioned hedge's average development hedge size.{% else %}inconclusive: the point estimate favours the stress-conditioned hedge but the interval includes zero.{% endif %}
 
 The stress state was on for {{ f(H ~ "hedge_stress_share.n500_tri.eval") }} of
 holdout sessions. Expected shortfall was {{ f(H ~ "hedge_cvar.n500_tri.u") }} unhedged,
