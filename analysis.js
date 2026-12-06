@@ -156,7 +156,9 @@ enable('regime-exhibit', ['regime-split'], () => {
 
 enable('beta-exhibit', [], () => {
   $('beta-output').replaceChildren(table('Equity return sensitivity', ['Input', 'Index', 'Beta', '95% range', 'Sessions'],
-    evidence.betas.map(([factor, index, beta, low, high, n]) => [series[factor], series[index], decimal(beta), interval(low, high), count(n)])));
+    // The index-difference rows have their own table above, with the bootstrap range.
+    evidence.betas.filter(([, index]) => index !== 'spread')
+      .map(([factor, index, beta, low, high, n]) => [series[factor], series[index], decimal(beta), interval(low, high), count(n)])));
 });
 
 enable('fit-exhibit', ['fit-frequency'], () => {
