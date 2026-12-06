@@ -110,8 +110,14 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         render = inspect()
         page.get_by_role("button", name="Dashboard", exact=True).click()
         page.locator(".pv details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
+        page.locator(".pv-heat").wait_for()
         overview = inspect()
-        page.locator("#story-data").scroll_into_view_if_needed()
+        for example in page.locator(".question-box__examples button").all():
+            example.click()
+            answer = inspect()
+            for name in ("full", "text"):
+                overview[name] += "\n" + answer[name]
+        page.locator("#story-act").scroll_into_view_if_needed()
         if not page.locator(".fx-legend").evaluate(
             "n => n.getBoundingClientRect().bottom > 0 && n.getBoundingClientRect().top >= 0"
         ):

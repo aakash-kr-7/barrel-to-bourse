@@ -118,8 +118,12 @@ export function renderRolling(context: Context): HTMLElement {
     const areas: unknown[] = [];
     if (holdout)
       areas.push([
-        { name: "Holdout", xAxis: holdout, itemStyle: { color: token("holdout-wash") } },
-        { xAxis: dates.at(-1) },
+        {
+          name: "Decision-test dates",
+          xAxis: Date.parse(holdout),
+          itemStyle: { color: token("holdout-wash") },
+        },
+        { xAxis: Date.parse(dates.at(-1)!) },
       ]);
     const anomalies = data["results/q2_anomalies.json"].anomalies.filter(
       (row) => pairs.includes(row.pair) && row.window === window,
@@ -133,7 +137,7 @@ export function renderRolling(context: Context): HTMLElement {
           .find((date) => date <= anomaly.end);
       if (start && end && start === end) {
         anomalyMarks.push({
-          xAxis: start,
+          xAxis: Date.parse(start),
           name: "Unusual window",
           lineStyle: { color: token("unfrozen-ink"), width: 2, type: "dashed" },
           label: { show: false },
@@ -141,7 +145,7 @@ export function renderRolling(context: Context): HTMLElement {
       } else if (start && end && start < end)
         areas.push([
           {
-            xAxis: start,
+            xAxis: Date.parse(start),
             itemStyle: { color: token("anomaly-wash") },
             name:
               "Unusual window · peak " +
@@ -150,7 +154,7 @@ export function renderRolling(context: Context): HTMLElement {
               chartValue("statistic", anomaly.z_score),
             label: { show: false },
           },
-          { xAxis: end },
+          { xAxis: Date.parse(end) },
         ]);
     }
     const events = data["events.json"].events;
@@ -192,17 +196,16 @@ export function renderRolling(context: Context): HTMLElement {
     const narrow = (globalThis.innerWidth ?? 1440) < 700;
     const placed = events.flatMap((event, i) => {
       if (!dates.length || event.date < dates[0]! || event.date > dates.at(-1)!) return [];
-      const nearest = dates.find((date) => date >= event.date);
-      return [{ event, i, nearest }];
+      return [{ event, i }];
     });
     const buildMarks = (selected: number | null) => [
       ...anomalyMarks,
-      ...placed.map(({ event, i, nearest }) => {
+      ...placed.map(({ event, i }) => {
         const on = i === selected;
         const annotation = annotateOil ? oilAnnotations[event.event_id] : undefined;
         const featured = on || (selected === null && Boolean(annotation));
         return {
-          xAxis: nearest,
+          xAxis: Date.parse(event.date),
           name: event.label + " (" + event.date + ") · " + event.category + " · " + event.source_url,
           lineStyle: {
             color: token(featured ? "accent" : "axis"),
@@ -212,7 +215,7 @@ export function renderRolling(context: Context): HTMLElement {
           },
           label: {
             show: featured,
-            formatter: annotation?.label ?? event.label,
+            formatter: narrow ? String(i + 1) : (annotation?.label ?? event.label),
             width: narrow ? 94 : 180,
             overflow: "break",
             distance: 5,
@@ -248,6 +251,7 @@ export function renderRolling(context: Context): HTMLElement {
           ...lineOptions(dates, curves, "Correlation", "correlation", {
             correlation: true,
             zoom: true,
+            time: true,
             areas,
             marks: buildMarks(selectedEvent),
           }),

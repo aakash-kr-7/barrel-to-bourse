@@ -26,7 +26,7 @@ relabel those as Aakash's own; the ledger names who made each one.
 | GPT Astra | Source verification: publisher terms and licences, the acquisition protocol, holiday calendars, regulatory dates. |
 | Claude Opus 5.5 (`claude-opus-5-5`, Claude Code) | Scaffold and verification gates; dataset build; frozen protocol, statistical engine and decision code (standing in for planned GPT roles, disclosed in [D-074, D-102]); dashboard contract and compute engine; the one-time holdout run; the independent check of the analytics, dashboard and event verdicts; this writing layer and the commentary session; the post-release redesign of the dashboard layout, checked by the same automated dashboard gates [D-131]; the mock-panel fixes [D-133] and the story view, which walks through how the conclusion was reached using the same registered facts [D-134]. |
 | GPT 6.2 Sol | Descriptive analytics and dashboard export; dashboard interface and QA; event proposal and source verification; the independent audit of the Claude-built dataset, protocol, engine and holdout run, with its own replication code. |
-| Codex (the OpenAI GPT model named in the post-release pass log; the host did not expose the effort setting) | The post-release presentation update that gave each dashboard section its own view, with browser and number checks, run at Aakash's request [D-132]. Codex also edited the committee overview and detailed analysis, checked the displayed estimates against the fact registry and tested the offline navigation [D-135]. Codex rebuilt the overview around the registered evidence and checks, with a separate visual critique of desktop and mobile screenshots [D-136, D-137, D-138]. Codex also redesigned the one-page committee brief and checked the printed layout and numbers against the fact registry [D-146]. |
+| Codex | Edited the committee overview, detailed analysis and one-page brief with browser, print and number checks [D-132, D-135, D-136, D-137, D-138, D-146]. For the evaluator review, separate Codex agents revised the dashboard, presentation and reviewer verification. The coordinating agent revised the brief, checked the exported files and ran the release checks [D-147 to D-150]. |
 | LLMs inside the pipeline | Two offline sessions, saved as transcripts and replayed from caches: `events_propose_v1` (agent-session, GPT 6.2 Sol) and `commentary_v1` (agent-session, Claude Opus 5.5). No API key is configured; no model runs in the pipeline or the dashboard [D-105, D-116]. |
 | Earlier AI research | Research documents written with AI before the build: graded E, used only as audited method input; their unverified figures are banned from every output [D-014, R-002, R-003, R-004]. |
 
@@ -61,6 +61,11 @@ headline wording and the release.
    loaded confirmed the date and the event, three with small wording differences
    recorded in the ledger, and one page blocked automated access [D-144]. A GPT mock panel attacks this writing, and
    Claude checks the final dashboard, before release ([red-team report](redteam_report.md)).
+5. **Question lookup.** Codex implemented the offline dashboard's question box.
+   It matches wording to selected answers from the same checked Q&A bank used
+   to prepare the talk. The text comes from that bank and the numbers come from
+   the frozen registry. A query with no match points readers to available topics
+   [D-148].
 
 ## How outputs were checked
 
@@ -85,13 +90,10 @@ headline wording and the release.
   records; `crn verify ledgers` fails if a fact cites a weaker source.
 - **Human gates.** Aakash approved the downloads, the frozen protocol and the
   headline wording (owner decisions in the ledger).
-- **Owner review.** Aakash states that he has personally read and reviewed
-  the brief, the slides and speaker script, the dashboard, the commentary and
-  its edit record, the event log and this note before submission (owner
-  statement, 5 December 2026). The ledger records his gate decisions; it does
-  not hold a separate line-by-line review log, and this note does not claim one.
-  The mechanical checks below are separate from his review and do not stand in
-  for it.
+- **Owner review.** Aakash stated on 5 December 2026 that he had read and reviewed
+  the brief, slides, speaker script, dashboard, commentary and edit record, event
+  log and this note as they stood that day. His subsequent release-verification
+  instruction and the scope of the mechanical checks are recorded in [D-151].
 
 ## Measured results
 

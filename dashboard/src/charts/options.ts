@@ -41,8 +41,18 @@ export function lineOptions(
     zoom?: boolean;
     areas?: unknown[];
     marks?: unknown[];
+    time?: boolean;
   } = {},
 ) {
+  const timeValues = options.time ? dates.map((date) => Date.parse(String(date))) : null;
+  const narrowTime = timeValues && (globalThis.innerWidth ?? 1440) < 700;
+  const fullYears = timeValues && (timeValues.at(-1) ?? 0) - (timeValues[0] ?? 0) > 365 * 86_400_000;
+  const timeLabel = (value: number) => {
+    const date = new Date(value);
+    return fullYears
+      ? String(date.getUTCFullYear())
+      : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  };
   const zeroLine = { ...zero(), data: [{ yAxis: 0 }, ...(options.marks ?? [])] };
   // End labels of several lines can land on top of each other (P12 QA, FIX-LOOP-003):
   // rank the lines by their last value and spread the labels vertically in that order.
@@ -65,14 +75,14 @@ export function lineOptions(
       type: "line",
       id: "curve-" + index,
       name: curve.label,
-      data: curve.values,
+      data: timeValues ? curve.values.map((value, i) => [timeValues[i], value]) : curve.values,
       symbol: "none",
       connectNulls: false,
       step: curve.step ? "end" : false,
       lineStyle: { width: 2, type: curve.dashed ? "dashed" : "solid", color: curve.colour },
       itemStyle: { color: curve.colour },
       endLabel: {
-        show: true,
+        show: !narrowTime,
         formatter: () => curve.label,
         offset: offsetFor(index),
         color: token("ink"),
@@ -84,7 +94,7 @@ export function lineOptions(
       ...(index === 0
         ? {
             markLine: zeroLine,
-            markArea: { data: options.areas ?? [], label: { show: true, color: token("ink-2") } },
+            markArea: { data: options.areas ?? [], label: { show: !narrowTime, color: token("ink-2") } },
           }
         : {}),
     };
@@ -119,8 +129,8 @@ export function lineOptions(
             high = curve.hi?.[i];
           if (low == null || high == null) finish();
           else {
-            upper.push(api.coord([i, high]));
-            lower.push(api.coord([i, low]));
+            upper.push(api.coord([timeValues?.[i] ?? i, high]));
+            lower.push(api.coord([timeValues?.[i] ?? i, low]));
           }
         }
         finish();
@@ -130,15 +140,30 @@ export function lineOptions(
     return [band, line];
   });
   return {
-    grid: { left: 58, right: 100, top: 36, bottom: options.zoom ? 62 : 40 },
+    useUTC: Boolean(timeValues),
+    grid: {
+      left: narrowTime ? 49 : 58,
+      right: narrowTime ? 23 : 100,
+      top: 36,
+      bottom: options.zoom ? 62 : 40,
+    },
     tooltip: {
       trigger: "axis",
       renderMode: "richText",
       confine: true,
       axisPointer: { type: "cross" },
-      valueFormatter: (value: number) => chartValue(kind, value),
+      valueFormatter: (value: number | [number, number]) =>
+        chartValue(kind, Array.isArray(value) ? value[1] : value),
     },
-    xAxis: { type: "category", boundaryGap: false, data: dates, axisLabel: { hideOverlap: true } },
+    xAxis: timeValues
+      ? {
+          type: "time",
+          min: timeValues[0],
+          max: timeValues.at(-1),
+          ...(fullYears ? { minInterval: 365 * 86_400_000, splitNumber: 10 } : {}),
+          axisLabel: { hideOverlap: true, showMinLabel: false, showMaxLabel: false, formatter: timeLabel },
+        }
+      : { type: "category", boundaryGap: false, data: dates, axisLabel: { hideOverlap: true } },
     yAxis: {
       type: "value",
       name: units,

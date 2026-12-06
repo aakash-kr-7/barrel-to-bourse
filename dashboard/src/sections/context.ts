@@ -19,7 +19,7 @@ export function source(context: Context, filename: string, fx = false, holdout =
     publishers.join(", ") +
     "; analysis: " +
     filename +
-    (holdout ? "; Holdout = " + meta.holdout_start + " onward" : "") +
+    (holdout ? "; Decision-test dates from " + meta.holdout_start + " onward" : "") +
     (fx ? "; " + FX_LABEL : "")
   );
 }

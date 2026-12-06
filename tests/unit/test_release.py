@@ -52,7 +52,11 @@ def _sha_tree(tmp_path: Path, shown: str) -> Path:
     (tmp_path / "build/dashboard_data/meta.json").write_text(json.dumps({"facts_sha256": SHA}))
     (tmp_path / "dashboard/dist").mkdir(parents=True)
     (tmp_path / "dashboard/dist/index.html").write_text(f"<p>{SHA}</p>")
-    for rel in ("brief/out/brief.numbers.txt", "slides/out/deck.numbers.txt"):
+    for rel in (
+        "brief/out/brief.numbers.txt",
+        "slides/out/deck.numbers.txt",
+        "slides/out/qa_cheat_sheet.numbers.txt",
+    ):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(f"Facts sha256 {SHA[:12]}.")
     (tmp_path / "docs/rendered").mkdir(parents=True)

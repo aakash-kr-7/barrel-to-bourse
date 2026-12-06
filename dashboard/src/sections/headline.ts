@@ -14,7 +14,18 @@ import type { Context } from "./context";
 import { verdicts, verdictText } from "./verdicts";
 
 const COMMITTEE_BETA = "q5.beta.daily.n500_tri.usdinr_two_factor";
-export const COMMITTEE_ACTION = "Monitor rupee stress. Keep the equity allocation in place.";
+export function committeeRecommendation(facts: Facts, className = "") {
+  const trigger = "protocol.stress_fx20.daily.usdinr.q90";
+  return el(
+    "p",
+    className,
+    "Keep the equity allocation in place and review exposure at the next meeting if the rupee weakens",
+    facts.has(trigger)
+      ? el("span", "", " by ", fact(facts, trigger), "% or more over twenty trading sessions")
+      : el("span", "", " past the monitoring trigger"),
+    ", or rupee-priced Brent meets its daily trigger within the last five aligned trading sessions.",
+  );
+}
 
 export function committeeHeadline(headline: Narrative["headline"], facts: Facts): HTMLElement | null {
   if (
@@ -32,7 +43,7 @@ export function committeeHeadline(headline: Narrative["headline"], facts: Facts)
 }
 
 export const headlineHelp =
-  "Each dot shows a slope and each line its 95% confidence interval. An interval that crosses zero leaves the direction uncertain. The action follows a rule fixed before the 2024–26 data were examined.";
+  "Each dot shows a slope and each line its 95% confidence interval, using Newey–West (HAC) standard errors. An interval that crosses zero leaves the direction uncertain. The action follows a rule fixed before the 2024–26 data were examined.";
 
 function jump(href: string, ...children: (Node | string)[]): HTMLAnchorElement {
   const link = el("a", "", ...children);
@@ -97,7 +108,7 @@ function whyChart(context: Context): HTMLElement | null {
     el(
       "figcaption",
       "source",
-      "Two-factor daily model, full sample, HAC intervals. Source: ",
+      "Daily estimates from the full study. Source: ",
       jump("rupees", "model comparison"),
       " (" + path + ").",
     ),
@@ -111,10 +122,10 @@ function whyChart(context: Context): HTMLElement | null {
 // 2026-11-27 the FX leg was below its threshold and the 2026-11-25 Brent-INR return was
 // above its shock threshold, so the state for 25 to 27 November reads on.
 const MONITOR_DAY = [
-  "At the FBIL fixing on 27 November 2026 (published near 13:00 IST), the twenty-session USD/INR return was below its {protocol.stress_fx20.daily.usdinr.q90}% threshold: the FX leg was off.",
-  "The crude leg needs EIA's London-close Brent for each of the last five sessions, and those prints arrive after the NSE close, sometimes days later. Until all are in, the crude leg is pending and the report carries the last state with both legs complete.",
-  "Once the 25 November print was in, Brent in rupees had risen {protocol.threshold.daily.brent_inr.q95}% or more that day, so the combined state for 25 November to 27 November reads on.",
-  "The risk team reports “FX off, crude on” to the committee, which reviews exposure at its next meeting. Nothing is traded: after such shocks, next-week loss risk changed by {decision.holdout.shock_rd.n500.primary} ({decision.holdout.shock_rd.n500.primary#ci}), an interval that spans harm and benefit.",
+  "At the FBIL fixing on 27 November 2026 (published near 13:00 IST), the twenty-session USD/INR return was below its {protocol.stress_fx20.daily.usdinr.q90}% threshold.",
+  "The crude check needs EIA's London-close Brent prices for each of the last five sessions. They are available after the NSE close, sometimes days later. Until all are in, the report shows the last fully checked day.",
+  "Once the 25 November price was available, Brent in rupees had risen {protocol.threshold.daily.brent_inr.q95}% or more that day. The monitoring rule was triggered from 25 November to 27 November.",
+  "The risk team reports which threshold was reached, and the committee reviews exposure at its next meeting. After such shocks, next-week loss risk changed by {decision.holdout.shock_rd.n500.primary} ({decision.holdout.shock_rd.n500.primary#ci}), an interval that spans higher and lower risk.",
 ];
 
 function monitorDay(context: Context): HTMLElement | null {
@@ -183,7 +194,7 @@ export function renderHeadline(context: Context): HTMLElement {
     el(
       "div",
       "action-card__chip",
-      committee ? el("strong", "", COMMITTEE_ACTION) : actionChip(n.headline.action),
+      committee ? committeeRecommendation(facts) : actionChip(n.headline.action),
     ),
   );
   if (!pending && !committee) action.append(prose("p", n.headline.action_sentence, facts));

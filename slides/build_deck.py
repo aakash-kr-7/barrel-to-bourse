@@ -16,6 +16,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 from pptx import Presentation
 from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_AUTO_SIZE
 from pptx.util import Inches, Pt
 from pypdf import PdfReader
@@ -23,7 +24,7 @@ from pypdf import PdfReader
 from crn import paths
 from crn.facts import FactStore
 from crn.report.render import doc_context
-from crn.templating import make_env
+from crn.templating import make_env, wrap
 from crn.verify import numcheck
 
 WIDTH, HEIGHT = 40 / 3, 7.5
@@ -31,6 +32,21 @@ FONT = "Segoe UI"
 SIGN = (
     "Descriptive associations. USD/INR is INR per 1 USD; a positive return means the rupee weakens."
 )
+BETA = "q5.beta.daily.n500_tri."
+CRUDE_CORR = "brent_usd__n500_tri"
+CORE_SOURCES = "EIA · RBI and FBIL · NSE Indices"
+SOURCES = {
+    "4": CORE_SOURCES + " · Cboe",
+    "6": "Dashboard · signed-off facts and study documentation",
+    "8": "Primary event publishers · event verification log · AI usage note",
+    "9": CORE_SOURCES + " · SEBI",
+    "A1": CORE_SOURCES + " · Federal Reserve Board · Cboe",
+    "A2": "Frozen methodology · registered facts",
+    "B1": CORE_SOURCES + " · Cboe",
+    "B6": "SEBI",
+    "B7": "RBI",
+    "B8": "Primary event publishers · AI usage note",
+}
 
 
 @dataclass
@@ -54,6 +70,8 @@ class Box:
     ink: str = "ink"
     bold: bool = False
     image: Path | None = None
+    fill: str | None = None
+    oval: bool = False
 
 
 def plain(text: str) -> str:
@@ -91,10 +109,14 @@ def read_slides(store: FactStore, *, check: bool) -> list[Slide]:
             else re.findall(r"\x60(build/[^\x60]+\.png)\x60", figure_field)
         )
         speaker = notes[key][1] if key in notes else ""
-        if key == "6":
-            speaker += "\n\nFallback files:\n" + "\n".join(
-                re.findall(r"\x60(build/[^\x60]+\.png)\x60", figure_field)
-            )
+        if speaker:
+            cue = re.search(r"\((\d+:\d{2})–(\d+:\d{2})\)$", notes[key][0])
+            start = sum(slide.seconds for slide in result)
+            end = start + int(data["Seconds"].strip())
+            want = tuple(f"{value // 60}:{value % 60:02}" for value in (start, end))
+            if not cue or cue.groups() != want:
+                raise ValueError(f"Slide {key}: presenter clock must read {want}")
+            speaker = f"Advance at {want[1]} · {want[0]}–{want[1]}\n\n{speaker}"
         result.append(
             Slide(
                 key,
@@ -128,7 +150,7 @@ def read_slides(store: FactStore, *, check: bool) -> list[Slide]:
         "A1",
         "A2",
         *(f"B{i}" for i in range(1, 10)),
-    ] or not 570 <= sum(s.seconds for s in result) <= 630:
+    ] or sum(s.seconds for s in result) != 570:
         raise ValueError("Slide count, order or time disagrees with the slide specification")
     return result
 
@@ -141,53 +163,377 @@ def image_box(path: Path, x: float, y: float, width: float, height: float) -> Bo
     return Box(x + (width - w) / 2, y + (height - h) / 2, w, h, image=path)
 
 
-def layout(slide: Slide, index: int, sha: str, as_of: str) -> list[Box]:
-    boxes = [Box(0.55, 0.42, 12.22, 1.06, slide.title, 28, bold=True)]
-    bodies = slide.body[:]
-    if slide.figures:
-        body_width, figure_x, figure_width = 5.22, 6.02, 6.75
-        if slide.key == "4" and len(slide.figures) == 2:
-            slots = [(figure_x, 1.50, 3.9, 4.98), (10.04, 1.50, 2.73, 4.98)]
-        else:
-            h = 4.92 / len(slide.figures)
-            slots = [
-                (figure_x, 1.50 + i * h, figure_width, h - 0.20) for i in range(len(slide.figures))
-            ]
-        for source, (x, y, width, height) in zip(slide.figures, slots, strict=True):
-            boxes.append(image_box(paths.ROOT / source, x, y, width, height - 0.17))
-            boxes.append(Box(x, y + height - 0.14, width, 0.22, "Source · " + source, 9, "ink-3"))
-    else:
-        body_width = 11.95
-    if slide.key == "9":
-        domestic, foreign = bodies.pop().split(" Foreign investor: ", 1)
+def panel(x: float, y: float, w: float, h: float, color: str = "page") -> Box:
+    return Box(x, y, w, h, fill=color)
+
+
+def interval(
+    store: FactStore,
+    key: str,
+    x: float,
+    y: float,
+    w: float,
+    limits: tuple[float, float],
+    color: str,
+    *,
+    reference: float = 0,
+) -> list[Box]:
+    fact = store.fact(key)
+    assert fact.ci_low is not None and fact.ci_high is not None
+    start, end = limits
+
+    def at(value: float) -> float:
+        if not start <= value <= end:
+            raise ValueError(f"{key}: {value} outside chart range {limits}")
+        return x + w * (value - start) / (end - start)
+
+    left, point, right = map(at, (fact.ci_low, float(fact.value), fact.ci_high))
+    marker = at(reference)
+    return [
+        panel(x, y - 0.01, w, 0.02, "rule"),
+        panel(marker - 0.009, y - 0.22, 0.018, 0.44, "ink-3"),
+        panel(left, y - 0.018, right - left, 0.036, color),
+        panel(left - 0.009, y - 0.07, 0.018, 0.14, color),
+        panel(right - 0.009, y - 0.07, 0.018, 0.14, color),
+        Box(point - 0.072, y - 0.072, 0.144, 0.144, fill=color, oval=True),
+    ]
+
+
+def layout(
+    slide: Slide, index: int, sha: str, as_of: str, store: FactStore, *, check: bool = False
+) -> list[Box]:
+    env = make_env(store, check_mode=check)
+    ci, count = (env.globals[name] for name in ("ci", "nobs"))
+    boxes = [Box(0.55, 0.48, 12.22, 0.89, slide.title, 32, bold=True)]
+    bodies = slide.body
+    key = slide.key
+
+    def value(fact: str) -> str:
+        display = numcheck.reading_display(store.display(fact))
+        return wrap(fact, display) if check else display
+
+    def add_result_rows(
+        rows: list[tuple[str, str, str]],
+        limits: tuple[float, float],
+        *,
+        first: float = 2.20,
+        step: float = 0.92,
+        samples: bool = False,
+    ) -> None:
+        for i, (label, fact, color) in enumerate(rows):
+            y = first + i * step
+            boxes.extend(
+                [
+                    Box(0.83, y + 0.11, 3.22, 0.43, label, 19, bold=True),
+                    *interval(store, fact, 4.14, y + 0.37, 4.0, limits, color),
+                    Box(8.52, y + 0.02, 1.25, 0.47, value(fact), 24, bold=True),
+                    Box(
+                        9.79,
+                        y + 0.11,
+                        2.65,
+                        0.56,
+                        ci(fact) + (f"\nn = {count(fact)}" if samples else ""),
+                        13,
+                        "ink-2",
+                    ),
+                ]
+            )
+
+    if key == "1":
+        fact = BETA + "usdinr_two_factor"
+        headline = value(fact)
+        if not check:
+            headline = headline.replace("-", "−", 1)
         boxes.extend(
             [
-                Box(0.55, 4.55, 5.75, 1.83, domestic, 18, "accent"),
-                Box(6.89, 4.55, 5.75, 1.83, "Foreign investor: " + foreign, 18, "accent"),
+                Box(0.65, 1.68, 6.4, 1.38, headline + "%", 80, "accent", True),
+                Box(0.72, 3.06, 6.4, 0.48, ci(fact) + " · Nifty 500", 21, bold=True),
+                *interval(store, fact, 0.77, 3.83, 5.98, (-1.60, 0.15), "accent"),
+                Box(6.01, 4.05, 0.78, 0.30, "Zero", 12, "ink-2"),
+                Box(0.72, 4.42, 6.08, 1.05, bodies[0], 20),
+                Box(0.72, 5.54, 6.08, 0.46, bodies[1], 16, "ink-2"),
+                panel(7.22, 1.77, 5.45, 3.72, "accent-wash"),
+                panel(7.22, 1.77, 0.07, 3.72, "accent"),
+                Box(7.51, 2.12, 4.80, 0.37, "Committee decision", 17, "accent", True),
+                Box(7.51, 2.69, 4.80, 2.42, bodies[2], 26, bold=True),
             ]
         )
-    boxes.append(
-        Box(
-            0.55,
-            1.65 if slide.key != "6" else 2.85,
-            body_width,
-            {"6": 3.5, "9": 2.75}.get(slide.key, 4.93),
-            "\n\n".join(bodies),
-            24 if slide.key == "6" else 18,
+    elif key in {"2", "6"}:
+        gap = 0.22
+        width = (12.22 - 2 * gap) / 3
+        height = 1.64 if key == "2" else 4.20
+        for i, row in enumerate(bodies[:3]):
+            label, detail = row.split("|", 1)
+            x = 0.55 + i * (width + gap)
+            boxes.extend(
+                [
+                    panel(x, 1.65, width, height, "accent-wash" if key == "6" else "page"),
+                    panel(x, 1.65, width, 0.05, "accent"),
+                    Box(
+                        x + 0.20,
+                        1.91,
+                        width - 0.40,
+                        0.86 if key == "6" else 0.44,
+                        label,
+                        22,
+                        "accent",
+                        True,
+                    ),
+                    Box(
+                        x + 0.20,
+                        2.79 if key == "6" else 2.42,
+                        width - 0.40,
+                        height - 1.05,
+                        detail,
+                        20 if key == "6" else 17,
+                    ),
+                ]
+            )
+        if key == "2":
+            for i, row in enumerate(bodies[3:]):
+                label, detail = row.split("|", 1)
+                y = 3.56 + i * 1.40
+                boxes.extend(
+                    [
+                        Box(0.65, y, 11.88, 0.37, label, 19, bold=True),
+                        Box(0.65, y + 0.44, 11.88, 0.75, detail, 17),
+                    ]
+                )
+        else:
+            boxes.append(
+                Box(
+                    0.65,
+                    6.10,
+                    11.88,
+                    0.30,
+                    "Open the dashboard offline or present these checkpoints from the slide.",
+                    14,
+                    "ink-2",
+                )
+            )
+    elif key == "3":
+        boxes.extend(
+            [
+                panel(0.55, 1.54, 12.22, 3.74),
+                Box(
+                    0.83,
+                    1.75,
+                    10.8,
+                    0.42,
+                    "Sensitivity per 1% factor move · Percent change in Nifty 500",
+                    19,
+                    "accent",
+                    True,
+                ),
+                Box(0.83, 4.31, 11.40, 0.38, bodies[0], 15, "ink-2"),
+                Box(0.83, 4.72, 11.40, 0.43, bodies[1], 16),
+                Box(0.65, 5.59, 12.02, 0.87, bodies[2], 17),
+            ]
         )
-    )
+        add_result_rows(
+            [
+                ("Rupee weakness", BETA + "usdinr_two_factor", "accent"),
+                ("Brent in dollars", BETA + "brent_usd_two_factor", "s-brent-usd"),
+            ],
+            (-1.60, 0.15),
+            first=2.35,
+            step=0.96,
+        )
+    elif key == "4":
+        boxes.extend(
+            [
+                panel(0.55, 1.45, 12.22, 3.90),
+                Box(
+                    0.83,
+                    1.65,
+                    10.80,
+                    0.42,
+                    "Brent in dollars vs Nifty 500 total returns · Pearson correlation",
+                    19,
+                    "accent",
+                    True,
+                ),
+                Box(0.83, 4.82, 11.40, 0.41, bodies[1], 13, "ink-2"),
+                Box(0.65, 5.53, 12.02, 0.48, bodies[0], 16, bold=True),
+                Box(0.65, 6.03, 12.02, 0.60, bodies[2], 14),
+            ]
+        )
+        add_result_rows(
+            [
+                (label, f"q1.corr.{freq}.{CRUDE_CORR}.{method}", "accent")
+                for label, freq, method in (
+                    ("Daily", "daily", "pearson_bootstrap"),
+                    ("Monthly", "monthly", "pearson_bootstrap"),
+                    ("Fiscal years", "annual_fy", "pearson"),
+                )
+            ],
+            (-0.30, 1.0),
+            first=2.21,
+            step=0.80,
+            samples=True,
+        )
+    elif key == "5":
+        boxes.extend(
+            [
+                panel(0.55, 1.65, 12.22, 4.16),
+                Box(
+                    0.83,
+                    1.97,
+                    11.40,
+                    0.42,
+                    "Nifty 500 minus Nifty 50 · Sensitivity per 1% factor move",
+                    19,
+                    "accent",
+                    True,
+                ),
+                Box(0.83, 5.23, 10.90, 0.42, bodies[0], 16, "ink-2"),
+                Box(0.65, 6.04, 12.02, 0.44, bodies[1], 20, bold=True),
+            ]
+        )
+        add_result_rows(
+            [
+                (label, "q4.beta_diff.daily.n500_minus_n50." + name, color)
+                for label, name, color in (
+                    ("Rupee weakness", "usdinr", "accent"),
+                    ("Brent in dollars", "brent_usd", "s-brent-usd"),
+                )
+            ],
+            (-0.06, 0.03),
+            first=2.66,
+            step=1.32,
+        )
+    elif key == "7":
+        prefix = "decision.holdout."
+        specs = (
+            (
+                "shock_rd.n500.primary",
+                (-21, 19),
+                float(store.get("protocol.gate_min_rd.holdout.n500.primary")),
+                "percentage points",
+            ),
+            ("hedge_cvar_c_minus_s.n500_tri.base", (-0.15, 1.2), 0.0, "percentage points"),
+            ("downside_bss_vs_vol_pct.n500.holdout", (-0.34, 0.26), 0.0, "percent"),
+        )
+        width = 3.91
+        for i, (row, (fid, limits, reference, units)) in enumerate(
+            zip(bodies[:3], specs, strict=True)
+        ):
+            label, detail, threshold = row.split("|", 2)
+            fact = prefix + fid
+            x = 0.55 + i * 4.15
+            boxes.extend(
+                [
+                    panel(x, 1.58, width, 4.70),
+                    panel(x, 1.58, width, 0.055, "accent"),
+                    Box(x + 0.21, 1.90, width - 0.42, 0.43, label, 22, "accent", True),
+                    Box(x + 0.21, 2.44, width - 0.42, 0.86, detail, 16),
+                    Box(x + 0.21, 3.43, width - 0.42, 0.63, value(fact), 33, bold=True),
+                    Box(x + 0.21, 4.13, width - 0.42, 0.61, f"{ci(fact)}\n{units}", 13, "ink-2"),
+                    *interval(
+                        store,
+                        fact,
+                        x + 0.25,
+                        5.04,
+                        width - 0.50,
+                        limits,
+                        "accent",
+                        reference=reference,
+                    ),
+                    Box(x + 0.21, 5.48, width - 0.42, 0.56, threshold, 15),
+                ]
+            )
+        boxes.append(Box(0.65, 6.40, 12.02, 0.28, bodies[-1], 13, "ink-2"))
+    elif key == "8":
+        for i, row in enumerate(bodies[:3]):
+            label, number, detail = row.split("|", 2)
+            w = 6.15 - 0.70 * i
+            x = 0.55 + (6.15 - w) / 2
+            y = 1.59 + i * 1.45
+            boxes.extend(
+                [
+                    panel(x, y, w, 1.20, "accent" if i == 2 else "accent-wash"),
+                    Box(
+                        x + 0.23,
+                        y + 0.22,
+                        1.20,
+                        0.81,
+                        number,
+                        39,
+                        "surface" if i == 2 else "accent",
+                        True,
+                    ),
+                    Box(
+                        x + 1.51,
+                        y + 0.13,
+                        w - 1.70,
+                        0.33,
+                        label,
+                        19,
+                        "surface" if i == 2 else "accent",
+                        True,
+                    ),
+                    Box(
+                        x + 1.51,
+                        y + 0.53,
+                        w - 1.70,
+                        0.62,
+                        detail,
+                        14,
+                        "surface" if i == 2 else "ink",
+                    ),
+                ]
+            )
+        for i, row in enumerate(bodies[3:]):
+            label, detail = row.split("|", 1)
+            y = 1.65 + i * 1.46
+            boxes.extend(
+                [
+                    Box(7.12, y, 5.50, 0.37, label, 20, bold=True),
+                    Box(7.12, y + 0.43, 5.50, 0.82, detail, 17),
+                ]
+            )
+        boxes.append(
+            Box(
+                0.65,
+                6.20,
+                12.02,
+                0.40,
+                "Commentary numbers came from registered facts. "
+                "Independent replication checked the decision results.",
+                15,
+                "ink-2",
+            )
+        )
+    else:
+        body_width = 11.95
+        if slide.figures:
+            body_width = 5.15
+            figures = slide.figures
+            h = 5.07 / len(figures)
+            for i, source in enumerate(figures):
+                boxes.append(image_box(paths.ROOT / source, 6.02, 1.51 + i * h, 6.75, h - 0.20))
+        remaining = bodies[:]
+        if key == "9":
+            domestic, foreign = remaining.pop().split(" Foreign investor: ", 1)
+            boxes.extend(
+                [
+                    panel(0.55, 3.60, 5.95, 2.45),
+                    panel(6.73, 3.60, 6.04, 2.45),
+                    Box(0.80, 3.91, 5.45, 1.84, domestic, 19),
+                    Box(6.98, 3.91, 5.50, 1.84, "Foreign investor: " + foreign, 19),
+                ]
+            )
+        boxes.append(
+            Box(0.65, 1.64, body_width, 1.85 if key == "9" else 4.85, "\n\n".join(remaining), 20)
+        )
+    identity = f"Data as of {as_of} · Slide {index:02}"
+    if key in {"1", "A1"}:
+        identity += f"\nFacts SHA-256 {sha}"
     boxes.extend(
         [
-            Box(0.55, 6.92, 8.25, 0.36, SIGN, 10, "ink-3"),
-            Box(
-                8.88,
-                6.92,
-                3.91,
-                0.45,
-                f"Facts SHA-256 {sha}\nData as of {as_of} · Slide {index:02}",
-                10,
-                "ink-3",
-            ),
+            panel(0.55, 6.80, 12.22, 0.013, "hairline"),
+            Box(0.55, 6.91, 8.35, 0.45, f"{SIGN}\n{SOURCES.get(key, CORE_SOURCES)}", 10, "ink-3"),
+            Box(9.13, 6.91, 3.64, 0.45, identity, 10, "ink-3"),
         ]
     )
     return boxes
@@ -210,6 +556,14 @@ def write_pptx(
             if box.image:
                 slide.shapes.add_picture(str(box.image), x, y, w, h)
                 continue
+            if box.fill:
+                shape_type = MSO_SHAPE.OVAL if box.oval else MSO_SHAPE.RECTANGLE
+                shape = slide.shapes.add_shape(shape_type, x, y, w, h)
+                shape.fill.solid()
+                shape.fill.fore_color.rgb = RGBColor.from_string(palette[box.fill])
+                shape.line.fill.background()
+                shape._element.xpath("./p:style/a:effectRef")[0].set("idx", "0")
+                continue
             frame = slide.shapes.add_textbox(x, y, w, h).text_frame
             frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = 0
             frame.word_wrap = True
@@ -225,7 +579,9 @@ def write_pptx(
         notes = slide.notes_slide.notes_text_frame
         if notes is None:
             raise ValueError(f"Slide {spec.key}: missing notes placeholder")
-        notes.text = spec.notes or spec.title
+        notes.text = (
+            (spec.notes or spec.title) + "\n\nSources\n" + SOURCES.get(spec.key, CORE_SOURCES)
+        )
     deck.save(pptx)
 
 
@@ -239,6 +595,12 @@ def render_html(layouts: list[list[Box]], palette: dict[str, str]) -> str:
             if box.image:
                 image = base64.b64encode(box.image.read_bytes()).decode("ascii")
                 inner.append(f'<img style="{placement}" src="data:image/png;base64,{image}">')
+            elif box.fill:
+                radius = "border-radius:50%" if box.oval else ""
+                inner.append(
+                    f'<div aria-hidden="true" style="{placement};background:#{palette[box.fill]};'
+                    f'{radius}"></div>'
+                )
             else:
                 weight = 700 if box.bold else 400
                 ink = palette[box.ink]
@@ -254,6 +616,52 @@ def render_html(layouts: list[list[Box]], palette: dict[str, str]) -> str:
         section > * {{ position: absolute; }}
         .text {{ white-space: pre-wrap; line-height: 1.13; }}
         </style>{"".join(pages)}"""
+
+
+def cheat_sheet(store: FactStore, sha: str, *, check: bool) -> str:
+    """Reprint selected questions and answers from the same bank as the appendix."""
+    env = make_env(store, check_mode=check, template_dirs=[paths.DOCS_DIR])
+    bank = blocks(env.get_template("qa_bank.md").render())
+    columns = []
+    for keys in (("11", "13", "14", "15", "25"), ("27", "28", "30", "34", "39")):
+        items = []
+        for key in keys:
+            question, body = bank[key]
+            answer = body.partition("**Answer.**")[2].partition("**Trap.**")[0]
+            if key == "13":
+                question = "What does the next-session correlation mean?"
+                lag = "q3.leadlag.daily.brent_usd__n500_tri.lag1"
+                detail = f" ({env.globals['ci'](lag)}, {env.globals['nobs'](lag)} pairs)"
+                anchor = env.globals["f"](lag)
+                answer = answer.replace(anchor, anchor + detail)
+            if key == "14":
+                question = "Could the result be traded at the next open?"
+            if key == "30":
+                trigger = env.globals["f"]("protocol.stress_fx20.daily.usdinr.q90")
+                answer = answer.replace(trigger, trigger + "%")
+            prose = re.sub(r"\b[DR]-\d{3}\b", r"<span>\g<0></span>", html.escape(plain(answer)))
+            items.append(f"<h2>{html.escape(question)}</h2><p>{prose}</p>")
+        columns.append("<section>" + "".join(items) + "</section>")
+    return (
+        """<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Committee Q&amp;A</title><style>
+@page { size: A4; margin: 14mm; }
+* { box-sizing: border-box; }
+body { color: #16232f; font: 10pt/1.33 "Segoe UI", Arial, sans-serif; margin: 0; }
+header { border-top: 4px solid #1b4f72; padding-top: 9pt; border-bottom: 1px solid #c5ced7; }
+h1 { font-size: 28pt; margin: 0 0 3pt; line-height: 1.08; }
+h2 { font-size: 11pt; color: #1b4f72; margin: 0 0 3pt; line-height: 1.17; break-after: avoid; }
+p { margin: 0 0 11pt; }
+p span { white-space: nowrap; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; padding-top: 11pt; }
+main section + section { border-left: 1px solid #dde3e9; padding-left: 5mm; }
+footer { color: #4a5866; font-size: 9pt; border-top: 1px solid #c5ced7; padding-top: 6pt; }
+</style><header><h1>Committee Q&amp;A</h1>
+<p>Crude, rupee and Nifty · Presenter reference</p></header>
+<main>"""
+        + "".join(columns)
+        + f"</main><footer>{html.escape(SIGN)}<br>Facts SHA-256 {sha}</footer></html>"
+    )
 
 
 def export_com(pptx: Path, pdf: Path) -> list[str]:
@@ -296,14 +704,16 @@ def build() -> dict[str, object]:
     slides = read_slides(store, check=False)
     checked = read_slides(store, check=True)
     as_of = store.display(date)
-    layouts = [layout(slide, i, ctx["facts_sha"], as_of) for i, slide in enumerate(slides, 1)]
+    layouts = [
+        layout(slide, i, ctx["facts_sha"], as_of, store) for i, slide in enumerate(slides, 1)
+    ]
     evidence = out / "deck.numbers.txt"
     evidence.write_text(
         "\f".join(
             "\n".join(
                 box.text
-                for box in layout(slide, i, ctx["facts_sha"], f"⟦F:{date}⟧{as_of}⟦/F⟧")
-                if not box.image
+                for box in layout(slide, i, ctx["facts_sha"], wrap(date, as_of), store, check=True)
+                if box.text
             )
             for i, slide in enumerate(checked, 1)
         ),
@@ -311,6 +721,7 @@ def build() -> dict[str, object]:
         newline="\n",
     )
     pptx, pdf = out / "deck.pptx", out / "deck.pdf"
+    qa_pdf, qa_proof = out / "qa_cheat_sheet.pdf", out / "qa_cheat_sheet.numbers.txt"
     write_pptx(layouts, slides, palette, pptx)
     if pdf.exists():
         pdf.unlink()
@@ -368,8 +779,16 @@ def build() -> dict[str, object]:
             else:
                 for index, section in enumerate(page.locator("section").all(), 1):
                     section.screenshot(path=thumbs / f"slide-{index:02}.png")
+            page.set_content(cheat_sheet(store, ctx["facts_sha"], check=False))
+            page.pdf(path=str(qa_pdf), prefer_css_page_size=True, print_background=True)
+            page.set_content(cheat_sheet(store, ctx["facts_sha"], check=True))
+            qa_proof.write_text(page.locator("body").inner_text(), encoding="utf-8", newline="\n")
     result = numcheck.scan_path(pdf, store=store, evidence=evidence)
+    qa_result = numcheck.scan_path(qa_pdf, store=store, evidence=qa_proof)
     pages = len(PdfReader(pdf).pages)
+    qa_pages = len(PdfReader(qa_pdf).pages)
+    if qa_pages != 1:
+        flags.append(f"Q&A sheet overflow: expected one page, found {qa_pages}")
     report = {
         "export": path,
         "export_fallbacks": export_errors,
@@ -377,10 +796,11 @@ def build() -> dict[str, object]:
         "slides": len(slides),
         "main_seconds": sum(slide.seconds for slide in slides),
         "pdf_pages": pages,
+        "qa_sheet_pages": qa_pages,
         "thumbnails": len(list(thumbs.glob("slide-*.png"))),
         "overflow": flags,
-        "number_violations": [str(v) for v in result.violations],
-        "number_errors": result.sentinel_errors,
+        "number_violations": [str(v) for v in result.violations + qa_result.violations],
+        "number_errors": result.sentinel_errors + qa_result.sentinel_errors,
     }
     (out / "checks.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report

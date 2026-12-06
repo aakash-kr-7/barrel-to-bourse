@@ -1,154 +1,130 @@
 {%- set B = "q5.beta.daily.n500_tri.usdinr_two_factor" -%}
-{%- set OIL = "q5.beta.daily.n500_tri.brent_usd_two_factor" -%}
 {%- set H = "decision.holdout." -%}
 {%- set E = "ai.events." -%}
 # Speaker notes
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
-A script to rehearse at about one hundred and thirty words a minute. Each section gives
-the slide, its clock window and what I say. Numbers are read as shown on the slide.
-Slide titles and figures are in `slides/SLIDE_SPEC.md`.
+Use the elapsed clock in Presenter View. Advance at the end of each interval. Give
+the audience time to read the chart labels and pause at the highlighted cues. Switch
+back from the dashboard by 6:00. The Q&A sheet and appendix are outside the main talk.
 
 ## 1. Headline and action (0:00–1:00)
 
-The committee asked one question: when crude oil or the rupee moves sharply, should we
-do something about our Indian equity book?
+Should a sharp move in crude oil or the rupee change our equity allocation?
+Keep the allocation and monitor the rupee.
 
 For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same trading
-date with Brent in dollars held fixed. That is a descriptive association across
-{{ nobs(B) }} trading days. The {{ ci(B) }} is conditional on the fitted model.
-Crude's correlation changes sign across groups of days defined by Brent and VIX returns.
+date with Brent in dollars held fixed. The estimate covers {{ nobs(B) }} trading days.
+[Point to the interval.] The range is {{ ci(B) }}, conditional on the fitted model.
+This describes how the two markets moved together.
 
-Monitor rupee stress. Keep the equity allocation in place. All three decision tests
-fell short of the thresholds we set before looking at the unseen data.
+I’ll compare time horizons, then show whether the association supports a trade.
 
-## 2. Three clocks (1:00–2:00)
+## 2. Three clocks (1:00–1:55)
 
-Before any finding, one fact about time. These markets do not close together. FBIL sets
-the rupee reference rate near midday in Mumbai. NSE closes at 15:30. Brent is assessed
-at the London close, after our market has shut.
+RBI and FBIL set the rupee benchmark near midday. NSE closes at 15:30. Brent’s
+spot assessment comes later in Europe. Each date covers different information windows.
 
-So a same-date return is not a same-moment return. And crude seems to lead Indian
-equities by a day: the lag +1 correlation is
-{{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}. That pattern is consistent with the
-clocks: Brent's day ends after ours. It does not tell us which market moved first.
+Comparing a Brent date with the next equity date gives
+{{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}. The larger Brent correlations
+put equities about three trading weeks earlier in the aligned data.
 
-I do not claim it as a signal. I have no timestamped evidence that the public Brent price
-was out before the next NSE open, so nothing here is a trade at the open.
+[Point to the release caveat.] Without the public Brent release time, the next
+Indian open is a timing scenario.
 
-## 3. Q5 Crude in rupees vs dollars (2:00–3:00)
+## 3. Crude in rupees vs dollars (1:55–3:00)
 
-In the same-day model with both the rupee and Brent in dollars, the descriptive slope for
-Brent is {{ f(OIL) }} ({{ ci(OIL) }}). Because the interval includes zero, a small
-association in either direction remains possible. The rupee's descriptive slope is
-{{ f(B) }} ({{ ci(B) }}). Both estimates use {{ nobs(B) }} trading days.
+Both daily slopes hold the other factor fixed. The rupee association is negative.
+Brent's range includes zero.
 
-On its own, the rupee explains {{ f("q5.r2.daily.n500_tri.usdinr_only") }} of daily
-Nifty 500 variance. Crude in dollars explains {{ f("q5.r2.daily.n500_tri.brent_usd_only") }}.
+Why split the factors? Pricing Brent in rupees adds their log returns with equal
+weight. In the model, the rupee and Brent slopes point in opposite directions.
 
-You might ask: why not price crude in rupees, which is what an Indian importer pays?
-Because that adds the two legs with equal weight, and they point in opposite
-directions. On its own, Brent in rupees explains
-{{ f("q5.r2.daily.n500_tri.brent_inr_only") }}.
+[Point to the monthly check.] At a monthly horizon, Brent has a small positive
+estimate even with the rupee in the model. That descriptive result is outside the
+trading tests.
 
-And if the rupee is just global risk-off in disguise: adding the VIX shrinks the rupee
-slope, but its interval still excludes zero.
+## 4. Crude co-movement across horizons and stress (3:00–3:55)
 
-## 4. Finding two: crude depends on the shock (3:00–3:55)
+The chart compares Brent in dollars with Nifty 500 total returns. [Point across
+the horizons.] Daily co-movement is small. The monthly estimate rises, but its
+interval includes zero. The fiscal-year estimate uses only ten years, and the
+calendar-year result is weaker. Neither annual view supports changing the allocation.
 
-Crude's correlation with the Nifty 500 changes sign between two groups of days. When
-Brent and the US VIX moved in opposite directions, the correlation was
-{{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}, over
-{{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }} days. When they moved in the same
-direction, it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}, over
-{{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }} days. The pooled result masks that
-difference. The pre-registered test H3 supported this finding.
+Crude’s daily association changes sign depending on whether Brent and the US VIX
+moved together or in opposite directions. Those groups use the US close.
 
-The VIX closes in New York, after our market. The groups describe past days using
-the observed signs of the returns.
+## 5. Broad market and large caps (3:55–4:35)
 
-The rupee link held its sign in every regime and was stronger on high-volatility days.
+Does the broader market react differently from large caps? We estimated both
+sensitivities on common dates. The rupee slope difference is
+{{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}. Both ranges cross zero. Modest
+differences are possible, and the recommendation applies to the equity book.
 
-## 5. Finding three: broad market and large caps (3:55–4:35)
+[Point to the zero reference and pause.]
 
-Third, does the broad market behave differently from large caps? We found no difference.
-The difference in rupee slope between the Nifty 500 and the Nifty 50 is
-{{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}, and its interval includes zero.
+## 6. Live dashboard (4:35–6:00)
 
-That is not proof they are the same, but this is not a mid-cap story.
+[Open the local HTML if it is already loaded. Otherwise stay on these cards.] Here’s
+where the committee can check the evidence after the meeting.
 
-## 6. Live dashboard (4:35–6:05)
+**At 4:45, open Answer and recommendation.** The opening makes the measure, interval
+and action visible together. The currency legend stays at the top.
 
-Let me show you where all of this lives. The dashboard is one file; it opens offline,
-and every number on it is tied to the same checked registry as this talk.
+**At 5:10, open Q5 Crude in rupees vs dollars.** Show the model comparison. The
+period and frequency controls let you explore different scopes. The dashboard labels
+the changed results and Reset restores the signed-off view.
 
-**Click one.** Start on Dashboard. Open **Answer and recommendation** and point to
-the estimate, interval and action. The full FX definition stays in the header.
+**At 5:35, open Decision tests.** Show the trading thresholds and point to Monitoring
+playbook in the rail. The risk team checks the fixing and the committee owns the call.
 
-**Click two.** Open **Q5 Crude in rupees vs dollars**. Show the model comparison and
-the intervals for Brent in dollars and the rupee.
+[Return to the slides by 6:00. If the file takes too long, use these same checkpoints
+on the slide.]
 
-**Click three.** Open **Decision tests (unseen 2024–26)**. Compare each outcome with its
-threshold. **Monitoring playbook** shows what the risk team checks after the fixing.
+## 7. Decision tests on unseen data (6:00–7:05)
 
-If you change the period or frequency, the dashboard recomputes in the browser and labels
-the view as exploratory; one click returns to the signed-off view.
+We set the rules before running the tests on the unseen 2024–26 sample.
 
-**Fallback.** If the file does not open, I go straight to three screenshots in the same
-order, headline, model comparison and decisions, and say the same lines.
+[Point to each threshold line.] After a large crude move in rupees, the next-week risk
+difference was {{ f(H ~ "shock_rd.n500.primary") }}. Its wide range comes from
+{{ f(H ~ "shock_episodes.n500.primary") }} episodes and misses the pre-set minimum.
 
-## 7. Decision tests on unseen data (6:05–7:15)
+Switching a hedge on in rupee stress gave worse tail losses than a static hedge sized
+to match its average hedge position on the development data. The forecast test also
+fell short: it added no measurable skill over recent volatility.
 
-Description is not a decision. So before reading any data from 2024 on, we wrote down
-three tests, with thresholds, and froze them with a hash.
+All three missed their threshold. The tests were imprecise enough that fresh
+evidence could change the recommendation.
 
-First, after a large crude move in rupees, was the next week riskier? The loss risk
-changed by {{ f(H ~ "shock_rd.n500.primary") }}, with a wide interval, over
-{{ f(H ~ "shock_episodes.n500.primary") }} episodes. The gate says no action.
+## 8. How AI was used and checked (7:05–8:05)
 
-Second, does switching on a hedge in rupee stress help? It did worse than a static hedge
-matched to the conditioned hedge's average development notional.
+AI proposed {{ f(E ~ "proposed") }} events. I used a workflow that checked their dates,
+sources and market relevance. {{ f(E ~ "accepted") }} passed verification and
+{{ f(E ~ "displayed") }} appear on the timeline as events coincident with moves.
 
-Third, can a model forecast next-week losses? Not beyond recent volatility.
+[Point to the three checks.] One real inauguration had no specific market link and
+was excluded. The reference list exposed a fuel-duty event the proposal missed.
+A second reviewer opened genuine links that had failed at first. The error log
+records those distinctions.
 
-All three failed. With few episodes the power was low, about
-{{ f("decision.dev.power_at_min_rd.n500.primary") }}, so the honest reading is: the
-evidence bar was not met.
+For the commentary the draft carried fact tokens; code supplied the numbers from
+the checked registry. Independent replication checked the decision outputs.
 
-## 8. How AI was used, and checked (7:15–8:15)
+## 9. Limits for the committee (8:05–9:00)
 
-I set the question, the rules and every gate decision. I used AI tools for most of
-the drafting, coding and checking, and I want to be precise about how.
+Global risk can affect both the rupee and stocks. The shock test had few episodes.
+The RBI rate decision came after our data ended.
 
-AI proposed market events for the timeline:
-{{ f(E ~ "proposed") }} claims, {{ f(E ~ "accepted") }} confirmed against primary sources,
-{{ f(E ~ "displayed") }} shown, and only as coinciding with moves.
+[Point to the two portfolios.] The domestic test used the price index as a proxy
+for futures and left out basis, carry and margin. A currency hedge for an overseas
+investor would need a separate test.
 
-AI drafted the committee commentary, but it could only write placeholders for numbers.
-Code checked the draft five ways. Every edit after that is recorded line by line and
-passed the same checks again. I read those edits myself before this talk.
+A fresh, registered test could change the recommendation.
 
-And no model checked its own work: each model family audited the other's. The checks
-caught real errors, logged in the AI usage note. No AI wrote a number you see.
+## 10. Recap and action (9:00–9:30)
 
-## 9. When not to trust this (8:15–9:10)
-
-Where does this break? It is an association; global risk-off may move the rupee and
-equities together. The unseen period had few shock episodes. And the RBI raised rates on
-4 December 2026, after my data end, so I cannot tell you how this behaves under the new
-stance.
-
-If the committee runs a domestic rupee book, treat the rupee as a signal. Our hedge test
-used a price-index proxy for Nifty futures, with no basis, carry or margin, so it is not
-an executable trade plan. A foreign investor has a real currency exposure, so a
-currency hedge is a separate decision, which I did not test.
-
-What would change my mind is a new, registered test on fresh data that clears the gate.
-
-## 10. Recap and action (9:10–9:40)
-
-Monitor rupee stress. Keep the equity allocation in place. The risk team checks after
-the FBIL fixing. On 27 November the rupee signal was off and Brent was pending.
-Once the 25 November Brent print arrived, the crude signal was on. The committee
-reviews exposure at its next meeting. Thank you. I am happy to take questions.
+Keep the allocation. Risk checks after the FBIL fixing. Review at the next meeting
+if the 20-session USD/INR return reaches {{ f("protocol.stress_fx20.daily.usdinr.q90") }}%
+or Brent in rupees rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% in any of
+the last five sessions. Thank you.

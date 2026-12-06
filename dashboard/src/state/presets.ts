@@ -59,7 +59,7 @@ export const PRESETS: readonly Preset[] = [
     label: "Holdout 2024–26",
     start: "2024-01-01",
     end: "cutoff",
-    anchor: { date: "2024-01-01", what: "first holdout date", ref: "D-014" },
+    anchor: { date: "2024-01-01", what: "start of the decision-test period", ref: "D-014" },
   },
 ] as const;
 

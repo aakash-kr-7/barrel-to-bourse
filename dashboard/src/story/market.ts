@@ -1,9 +1,10 @@
 import { chartData, el, fact, factPart, table } from "../components/dom";
-import { choose, crudeLabels, frequencyLabels } from "../components/filters";
+import { frequencyLabels } from "../components/filters";
 import { chartValue } from "../format/chart";
 import type { Facts } from "../format/facts";
-import { defaultFilters, EXPLORE_LABEL } from "../state/mode";
-import { createSelection, factors, FX_LABEL, seriesLabels, seriesOrder } from "../state/selection";
+import { EXPLORE_LABEL } from "../state/mode";
+import type { Context } from "../sections/context";
+import { factors, FX_LABEL, seriesLabels, seriesOrder } from "../state/selection";
 import type { DataBundle, LevelColumn, PairId } from "../types/contract";
 
 export function svg<K extends keyof SVGElementTagNameMap>(
@@ -138,199 +139,106 @@ export function snapshot(data: DataBundle, facts: Facts) {
   );
 }
 
-const frequencies = ["daily", "weekly", "monthly", "annual_fy"] as const;
 const heatLabels = { ...seriesLabels, brent_usd: "Oil USD", brent_inr: "Oil INR" };
 const balance = (value: number) => (value < 0 ? "var(--bad)" : "var(--s-n50)");
 
-export function frequencyTile(data: DataBundle, facts: Facts) {
+export function frequencyTile(context: Context) {
+  const { data, facts, filters, explore } = context;
+  const { freq, start, end } = filters;
   const meta = data["meta.json"];
-  const baseline = defaultFilters(meta.analysis_start, meta.analytical_cutoff);
+  const custom = start !== meta.analysis_start || end !== meta.analytical_cutoff;
   const results = data["results/q1_corr.json"].frequencies;
-  const panel = el("div", "pv-stack");
   const output = el("div", "pv-stack");
   const readout = el("p", "pv-heat-note", "Select a cell for its confidence interval and sample.");
   readout.setAttribute("aria-live", "polite");
-  const frequency = choose("pv-frequency", "Return frequency", frequencies, frequencyLabels, "daily", draw);
-  const unit = choose(
-    "pv-crude",
-    "Crude currency",
-    ["both", "usd", "inr"] as const,
-    crudeLabels,
-    "both",
-    draw,
-  );
-  const dates = (label: string, value: string) => {
-    const input = el("input");
-    input.type = "date";
-    input.min = baseline.start;
-    input.max = baseline.end;
-    input.value = value;
-    input.addEventListener("change", draw);
-    return { input, label: el("label", "control", label, input) };
-  };
-  const start = dates("From", baseline.start);
-  const end = dates("To", baseline.end);
-  const reset = el("button", "pv-reset", "Reset dates");
-  reset.type = "button";
-  reset.addEventListener("click", () => {
-    start.input.value = baseline.start;
-    end.input.value = baseline.end;
-    draw();
-  });
-  panel.append(
-    el(
-      "div",
-      "pv-controls",
-      frequency.label,
-      unit.label,
-      el(
-        "details",
-        "pv-date-filter",
-        el("summary", "", "Date range"),
-        el("div", "pv-controls", start.label, end.label, reset),
-      ),
-    ),
+  const panel = el(
+    "div",
+    "pv-stack",
+    el("p", "pv-muted", frequencyLabels[freq] + " returns. This matrix follows the Evidence filters."),
     readout,
     output,
     publishers(),
   );
-
-  function draw() {
-    const freq = frequency.input.value as (typeof frequencies)[number];
-    const crude = unit.input.value as keyof typeof crudeLabels;
-    const range = { start: start.input.value, end: end.input.value };
-    const custom = range.start !== baseline.start || range.end !== baseline.end;
-    readout.hidden = false;
-    const invalid =
-      !start.input.validity.valid ||
-      !end.input.validity.valid ||
-      !range.start ||
-      !range.end ||
-      range.start > range.end;
-    if (invalid || (custom && freq === "annual_fy")) {
-      output.replaceChildren(
-        el(
-          "p",
-          "",
-          invalid ? "Choose a valid date range." : "Use the full date range for financial-year results.",
-        ),
-      );
-      readout.hidden = true;
-      return;
-    }
-    readout.textContent = "Select a cell for its confidence interval and sample.";
-    const filters = { ...baseline, ...range, freq, crude };
-    const selection = custom ? createSelection(data, filters) : null;
-    const active = factors(filters);
-    const shown = seriesOrder.filter((id) => id === "n50" || id === "n500" || active.includes(id));
-    const registered = results[freq];
-    const cells = shown.map((y) => [
-      heatLabels[y],
-      ...shown.map((x) => {
-        if (x === y) return "—";
-        const [a, b] = seriesOrder.indexOf(x) < seriesOrder.indexOf(y) ? [x, y] : [y, x];
-        const record = registered.cells.find((cell) => cell.x === a && cell.y === b);
-        const derived = selection?.corr((a + "__" + b) as PairId).pearson;
-        const value = selection ? (derived?.kind === "ok" ? derived.r : null) : record?.r;
-        if (value == null) return "—";
-        const cell = el(
-          "button",
-          "pv-heat-cell",
-          selection
-            ? chartData(el("span", "", chartValue("correlation", value)), "returns_daily.json#columns", true)
-            : fact(facts, record?.fact_id),
-        );
-        cell.type = "button";
-        cell.setAttribute("aria-label", heatLabels[x] + " and " + heatLabels[y] + ": " + cell.textContent);
-        cell.style.setProperty(
-          "--fill",
-          "color-mix(in srgb, " +
-            balance(value) +
-            " " +
-            Math.round(Math.abs(value) * 42) +
-            "%, var(--surface))",
-        );
-        cell.addEventListener("click", () => {
-          readout.replaceChildren(el("strong", "", heatLabels[x] + " and " + heatLabels[y]), " · ");
-          if (derived?.kind === "ok") {
-            const ci = derived.ci;
-            readout.append(
-              chartData(
-                el(
-                  "span",
-                  "",
-                  ci
-                    ? chartValue("correlation", ci.lo) +
-                        " to " +
-                        chartValue("correlation", ci.hi) +
-                        " · n = " +
-                        derived.n
-                    : "Interval unavailable · n = " + derived.n,
-                ),
-                "returns_daily.json#columns",
-                true,
-              ),
-            );
-          } else if (record?.fact_id) {
-            readout.append(
-              interval(facts, record.fact_id) ?? "Interval unavailable",
-              " · n = ",
-              factPart(facts, record.fact_id, "n"),
-            );
-          }
-        });
-        return cell;
-      }),
-    ]);
-    const heat = table("Return correlation heatmap", ["Pair", ...shown.map((id) => heatLabels[id])], cells);
-    heat.classList.add("pv-heat");
-    const heatScroll = el("div", "table-scroll pv-heat-scroll", heat);
-    heatScroll.setAttribute("aria-label", "Return correlation heatmap, scrolls sideways when needed");
-    output.replaceChildren(
-      custom
-        ? el("p", "pv-explore", EXPLORE_LABEL)
-        : el("p", "pv-muted", "Full sample · blue moves together · red moves in opposite directions"),
-      heatScroll,
-    );
-    if (freq === "annual_fy")
-      output.append(
-        el(
-          "p",
-          "pv-muted",
-          registered.caveat ?? "n = 10 years; |r| must exceed 0.63 to be significant at 5%",
-        ),
-      );
-    if (!custom) {
-      const comparison = table(
-        "Nifty 500 across frequencies",
-        ["With Nifty 500", ...frequencies.map((f) => frequencyLabels[f])],
-        active.map((x) => [
-          heatLabels[x],
-          ...frequencies.map((f) =>
-            estimateDisclosure(
-              facts,
-              results[f].cells.find((cell) => cell.x === x && cell.y === "n500")?.fact_id ?? null,
-            ),
-          ),
-        ]),
-      );
-      comparison.classList.add("pv-frequency-comparison");
-      const comparisonScroll = el("div", "table-scroll pv-heat-scroll", comparison);
-      comparisonScroll.setAttribute(
-        "aria-label",
-        "Nifty 500 across frequencies, scrolls sideways when needed",
-      );
-      output.append(comparisonScroll);
-      if (freq !== "annual_fy")
-        output.append(
-          el(
-            "p",
-            "pv-muted",
-            results.annual_fy.caveat ?? "n = 10 years; |r| must exceed 0.63 to be significant at 5%",
-          ),
-        );
-    }
+  if (custom && freq === "annual_fy") {
+    output.append(el("p", "", "Use the full date range for financial-year results."));
+    readout.hidden = true;
+    return panel;
   }
-  draw();
+  const selection = explore && freq !== "annual_fy" ? context.selection : null;
+  const active = factors(filters);
+  const shown = seriesOrder.filter((id) => id === "n50" || id === "n500" || active.includes(id));
+  const registered = results[freq];
+  const cells = shown.map((y) => [
+    heatLabels[y],
+    ...shown.map((x) => {
+      if (x === y) return "—";
+      const [a, b] = seriesOrder.indexOf(x) < seriesOrder.indexOf(y) ? [x, y] : [y, x];
+      const record = registered.cells.find((cell) => cell.x === a && cell.y === b);
+      const derived = selection?.corr((a + "__" + b) as PairId).pearson;
+      const value = selection ? (derived?.kind === "ok" ? derived.r : null) : record?.r;
+      if (value == null) return "—";
+      const cell = el(
+        "button",
+        "pv-heat-cell",
+        selection
+          ? chartData(el("span", "", chartValue("correlation", value)), "returns_daily.json#columns", true)
+          : fact(facts, record?.fact_id),
+      );
+      cell.type = "button";
+      cell.setAttribute("aria-label", heatLabels[x] + " and " + heatLabels[y] + ": " + cell.textContent);
+      cell.style.setProperty(
+        "--fill",
+        "color-mix(in srgb, " +
+          balance(value) +
+          " " +
+          Math.round(Math.abs(value) * 42) +
+          "%, var(--surface))",
+      );
+      cell.addEventListener("click", () => {
+        readout.replaceChildren(el("strong", "", heatLabels[x] + " and " + heatLabels[y]), " · ");
+        if (derived?.kind === "ok") {
+          const ci = derived.ci;
+          readout.append(
+            chartData(
+              el(
+                "span",
+                "",
+                ci
+                  ? chartValue("correlation", ci.lo) +
+                      " to " +
+                      chartValue("correlation", ci.hi) +
+                      " · n = " +
+                      derived.n
+                  : "Interval unavailable · n = " + derived.n,
+              ),
+              "returns_daily.json#columns",
+              true,
+            ),
+          );
+        } else if (record?.fact_id) {
+          readout.append(
+            interval(facts, record.fact_id) ?? "Interval unavailable",
+            " · n = ",
+            factPart(facts, record.fact_id, "n"),
+          );
+        }
+      });
+      return cell;
+    }),
+  ]);
+  const heat = table("Return correlation heatmap", ["Pair", ...shown.map((id) => heatLabels[id])], cells);
+  heat.classList.add("pv-heat");
+  const heatScroll = el("div", "table-scroll pv-heat-scroll", heat);
+  heatScroll.setAttribute("aria-label", "Return correlation heatmap, scrolls sideways when needed");
+  output.replaceChildren(
+    selection
+      ? el("p", "pv-explore", EXPLORE_LABEL)
+      : el("p", "pv-muted", "Full sample · blue moves together · red moves in opposite directions"),
+    heatScroll,
+  );
+  if (freq === "annual_fy")
+    output.append(
+      el("p", "pv-muted", registered.caveat ?? "n = 10 years; |r| must exceed 0.63 to be significant at 5%"),
+    );
   return panel;
 }

@@ -43,6 +43,23 @@ All seven gates pass on this build. The gate run caught two copy slips, both fix
 rolling page had lost its required event-pin sentence, and its subtitle used window
 lengths in a form the number check does not accept.
 
+## Evaluator review update
+
+The overview now follows Answer, Evidence and Act. Detailed analysis holds the full
+monitoring playbook, data verification and model evidence. The filter bar shares one
+selection across both views. It stays visible during desktop scrolling and flows with
+the page on phones [D-143, D-148].
+
+The rolling charts use a calendar time scale. The overview identifies events in a short
+key, and the timing exhibit compares the same date with the next trading date. The
+horizon exhibit shows uncertainty alongside the Brent correlations. The monthly
+two-factor result appears with its descriptive scope in Detailed analysis [D-147].
+The question box retrieves selected answers from the checked briefing bank offline.
+
+The release recheck covers keyboard filter navigation and reset, focus visibility,
+desktop and phone layouts, signed-off and Explore modes, chart and text accessibility,
+offline opening, and the printed view.
+
 ## Automated gates on the final build
 
 `uv run python dashboard/scripts/qa_all.py`, run on the rebuilt dashboard after every fix
@@ -112,7 +129,7 @@ scrollable tables as not reachable by keyboard.
   the index filter is the Nifty 500 alone, and the default filter is both indices.
 - In the heatmap the Brent (INR) row and column read "–" when the crude unit is USD; the
   crude-unit control switches them on.
-- The print view runs to about thirty A4 pages; long tables continue across pages with
+- The full print view includes every detailed section; long tables continue across pages with
   their header rows repeated by the browser. Printing from the browser menu lays charts
   out at the window's width; a window about as wide as the printed page gives the best
   result.

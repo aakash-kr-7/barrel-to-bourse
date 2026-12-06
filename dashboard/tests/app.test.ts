@@ -65,7 +65,7 @@ test("mode and hash reset while the headline and commentary remain frozen", asyn
     },
   );
   const host = document.body.appendChild(document.createElement("div"));
-  const fn = mountApp(host, fixture());
+  const fn = mountApp(host, fixture(), "#headline");
   fn.prepare();
   const headline = fn.headlineText();
   const commentary = document.querySelector("#commentary");
@@ -192,7 +192,7 @@ test("story view switches on and off and shows only registered fact text", async
   );
   vi.stubGlobal("scrollTo", () => {});
   const data = fixture();
-  mountApp(document.body, data);
+  const app = mountApp(document.body, data);
   const [present, detailed] = [...document.querySelectorAll<HTMLButtonElement>(".view-switch button")];
   expect(present!.textContent).toBe("Dashboard");
   expect(present!.getAttribute("aria-pressed")).toBe("true");
@@ -201,6 +201,13 @@ test("story view switches on and off and shows only registered fact text", async
   expect(view.hidden).toBe(false);
   expect(document.documentElement.dataset.view).toBe("story");
   expect(location.hash).toBe("#dashboard");
+  const question = document.querySelector<HTMLInputElement>("#reviewer-question")!;
+  question.value = "Which AI mistakes were caught?";
+  question.form!.requestSubmit();
+  expect(view.querySelector(".question-box__answer")?.textContent).toContain("What did AI get wrong?");
+  question.value = "cats and kittens";
+  question.form!.requestSubmit();
+  expect(view.querySelector(".question-box__answer")?.textContent).toContain("No close match");
   const { Facts, formatCI, readingDisplay } = await import("../src/format/facts");
   const facts = new Facts(data["facts.json"]);
   const spans = [...view.querySelectorAll<HTMLElement>("[data-fact-id]")];
@@ -217,7 +224,12 @@ test("story view switches on and off and shows only registered fact text", async
           : readingDisplay(facts.display(id));
     expect(shown, id).toBe(expected);
   }
+  const monthly = document.querySelector<HTMLButtonElement>('#frequency [data-value="monthly"]')!;
+  monthly.click();
+  expect(app.mode()).toBe("explore");
+  expect(location.hash).toContain("&v=dashboard");
   detailed!.click();
   expect(view.hidden).toBe(true);
   expect(document.documentElement.dataset.view).toBe("detailed");
+  expect(monthly.getAttribute("aria-checked")).toBe("true");
 });

@@ -78,7 +78,7 @@ function pending(root: HTMLElement, title: string, message: string | null): void
       "article",
       "result-table",
       el("h3", "", title),
-      el("p", "source", message ?? "Pending: this test is produced after the holdout run."),
+      el("p", "source", message ?? "This test on unseen dates is pending."),
     ),
   );
 }
@@ -88,7 +88,7 @@ export function renderDecisions(context: Context): HTMLElement {
   const view = section(
     "decisions",
     "Decision tests",
-    "Would the three rules set before the 2024–26 holdout have helped?",
+    "Would the three rules set before testing on unseen dates in 2024–26 have helped?",
     "Each test shows the result against its baseline and the threshold for acting.",
   );
   const exhibit = el("div", "detail-exhibit shock-exhibit", fixedNote(explore));
@@ -349,7 +349,7 @@ export function renderDecisions(context: Context): HTMLElement {
         colour: token("accent"),
       })),
       "pp_difference",
-      "Difference (pp)",
+      "Difference (percentage points)",
     );
     if (hedge.paths.dates.length) {
       curves(
@@ -500,9 +500,9 @@ export function renderDecisions(context: Context): HTMLElement {
         "p",
         "",
         model.verdict.value === "no_incremental_skill"
-          ? "No incremental skill on the holdout."
+          ? "Adding the oil and currency measures did not improve the forecast on unseen dates."
           : model.verdict.value === "skill"
-            ? "The decision rule found incremental skill on the holdout."
+            ? "The decision rule found an improvement on unseen dates."
             : "Verdict pending.",
       ),
     );
@@ -578,7 +578,7 @@ export function renderDecisions(context: Context): HTMLElement {
       el(
         "p",
         "source",
-        "Selected by a rule fixed before the holdout: the holdout episode with the largest trigger.",
+        "The rule selected the episode with the largest trigger in the test on unseen dates.",
       ),
     );
   }

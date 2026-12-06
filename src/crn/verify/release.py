@@ -107,6 +107,7 @@ def reader_texts(root: Path) -> list[Path]:
     files += [
         root / "brief" / "out" / "brief.numbers.txt",
         root / "slides" / "out" / "deck.numbers.txt",
+        root / "slides" / "out" / "qa_cheat_sheet.numbers.txt",
         root / "build" / "qa" / "dashboard" / "dom_text.md",
     ]
     return files
@@ -120,13 +121,19 @@ def check_code_hash(root: Path) -> list[str]:
 
 
 def check_pdfs(root: Path) -> list[str]:
-    """Number-check the brief and deck PDFs against their extracted text evidence."""
+    """Check the release PDFs against their number evidence and handout page limits."""
+    from pypdf import PdfReader
+
     from crn.facts import FactStore
     from crn.verify import numcheck
 
     store = FactStore.load(root / "build" / "facts" / "facts.json")
     problems: list[str] = []
-    for pdf in (root / "brief" / "out" / "brief.pdf", root / "slides" / "out" / "deck.pdf"):
+    handouts = (
+        root / "brief" / "out" / "brief.pdf",
+        root / "slides" / "out" / "qa_cheat_sheet.pdf",
+    )
+    for pdf in (*handouts, root / "slides" / "out" / "deck.pdf"):
         evidence = pdf.with_name(pdf.stem + ".numbers.txt")
         if not pdf.is_file() or not evidence.is_file():
             problems.append(f"{pdf.relative_to(root).as_posix()}: PDF or its text evidence missing")
@@ -134,11 +141,8 @@ def check_pdfs(root: Path) -> list[str]:
         res = numcheck.scan_path(pdf, store=store, evidence=evidence)
         problems += [f"{pdf.name}: {v}" for v in res.violations]
         problems += [f"{pdf.name}: {e}" for e in res.sentinel_errors]
-    from pypdf import PdfReader
-
-    brief = root / "brief" / "out" / "brief.pdf"
-    if brief.is_file() and len(PdfReader(str(brief)).pages) != 1:
-        problems.append("brief.pdf is not exactly one A4 page")
+        if pdf in handouts and len(PdfReader(str(pdf)).pages) != 1:
+            problems.append(f"{pdf.name} is not exactly one page")
     return problems
 
 
@@ -279,7 +283,7 @@ def check_package(root: Path) -> list[str]:
 
 
 def check_sha_consistency(root: Path) -> list[str]:
-    """One facts hash everywhere: lock, dashboard meta and build, brief, deck, commentary."""
+    """One facts hash across the signed-off dashboard, handouts, deck and commentary."""
     lock = json.loads(_text(root / "build" / "facts" / "facts.lock.json"))["sha256"]
     problems = []
     meta = json.loads(_text(root / "build" / "dashboard_data" / "meta.json"))
@@ -291,6 +295,7 @@ def check_sha_consistency(root: Path) -> list[str]:
     surfaces = {
         "brief footer": root / "brief" / "out" / "brief.numbers.txt",
         "deck footer": root / "slides" / "out" / "deck.numbers.txt",
+        "Q&A sheet footer": root / "slides" / "out" / "qa_cheat_sheet.numbers.txt",
         "commentary": root / "docs" / "rendered" / "commentary.md",
     }
     for label, path in surfaces.items():

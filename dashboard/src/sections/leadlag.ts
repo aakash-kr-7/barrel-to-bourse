@@ -23,7 +23,7 @@ export function renderLeadLag(context: Context): HTMLElement {
     "leadlag",
     "Does crude or the rupee move first, or only at the same time?",
     `At lag 0, the returns share a date. Positive lags put crude or the currency first and negative lags put the Nifty first. Lags are measured in ${lagUnit}.`,
-    "Compare each bar with the shaded band for all lags. See the overnight and intraday estimates for a closer look at the timing.",
+    "Compare each bar with the shaded reference band for all lags tested together (the family-wise band). Open Go deeper for the overnight and intraday estimates.",
   );
   chartData(view.node.querySelector<HTMLElement>(".subtitle")!, "results/q3_leadlag.json#curves");
   const output = el("div");
@@ -111,7 +111,7 @@ export function renderLeadLag(context: Context): HTMLElement {
               xAxis: {
                 type: "category",
                 data: lags.map((row) => chartValue("lag", row.k)),
-                axisLabel: { hideOverlap: true },
+                axisLabel: { hideOverlap: true, interval: (index: number) => lags[index]!.k % 5 === 0 },
               },
               yAxis: {
                 type: "value",
@@ -156,15 +156,14 @@ export function renderLeadLag(context: Context): HTMLElement {
                         borderColor: token(highlight ? "ink" : "ink-2"),
                         borderRadius: (row.rho ?? 0) < 0 ? [0, 0, 4, 4] : [4, 4, 0, 0],
                       },
-                      label:
-                        outside || highlight
-                          ? {
-                              show: true,
-                              formatter: (highlight ? chartValue("lag", row.k) : "") + (outside ? "*" : ""),
-                              color: token("ink"),
-                              position: (row.rho ?? 0) < 0 ? "bottom" : "top",
-                            }
-                          : undefined,
+                      label: outside
+                        ? {
+                            show: true,
+                            formatter: "*",
+                            color: token("ink"),
+                            position: (row.rho ?? 0) < 0 ? "bottom" : "top",
+                          }
+                        : undefined,
                     };
                   }),
                   markLine: { ...zero(), data: [{ yAxis: 0 }] },
@@ -239,7 +238,7 @@ export function renderLeadLag(context: Context): HTMLElement {
           el(
             "p",
             "lag-interpretation",
-            "The Brent bars at k = −14 and k = −15 fall outside the band. They compare earlier Nifty returns with later Brent returns, so these are equity-first observations.",
+            "The marked Brent comparisons put equities first by about three trading weeks. They are historical associations.",
           ),
           path,
         ),
@@ -270,7 +269,7 @@ export function renderLeadLag(context: Context): HTMLElement {
         "p",
         "source",
         explore
-          ? "Family-wise band shown only for the full sample."
+          ? "The reference band for all lags is available for the full sample."
           : "Dotted lines: single-lag band, for reference only.",
       ),
     );
@@ -280,7 +279,7 @@ export function renderLeadLag(context: Context): HTMLElement {
           el(
             "p",
             "source",
-            "Shaded area: family-wise 95% band, all lags tested together. Bars marked * fall outside it.",
+            "Shading shows the 95% reference band when all lags are tested together. Stars mark bars outside it.",
           ),
           path,
         ),
@@ -306,7 +305,7 @@ export function renderLeadLag(context: Context): HTMLElement {
         source(context, tzPath, true).replace(/\.$/, "") +
         ". Overnight = previous close to today's open; intraday = open to close.",
       ...(rows.length ? { options: whiskerOptions(whiskers, "Beta", "beta") } : { message: UNAVAILABLE }),
-      headers: ["Factor and timing", "Beta", "HAC interval", "Observations"],
+      headers: ["Factor and timing", "Sensitivity", "Confidence interval", "Observations"],
       rows: () =>
         rows.map((row, i) => [
           whiskers[i]!.label,

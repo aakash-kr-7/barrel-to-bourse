@@ -1031,6 +1031,7 @@ input[type="date"] {
 /* D-136: the same persistent definition serves both on-screen views. */
 .fx-legend {
   margin: 0;
+  max-width: none;
   padding: 5px var(--shell-pad, 20px);
   border-top: 1px solid var(--hairline);
   color: var(--ink-2);

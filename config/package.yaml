@@ -16,6 +16,7 @@ include:
   - START_HERE.md
   - README.md
   - LICENSING.md
+  - reproduce_headline.py
   - pyproject.toml
   - uv.lock
   - .python-version
@@ -24,7 +25,13 @@ include:
   - tests/**
   - notebooks/**
   - data/raw/**            # source-specific exclusions below [D-027]
-  - data/interim/**
+  # Keep the validation record and the native tables named by the published fact traces.
+  - data/interim/validation_report.md
+  - data/interim/missing_markers.csv
+  - data/interim/rejected_rows.csv
+  - data/interim/brent_usd.parquet
+  - data/interim/usdinr.parquet
+  - data/interim/n500_pri.parquet
   - data/final/**
   - build/facts/**
   - build/results/**
@@ -61,6 +68,18 @@ exclude:
   - data/interim/local/**
   - data/final/local/**
   - build/results/decision/**/local/**
+  # The offline HTML and PDF versions replace internal QA screenshots and slide thumbnails.
+  - build/figures/dashboard/**
+  - slides/out/thumbs/**
+  - brief/brief.html
+  - brief/out/brief.html
+  # Keep the templates for rebuilding. The dashboard and deck cover these rendered copies.
+  - docs/rendered/headline.md
+  - docs/rendered/commentary.md
+  - docs/rendered/results_q1_q3.md
+  - docs/rendered/results_q4_q5_regimes.md
+  - docs/rendered/results_decision.md
+  - docs/rendered/model_card_downside.md
   - data/raw/.manifest.lock
   - data/raw/.fetch.lock
   # Private learning material: never leaves this machine.

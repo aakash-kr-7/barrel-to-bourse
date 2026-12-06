@@ -1,4 +1,4 @@
-"""Build the private evaluator archive and enforce its file rules [D-021, D-121]."""
+"""Build the private evaluator archive and enforce its file rules [D-021, D-121, D-150]."""
 
 from __future__ import annotations
 
@@ -16,20 +16,24 @@ from crn import paths
 from crn.logging_utils import now_ist
 from crn.verify.ledgers import verify_ledgers
 
+COMPILED_MANIFEST = "data/final/manifest.sha256"
 RELEASE_FILES = {
     "brief/out/brief.pdf": "brief.pdf",
     "brief/out/brief.numbers.txt": "brief.numbers.txt",
-    "brief/out/brief.html": "brief/brief.html",
     "dashboard/index.html": "dashboard/source/index.html",
     "dashboard/dist/index.html": "dashboard/index.html",
     "slides/out/deck.pptx": "deck.pptx",
     "slides/out/deck.pdf": "deck.pdf",
     "slides/out/deck.numbers.txt": "deck.numbers.txt",
+    "slides/out/qa_cheat_sheet.pdf": "qa_cheat_sheet.pdf",
+    "slides/out/qa_cheat_sheet.numbers.txt": "qa_cheat_sheet.numbers.txt",
     "docs/rendered/speaker_notes.md": "speaker_notes.md",
 }
 REQUIRED = (
     *RELEASE_FILES,
     "START_HERE.md",
+    "README.md",
+    "reproduce_headline.py",
     "build_control/decision_ledger.md",
     "build_control/research_ledger.md",
     "build_control/ai_error_log.md",
@@ -37,12 +41,14 @@ REQUIRED = (
     "build_control/fix_queue.md",
     "build/dashboard_data/meta.json",
     "build/facts/facts.json",
+    "build/facts/facts.lock.json",
     "data/final/crude_rupee_nifty_dataset.xlsx",
+    "data/final/dataset_daily.csv",
     "data/raw/manifest.csv",
     "docs/HUMAN_DOWNLOADS.md",
+    "docs/rendered/ai_usage_note.md",
     "dashboard/package-lock.json",
     "notebooks/explore_results.ipynb",
-    "build/figures/dashboard/index.json",
 )
 API_METADATA = {
     "id",
@@ -98,7 +104,12 @@ def build() -> tuple[Path, Path, int]:
 
     def allowed(p: Path) -> bool:
         name = p.relative_to(root).as_posix()
-        return p.name != ".gitkeep" and matches(name, include) and not matches(name, exclude)
+        return (
+            p.name != ".gitkeep"
+            and name != COMPILED_MANIFEST
+            and matches(name, include)
+            and not matches(name, exclude)
+        )
 
     # Walk the explicit include patterns so local caches never need to be enumerated.
     files = sorted(
@@ -117,36 +128,11 @@ def build() -> tuple[Path, Path, int]:
         temp_zip = Path(temp) / archive.name
         with ZipFile(temp_zip, "w", compression=ZIP_DEFLATED) as zip_file:
             for name, file in by_name.items():
-                if name in ("brief/brief.html", "slides/speaker_notes.md"):
-                    continue
-                if name.startswith("build/figures/dashboard/"):
-                    arcname = "screenshots/" + file.name
-                elif name.startswith("slides/out/thumbs/"):
-                    arcname = "thumbnails/" + file.name
-                else:
-                    arcname = RELEASE_FILES.get(name, name)
-                if name == "START_HERE.md":
+                arcname = RELEASE_FILES.get(name, name)
+                if name in ("README.md", "START_HERE.md"):
                     text = file.read_text(encoding="utf-8")
-                    text = (
-                        text.replace("brief/brief.pdf", "brief.pdf")
-                        .replace("dashboard/dist/index.html", "dashboard/index.html")
-                        .replace(
-                            "then run, from the repository root in PowerShell:",
-                            "then run the commands below in a source checkout that contains the "
-                            "`protocol-frozen` Git tag. The ZIP contains the compiled holdout and "
-                            "its code. With the source files in place, the extracted ZIP can "
-                            "rebuild the dataset with `uv run crn data` and `uv run crn align`. "
-                            "For the full rebuild, run from the tagged checkout root "
-                            "in PowerShell:",
-                        )
-                        .replace(
-                            "the deck in `slides/` | The ten-minute committee talk; "
-                            "speaker script in "
-                            "`docs/rendered/speaker_notes.md`",
-                            "`deck.pptx` or `deck.pdf` | The ten-minute committee talk; script in "
-                            "`speaker_notes.md`",
-                        )
-                    )
+                    for original, shipped in RELEASE_FILES.items():
+                        text = text.replace(f"]({original})", f"]({shipped})")
                     zip_file.writestr(arcname, text)
                 elif name.startswith("docs/ai/cache/") and file.suffix == ".json":
                     data = sanitized(json.loads(file.read_text(encoding="utf-8")))
@@ -161,7 +147,7 @@ def build() -> tuple[Path, Path, int]:
                 if name.startswith("data/final/")
             }
             zip_file.writestr(
-                "data/final/manifest.sha256",
+                COMPILED_MANIFEST,
                 "".join(f"{sha}  {Path(name).name}\n" for name, sha in final.items()),
             )
         with ZipFile(temp_zip) as zip_file:

@@ -36,6 +36,18 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             page.locator(f'.rail__link[data-target="{chapter}"]').click()
 
         scan("dashboard_overview")
+        question = page.get_by_role("searchbox", name="Your question")
+        question.fill("What mistakes did AI make?")
+        question.press("Enter")
+        if (
+            not page.locator(".question-box__answer")
+            .get_by_text("What did AI get wrong?")
+            .is_visible()
+        ):
+            issues.append("The offline question box did not answer a keyboard submission")
+        if question.evaluate("n => parseFloat(getComputedStyle(n).outlineWidth)") < 2:
+            issues.append("The question field has no visible focus outline")
+        scan("dashboard_question_answered")
         page.get_by_role("button", name="Dark mode").click()
         scan("dark_dashboard_overview")
         page.get_by_role("button", name="Dark mode").click()

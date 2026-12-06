@@ -62,6 +62,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     };
   }
   const initial = route(initialHash);
+  const isOverviewHash = (hash: string) => ["story", "dashboard"].includes(viewId(hash.slice(1)));
   let filters = initial.filters,
     preset = initial.preset;
   let explore = isExplore(filters, defaults);
@@ -104,8 +105,8 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   main.tabIndex = -1;
   const nav = chapterNav(navigate);
   const layout = el("div", "layout", nav.node, main);
-  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase), bar.lens);
-  root.append(bar.node, notice, layout);
+  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
+  root.append(bar.node, bar.evidenceBar, notice, layout);
   const nodes = sections.map((entry) => {
     const slot = el("div", "section-slot");
     slot.dataset.slot = entry.id;
@@ -114,7 +115,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   });
   main.append(...nodes);
 
-  // Build the committee overview on first use. The detailed workspace keeps its own filters.
+  // Build the committee overview on first use. Both views use the same filter state.
   let storyView: Story | undefined;
   let storyOn = false;
   const switchDetailed = el("button", "", "Detailed analysis");
@@ -140,6 +141,8 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
         root.append(storyView.node);
       }
       storyView.activate();
+      bar.syncSection({ id: "dashboard", inputs: "filters" });
+      syncLinks(bar.evidenceBar);
     } else {
       show(activeId);
       if (write) scrollTo({ top: 0 });
@@ -151,7 +154,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
         /* The current page still switches. */
       }
       const url = new URL(location.href);
-      url.hash = next ? "#dashboard" : viewHash(activeId, true);
+      url.hash = viewHash(next ? "dashboard" : activeId, true);
       if (url.href !== location.href) history.replaceState(null, "", url.href);
       (next ? switchStory : switchDetailed).focus({ preventScroll: true });
     }
@@ -207,7 +210,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     for (const [index, slot] of nodes.entries()) slot.hidden = index !== active;
     const current = sections[active]!;
     bar.syncSection({ id: current.id, inputs: current.inputs });
-    syncLinks(bar.node);
+    syncLinks(bar.evidenceBar);
     nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
     if (focus) focusView(id);
   }
@@ -277,13 +280,19 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     if (rangeChanged || freqChanged || indexChanged || crudeChanged)
       selection = createSelection(data, filters);
     const current = sections[active]!;
-    bar.sync(filters, preset, invalid, { id: current.id, inputs: current.inputs });
+    bar.sync(
+      filters,
+      preset,
+      invalid,
+      storyOn ? { id: "dashboard", inputs: "filters" } : { id: current.id, inputs: current.inputs },
+    );
     nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
-    syncLinks(bar.node);
+    syncLinks(bar.evidenceBar);
     syncLinks(main);
+    if (rangeChanged || freqChanged || indexChanged || crudeChanged) storyView?.sync(context());
     if (write) {
       const url = new URL(location.href);
-      url.hash = viewHash(activeId);
+      url.hash = viewHash(storyOn ? "dashboard" : activeId);
       if (url.href !== location.href) history.replaceState(null, "", url.href);
     }
     if (oldMode !== explore)
@@ -310,7 +319,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   } catch {
     /* No stored preference. */
   }
-  setView(["#story", "#dashboard"].includes(initialHash) || (!initialHash && preferOverview), false);
+  setView(isOverviewHash(initialHash) || (!initialHash && preferOverview), false);
   root.addEventListener("click", (event) => {
     if (
       event.defaultPrevented ||
@@ -325,18 +334,29 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const id = viewId(link?.hash.slice(1) ?? "");
     if (!destinations.has(id)) return;
     event.preventDefault();
+    if (storyOn) setView(false, false);
     navigate(id);
   });
   // The sticky header grows when the explore band shows; the rail and the scroll offset
   // follow its real height so nothing hides underneath it.
-  if (typeof ResizeObserver !== "undefined")
-    new ResizeObserver(() =>
-      document.documentElement.style.setProperty("--header-h", bar.node.offsetHeight + "px"),
-    ).observe(bar.node);
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(() => {
+      const brand = bar.node.offsetHeight;
+      const filtersHeight =
+        getComputedStyle(bar.evidenceBar).position === "sticky" ? bar.evidenceBar.offsetHeight : 0;
+      const style = document.documentElement.style;
+      style.setProperty("--brand-h", brand + "px");
+      style.setProperty("--header-h", brand + filtersHeight + "px");
+    });
+    observer.observe(bar.node);
+    observer.observe(bar.evidenceBar);
+  }
   const renderMs = performance.now() - t0;
   const restore = () => {
-    if (["#story", "#dashboard"].includes(location.hash) || (!location.hash && preferOverview)) {
+    if (isOverviewHash(location.hash) || (!location.hash && preferOverview)) {
       if (!storyOn) setView(true, false);
+      const input = route(location.hash);
+      apply(input.filters, input.preset, false, input.invalid);
       return;
     }
     if (storyOn) setView(false, false);

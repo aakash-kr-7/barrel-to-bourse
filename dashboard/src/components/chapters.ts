@@ -86,11 +86,11 @@ export const CHAPTERS: readonly Chapter[] = [
     answer:
       "The clearest rupee link was on the same trading date ({" +
       LAG_ZERO +
-      "}); the large oil bars at k = −14 and k = −15 put equities first.",
+      "}). The largest marked Brent comparisons put equities first by about three trading weeks.",
     meaning:
       "A same-date association is evidence about exposure. The clocks and availability of the public Brent observation limit its use as a timing signal.",
     certainty:
-      "The interval below describes the same-day rupee estimate. The chart also shows a wider reference band that tests all lags together.",
+      "The interval below describes the same-day rupee estimate. The wider reference band adjusts for checking many timings together.",
     facts: [LAG_ZERO],
     source: "results/q3_leadlag.json and results/q3_tz_split.json",
     next: ["spread", "Compare broad-market and large-cap exposure"],
@@ -208,7 +208,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Use the source clock and unit to reproduce an observation. Use the dictionary to trace a dataset field back to its inputs.",
     certainty:
-      "The common cutoff is a coverage date. Publisher observation and release times, limited holdout episodes and the futures proxy constrain trading interpretation.",
+      "The common cutoff is a coverage date. Publisher observation and release times, few episodes on unseen dates and an index-based hedge proxy limit the trading conclusions.",
     source: "docs/data_sources.md, docs/data_dictionary.md and docs/limitations.md",
     next: ["dictionary", "Search the data dictionary"],
   },

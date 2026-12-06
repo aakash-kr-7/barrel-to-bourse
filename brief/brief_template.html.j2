@@ -2,8 +2,10 @@
 {%- set OIL = "q5.beta.daily.n500_tri.brent_usd_two_factor" -%}
 {%- set VOL = "regime.diff.vol.usdinr__n500.beta" -%}
 {%- set H = "decision.holdout." -%}
-{%- set SHOCK = H ~ "shock_rd.n500.primary" -%}
-{%- set CUT = "data.analytical_cutoff.daily.core" -%}
+{%- set FX_TRIGGER = "protocol.stress_fx20.daily.usdinr.q90" -%}
+{%- set OIL_TRIGGER = "protocol.threshold.daily.brent_inr.q95" -%}
+{%- set CORR = "q1.corr." -%}
+{%- set PAIR = ".brent_usd__n500_tri.pearson" -%}
 {%- set gate = fv(H ~ "gate_code.n500.primary") -%}
 {%- set hedge = fv(H ~ "hedge_verdict_code.n500_tri.c_vs_s") -%}
 {%- set skill = fv(H ~ "downside_verdict_code.n500.holdout") -%}
@@ -12,236 +14,208 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>Crude, the rupee and Indian equities: committee brief</title>
+<title>Crude, the rupee and Indian equities</title>
 <style>
   @page { size: A4; margin: 15mm; }
   :root {
     --ink: #16232f;
-    --secondary: #4a5866;
-    --accent: #1b4f72;
-    --wash: #e6eef4;
-    --line: #dce4eb;
-    --surface: #f5f8fa;
-    --fx: #006b59;
+    --muted: #445769;
+    --blue: #1b4f72;
+    --teal: #006b59;
+    --line: #d3dfe7;
+    --wash: #eef4f7;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { font-size: 11pt; }
   body {
     margin: 0;
     color: var(--ink);
-    font: 1rem/1.2 "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font: 11pt/1.24 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
     font-variant-numeric: tabular-nums;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  h1, h2, p, figure, dl, dd { margin: 0; }
+  h1 { margin: 1mm 0 1.4mm; font-size: 24pt; line-height: 1.04; letter-spacing: -.024em; }
+  h2 { margin-bottom: 1.15mm; font-size: 12pt; line-height: 1.12; color: var(--blue); }
+  .eyebrow {
+    color: var(--teal);
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+  }
+  .meta { color: var(--muted); font-size: 9.5pt; }
+  .question { margin-top: 2.1mm; }
+  .decision {
+    margin-top: 2.6mm;
+    padding: 2.2mm 3mm;
+    border-inline-start: 1.2mm solid #54c2ab;
+    background: var(--blue);
+    color: white;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+  .finding { margin-top: 3mm; }
+  .finding p + p { margin-top: 1.1mm; }
+  .coefs {
+    margin-top: 2.1mm;
+    padding: 2.1mm 2.6mm 2mm;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    break-inside: avoid;
+  }
+  .coef-row {
+    display: grid;
+    grid-template-columns: 35mm minmax(40mm, 1fr) 58mm;
+    align-items: center;
+    gap: 2.4mm;
+    margin: .65mm 0;
+  }
+  .coef-row strong { color: var(--teal); }
+  .point-estimate { font-size: 13pt; font-weight: 700; }
+  .ci { color: var(--muted); font-size: 9.3pt; }
+  .track { height: 5.2mm; position: relative; border-inline: 1px solid var(--line); }
+  .track::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 var(--zero);
+    border-inline-start: 1px dashed var(--muted);
+  }
+  .interval, .point { position: absolute; top: 50%; transform: translateY(-50%); }
+  .interval { left: var(--lo); width: calc(var(--hi) - var(--lo)); border-top: .65mm solid var(--blue); }
+  .point {
+    left: var(--point);
+    width: 2.35mm;
+    height: 2.35mm;
+    transform: translate(-50%, -50%);
+    border: .42mm solid var(--blue);
+    border-radius: 50%;
+    background: white;
+  }
+  .coef-row:first-of-type .point { background: var(--teal); border-color: var(--teal); }
+  figcaption { margin-top: 1mm; color: var(--muted); font-size: 9.2pt; }
+  .horizons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.4mm;
+    margin: 1.15mm 0;
+  }
+  .horizons dt { font-size: 9.6pt; font-weight: 700; }
+  .horizons dd { color: var(--muted); font-size: 8.8pt; }
+  .horizons dd span { display: block; }
+  .horizons strong { color: var(--ink); font-size: 13pt; }
+  .section { margin-top: 2.6mm; border-top: .5mm solid var(--blue); padding-top: 1.65mm; }
+  .section p + p { margin-top: 1.05mm; }
+  .caveat { color: var(--muted); font-size: 9.2pt; }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4mm;
+  }
+  footer {
+    margin-top: 2.3mm;
+    padding-top: 1.5mm;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 8.65pt;
+    line-height: 1.22;
+    break-inside: avoid;
+  }
+  footer p + p { margin-top: .65mm; }
+  footer b { color: var(--ink); }
   @media screen {
     body { max-width: 180mm; margin: 10mm auto; }
   }
-  h1, h2, p, dl, dd, ul { margin: 0; }
-  h1 { margin: 1.2mm 0 1.6mm; font-size: 22pt; line-height: 1.04; letter-spacing: -.022em; }
-  h2 { font-size: 11pt; line-height: 1.15; color: var(--accent); margin-bottom: 1.35mm; }
-  .eyebrow {
-    font-size: 9pt;
-    font-weight: 700;
-    color: var(--accent);
-    letter-spacing: .09em;
-    text-transform: uppercase;
-  }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1mm 4mm;
-    color: var(--secondary);
-    font-size: 9.6pt;
-  }
-  .meta b { color: var(--ink); }
-  .decision {
-    margin-top: 2.15mm;
-    padding: 1.65mm 2.5mm;
-    color: white;
-    background: var(--accent);
-    border-inline-start: 1.15mm solid #00b894;
-    font-size: 10.8pt;
-    font-weight: 700;
-  }
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.7mm;
-    margin-top: 2.5mm;
-    break-inside: avoid;
-  }
-  .metric {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-top: .6mm solid var(--accent);
-    padding: 1.4mm 2mm;
-  }
-  .metric:first-child { border-top-color: var(--fx); }
-  .metric dt { font-size: 9.25pt; font-weight: 600; }
-  .metric .value { margin-top: .5mm; font-size: 17pt; line-height: 1.06; font-weight: 700; }
-  .metric:first-child .value { color: var(--fx); }
-  .metric .detail { color: var(--secondary); font-size: 8.55pt; margin-top: .65mm; }
-  .detail span { display: block; }
-  .question { margin: 2.1mm 0 1.5mm; font-size: 10.35pt; }
-  .question b { color: var(--accent); margin-right: 1.4mm; }
-  .answer {
-    background: var(--wash);
-    border-inline-start: .85mm solid var(--accent);
-    padding: 2mm 2.65mm;
-    break-inside: avoid;
-  }
-  .answer h2 { margin-bottom: .9mm; }
-  .answer p + p { margin-top: .85mm; }
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 3.2mm;
-    margin-top: 2.6mm;
-  }
-  .columns section { min-width: 0; border-top: .5mm solid var(--accent); padding-top: 1.65mm; }
-  .evidence { list-style: none; padding: 0; }
-  .evidence li { margin-bottom: 1.5mm; }
-  .evidence li:last-child { margin-bottom: 0; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { text-align: left; vertical-align: top; padding: .75mm 1.05mm; border-bottom: 1px solid var(--line); }
-  thead { color: var(--secondary); background: var(--surface); }
-  th:first-child { width: 48%; }
-  .monitor { margin-top: 1.4mm; }
-  .limits {
-    margin-top: 2.6mm;
-    padding: 1.6mm 2.2mm;
-    border-block: 1px solid var(--line);
-    background: var(--surface);
-    break-inside: avoid;
-  }
-  .limits p + p { margin-top: 1.15mm; }
-  footer {
-    margin-top: 2mm;
-    color: var(--secondary);
-    font-size: 8.6pt;
-    line-height: 1.24;
-    break-inside: avoid;
-  }
-  .footer-details {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: .5mm 2.4mm;
-    margin-top: .75mm;
-  }
-  .answer p, .evidence li, .monitor, .limits p { text-wrap: pretty; }
-  footer b { color: var(--ink); }
-  @media screen and (max-width: 650px) {
+  @media screen and (max-width: 690px) {
     body { margin: 5mm; }
-    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .columns { grid-template-columns: 1fr; }
+    .coef-row { grid-template-columns: 1fr minmax(25mm, 1fr) 1.55fr; }
   }
 </style>
 </head>
 <body>
 <header>
-  <p class="eyebrow">Investment Committee Brief</p>
+  <p class="eyebrow">Investment committee brief</p>
   <h1>Crude, the rupee and Indian equities</h1>
-  <div class="meta">
-    <span><b>Date</b> {{ facts_frozen }}</span>
-    <span><b>Sample</b> 2016-04-01 to {{ f(CUT) }}, common trading days</span>
-  </div>
-  <p class="decision">{% if no_act %}Monitor rupee stress. Keep the equity allocation in place.{% else %}Review: a decision test passed{% endif %}</p>
+  <p class="meta">Study window from 2016-04-01 to {{ f("data.analytical_cutoff.daily.core") }} · common trading dates</p>
+  <p class="question">Should the committee hedge or rebalance when crude or the rupee moves sharply?</p>
+  <p class="decision">{% if no_act %}Keep the allocation and make no trade. Review exposure at the next meeting if
+    the rupee weakens by {{ f(FX_TRIGGER) }}% or more over twenty trading sessions or the crude trigger below is met.{% else %}
+    Review the allocation. A trading test met its preset threshold.{% endif %}</p>
 </header>
 
-<dl class="metrics" aria-label="Headline metrics">
-  {% for label, id, sample in (
-    ("Rupee two-factor beta", B, "trading days"),
-    ("Brent dollar beta", OIL, "trading days"),
-    ("Volatility regime gap", VOL, "trading days"),
-    ("Holdout shock risk gap", SHOCK, "trigger days")
-  ) %}
-  <div class="metric">
-    <dt>{{ label }}</dt>
-    <dd class="value">{{ f(id) }}</dd>
-    <dd class="detail"><span>{{ ci(id) }}</span><span>{{ nobs(id) }} {{ sample }}</span></dd>
-  </div>
-  {% endfor %}
-</dl>
+<section class="finding">
+  <h2>The rupee has the clearer same-day link</h2>
+  <p><b>For every 1% the rupee weakened, the fitted same-day Nifty 500 return was {{ f(B) }}%,
+  holding dollar Brent returns fixed.</b> This is an association on the same trading date.
+  Big rupee days were rare. Before 2024, about one day in twenty saw the rupee weaken by
+  {{ f("protocol.threshold.daily.usdinr.q95") }}% or more.</p>
+  <figure class="coefs" aria-label="Same-day Nifty 500 coefficient estimates and confidence intervals">
+    {%- set left = -1.6 -%}
+    {%- set span = 1.85 %}
+    {% for label, id in (("Rupee weakening", B), ("Brent in dollars", OIL)) %}
+    <div class="coef-row">
+      <b>{{ label }}</b>
+      <div class="track" aria-hidden="true" style="--lo: {{ (lo(id) - left) / span * 100 }}%; --hi: {{ (hi(id) - left) / span * 100 }}%; --point: {{ (fv(id) - left) / span * 100 }}%; --zero: {{ -left / span * 100 }}%">
+        <span class="interval"></span><span class="point"></span>
+      </div>
+      <span><span class="point-estimate">{{ f(id) }}</span> <span class="ci">{{ ci(id) }}</span></span>
+    </div>
+    {% endfor %}
+    <figcaption>Nifty 500 return per one-percent move, with the other factor held fixed.
+      The dashed line marks zero. Both estimates use {{ nobs(B) }} trading days.</figcaption>
+  </figure>
+</section>
 
-<p class="question"><b>Question</b> Do crude and the rupee move with Indian equities, and should the committee act on a sharp move?</p>
-
-<section class="answer">
-  <h2>Answer</h2>
-  <p><b>For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}%
-  on the same trading date with Brent in dollars held fixed</b>
-  ({{ ci(B) }}, conditional on the fitted model; {{ nobs(B) }} trading days): a descriptive
-  association, not a causal estimate.</p>
-  <p>Whole-per-cent days are rare: before 2024, one day in twenty saw the rupee weaken by
-  {{ f("protocol.threshold.daily.usdinr.q95") }}% or more. Crude's correlation flips sign
-  with the mix of Brent and VIX signs (H3 held).</p>
+<section class="section">
+  <h2>Brent’s link looks larger at monthly and fiscal-year horizons</h2>
+  <p>Dollar Brent had little daily co-movement with the Nifty 500 and a larger monthly estimate,
+  with wide uncertainty. The fiscal-year sample is too small to base a trade on.</p>
+  <dl class="horizons" aria-label="Brent and Nifty 500 correlations by return frequency">
+    {% for label, freq, suffix in (("Daily", "daily", "_bootstrap"), ("Monthly", "monthly", "_bootstrap"), ("Fiscal year", "annual_fy", "")) %}
+    {% set id = CORR ~ freq ~ PAIR ~ suffix %}
+    <div><dt>{{ label }}</dt><dd><strong>{{ f(id) }}</strong> · n = {{ nobs(id) }}<span>{{ ci(id) }}</span></dd></div>
+    {% endfor %}
+  </dl>
+  <p class="caveat">Fiscal years are descriptive. n = 10 years; |r| must exceed 0.63 to be significant at 5%.</p>
 </section>
 
 <div class="columns">
-  <section>
-    <h2>Evidence &amp; Tests</h2>
-    <ul class="evidence">
-      <li><b>No clear crude signal once the rupee is in.</b> The Brent coefficient is
-      {{ f(OIL) }} ({{ ci(OIL) }}); the interval includes zero, so a small effect either
-      way is possible.</li>
-      <li><b>The rupee link kept its sign in every regime</b> and was stronger (more negative) on high-volatility
-      days, by {{ f(VOL) }} ({{ ci(VOL) }}).</li>
-      <li><b>All three tests fixed before the unseen 2024–26 data failed.</b> After a crude shock
-      in rupees, the chance of a next-week return of {{ f("protocol.loss_threshold.h5.n500.outcome") }}
-      or worse changed by {{ f(SHOCK) }} ({{ ci(SHOCK) }},
-      spanning harm and benefit); a stress-switched hedge did not beat a static one; the loss model
-      had no skill over volatility.</li>
-    </ul>
+  <section class="section">
+    <h2>Why the evidence supports monitoring</h2>
+    <p>We set three trading tests in advance. None passed on the 2024–26 data we had not looked at.
+    The next-week loss estimate after a crude shock was uncertain. The switched hedge missed its hurdle
+    against a static hedge, and the loss model did not improve on recent volatility.</p>
+    <p>The rupee link strengthened on high-volatility days. The high-minus-low difference
+    was {{ f(VOL) }} percentage points of Nifty 500 return per one-percent rupee move
+    ({{ ci(VOL) }}, {{ nobs(VOL) }} trading days). Brent's daily link changed sign
+    depending on whether Brent and US market volatility moved together or in opposite directions.</p>
   </section>
 
-  <section>
-    <h2>Recommendation &amp; Daily Monitoring</h2>
-    <table>
-      <thead><tr><th scope="col">When this happens</th><th scope="col">Do this</th></tr></thead>
-      <tbody>
-        <tr><td>Brent in rupees rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% or more in a day</td>
-            <td>{% if gate == 3 %}Cut equity beta at the next session{% elif gate == 2 %}Convene a review{% else %}Monitor and stress-test only{% endif %}</td></tr>
-        <tr><td>Rupee-led stress state is on</td>
-            <td>{% if hedge == 1 %}Hedge while the state is on{% else %}Monitor and stress-test only{% endif %}</td></tr>
-        <tr><td>Loss model flags elevated next-week risk</td>
-            <td>{% if skill == 1 %}Use as a review trigger{% else %}No analyst work on the flag alone: no skill{% endif %}</td></tr>
-      </tbody>
-    </table>
-    <p class="monitor"><b>Owner and a dated day.</b> After the FBIL fixing (near 13:00 IST)
-    the risk team reports the FX leg; the crude leg is pending until EIA Brent is in for the last five
-    sessions. On 27 November 2026 the FX leg was off (below {{ f("protocol.stress_fx20.daily.usdinr.q90") }}%);
-    the 25 November print, a Brent-INR rise of {{ f("protocol.threshold.daily.brent_inr.q95") }}% or more,
-    set the state on through 27 November. Report "FX off, crude on"; the committee reviews exposure;
-    no trade.</p>
+  <section class="section">
+    <h2>How the risk team checks for stress</h2>
+    <p>Check the rupee after the daily FBIL fixing near 13:00 IST. Also flag a daily rise of
+    {{ f(OIL_TRIGGER) }}% or more in rupee-priced Brent within the last five aligned sessions.
+    Mark the crude check pending until the EIA prices arrive. A flag prompts a review at the next meeting.</p>
+    <p><b>On 27 November 2026</b> the rupee was below its trigger.
+    The 25 November Brent print met the crude trigger once it was available.</p>
   </section>
 </div>
 
-<section class="limits">
-  <h2>Limits &amp; Market Clocks</h2>
-  <p><b>Few episodes.</b> {{ f(H ~ "shock_episodes.n500.primary") }} holdout shock
-  episodes; {{ f(H ~ "shock_trig_days_year.n500.y2026") }} of {{ f(H ~ "shock_trig_days.n500.primary") }}
-  trigger days in 2026; power for a ten-point rise {{ f("decision.dev.power_at_min_rd.n500.primary") }}.</p>
-  <p><b>Not a cause.</b> Risk-off may move both; same-day VIX explains part of the link. Crude's correlation was {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }}
-  ({{ ci("h3.corr.daily.brent_usd__n500_tri.demand") }}, n {{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }})
-  when Brent and US-close VIX moved oppositely, {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }}
-  ({{ ci("h3.corr.daily.brent_usd__n500_tri.supply") }}, n {{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }})
-  when together: a sign proxy, not an identified shock.</p>
-  <p><b>Clocks and data.</b> NSE closes 15:30 IST; Brent is set at the London close, so
-  same-date is not simultaneous. Brent's last EIA print is
-  {{ f("data.native_latest.daily.brent_usd") }}, before the RBI rate rise of 4 December 2026.</p>
-  <p><b>Hedge proxy.</b> The hedge test used the Nifty 50 price index as a futures proxy (no
-  basis, carry or margin); currency hedging, under different SEBI and RBI rules for domestic clients
-  and FPIs, was not tested [D-017, D-032].</p>
+<section class="section">
+  <h2>Limits on timing and implementation</h2>
+  <p>India's equity close and the London Brent close occur at different times.
+  The shock test had {{ f(H ~ "shock_episodes.n500.primary") }} distinct episodes. Before testing,
+  its estimated chance of detecting a ten-percentage-point rise in loss risk was
+  {{ f("decision.dev.power_at_min_rd.n500.primary") }}. The hedge test used the Nifty 50
+  price index as a futures proxy. Currency hedging, futures basis, carry and margin were outside the test.</p>
 </section>
 
 <footer>
-  <p><b>Data</b> EIA Brent [R-025, R-026] · FBIL and RBI USD/INR [R-028, R-029] · NSE Indices Nifty 50 and
-  Nifty 500 [R-030] · Federal Reserve Board [R-027] · Cboe VIX [R-032].</p>
-  <div class="footer-details">
-    <p>USD/INR is INR per 1 USD; a positive return means the rupee weakens.</p>
-    <p><b>Facts</b> sha256 {{ facts_sha }}. <b>Package</b> see START_HERE.md.</p>
-  </div>
+  <p>USD/INR is INR per 1 USD; a positive return means the rupee weakens.</p>
+  <p><b>Sources</b> EIA Brent, FBIL and RBI reference rates, NSE Indices, Federal Reserve Board and Cboe.</p>
+  <p><b>Audit references</b> [D-006, D-017, D-032, D-052, D-053, D-103, D-126, D-147, R-025, R-028, R-029, R-030, R-032].</p>
+  <p><b>Facts</b> sha256 {{ facts_sha }}. See START_HERE.md for source files and verification.</p>
 </footer>
 </body>
 </html>

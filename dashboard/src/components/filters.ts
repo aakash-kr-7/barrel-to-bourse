@@ -255,9 +255,8 @@ export function shell(
   );
   bar.append(
     el("div", "appbar__inner", el("div", "appbar__brand", title, date), el("div", "appbar__state", theme)),
-    explore,
-    notice,
   );
+  const evidenceBar = el("div", "topbar appbar evidence-bar", explore, notice, lens);
   let lastSection: SectionStatus = { id: "headline", inputs: "fixed" };
   function syncSectionNote(section: SectionStatus) {
     lastSection = section;
@@ -269,13 +268,15 @@ export function shell(
     const customRange = state.start !== defaults.start || state.end !== defaults.end;
     const currentUpdated = section.inputs === "filters" || (section.inputs === "range" && customRange);
     const statusText =
-      section.inputs === "fixed"
-        ? "This page stays fixed on the signed-off study."
-        : section.inputs === "index"
-          ? "This page follows Index only."
-          : section.inputs === "range" && !customRange
-            ? "Q4 responds to date range, not frequency."
-            : "This page updated below.";
+      section.id === "dashboard"
+        ? "The overview matrix updated. Open it under Evidence."
+        : section.inputs === "fixed"
+          ? "This page stays fixed on the signed-off study."
+          : section.inputs === "index"
+            ? "This page follows Index only."
+            : section.inputs === "range" && !customRange
+              ? "Q4 responds to date range, not frequency."
+              : "This page updated below.";
     const jumps = PERIOD_TARGETS.filter((item) => !item.rangeOnly || customRange).map((item) => {
       const link = el("a", "explore-bar__jump", item.label);
       link.href = "#" + item.id;
@@ -291,7 +292,7 @@ export function shell(
   }
   return {
     node: bar,
-    lens,
+    evidenceBar,
     syncTheme(dark: boolean) {
       theme.setAttribute("aria-pressed", String(dark));
     },

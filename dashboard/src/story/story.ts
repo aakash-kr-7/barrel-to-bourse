@@ -1,11 +1,11 @@
-import { provenance } from "../sections/audit";
-import { committeeHeadline, COMMITTEE_ACTION } from "../sections/headline";
-import { disclosure, el, fact, factPart, prose, table } from "../components/dom";
+import { committeeHeadline, committeeRecommendation } from "../sections/headline";
+import { disclosure, el, fact, factPart, prose } from "../components/dom";
+import { horizonChart } from "../components/horizons";
 import { FactLookupError, type Facts } from "../format/facts";
 import type { Context } from "../sections/context";
-import { FX_LABEL, seriesLabels } from "../state/selection";
 import type { DataBundle } from "../types/contract";
-import { estimateDisclosure, frequencyTile, interval, publishers, snapshot } from "./market";
+import { frequencyTile, interval, publishers, snapshot } from "./market";
+import { questionBox } from "./questions";
 import { rollingTile, timingTile } from "./timing";
 
 const HOLD = "decision.holdout.";
@@ -36,147 +36,7 @@ function answer(data: DataBundle, facts: Facts) {
       factPart(facts, id, "ci_high"),
       "% · descriptive estimate, conditional on the model",
     ),
-    el("p", "pv-action", COMMITTEE_ACTION),
-  );
-}
-
-function spread(data: DataBundle, facts: Facts) {
-  const rows = data["results/q4_spread.json"].diff_boot.filter((r) => r.freq === "daily");
-  return el(
-    "div",
-    "pv-stack",
-    el(
-      "p",
-      "",
-      "The estimated sensitivities were very similar for the Nifty 500 and Nifty 50. Both confidence intervals for the difference include zero.",
-    ),
-    table(
-      "Nifty 500 sensitivity minus Nifty 50",
-      ["Daily sensitivity gap", "Estimate", "Confidence interval"],
-      rows.map((row) => [
-        seriesLabels[row.factor],
-        fact(facts, row.diff.fact_id),
-        interval(facts, row.diff.fact_id),
-      ]),
-    ),
-    el("p", "pv-muted", "The gap is the Nifty 500 estimate minus the Nifty 50 estimate."),
-    publishers(),
-  );
-}
-
-function crudeInRupees(data: DataBundle, facts: Facts) {
-  const share = data["results/q5_variance.json"].share_oil.fact_id;
-  const labels = {
-    brent_usd_only: "Brent (USD) only",
-    brent_inr_only: "Brent (INR) only",
-    usdinr_only: FX_LABEL + " only",
-    two_factor: "Brent (USD) and " + FX_LABEL,
-  };
-  const rows = data["results/q5_models.json"].models.filter((r) => r.freq === "daily" && r.y === "n500");
-  return el(
-    "div",
-    "pv-stack",
-    el(
-      "p",
-      "",
-      "Oil accounted for ",
-      fact(facts, share),
-      " of the variation in rupee-priced Brent. Converting to rupees still left a measure dominated by oil.",
-    ),
-    table(
-      "Daily Nifty 500 model fits",
-      ["Model inputs", "Share of equity variation explained (R²)"],
-      rows.map((row) => [labels[row.spec], fact(facts, row.r2.fact_id)]),
-    ),
-    el(
-      "p",
-      "",
-      "The rupee on its own explained more of the Nifty 500’s daily variation than either oil measure. Rupee-priced Brent combines the same two inputs, so it adds no separate information when both are already in the model.",
-    ),
-    publishers(),
-  );
-}
-
-function regimes(data: DataBundle, facts: Facts) {
-  const regime = data["results/regimes.json"];
-  const pair = "usdinr__n500";
-  const label = {
-    vol: "High versus low volatility",
-    fx_trend: "Rupee weakening versus strengthening",
-    oil_trend: "Brent rising versus falling",
-  };
-  const rows = regime.splits
-    .flatMap((split) => {
-      const name = split.split;
-      if (name === "shock_type") return [];
-      const strong = split.rows.find((r) => r.pair === pair && r.state === 1);
-      const weak = split.rows.find((r) => r.pair === pair && r.state !== 1);
-      const diff = split.diff_tests.find((r) => r.pair === pair && r.stat === "beta")?.diff;
-      return strong && weak && diff
-        ? [{ label: label[name], strong: strong.beta, weak: weak.beta, diff }]
-        : [];
-    })
-    .sort((a, b) => Math.abs(b.diff.value ?? 0) - Math.abs(a.diff.value ?? 0));
-  const h3 = regime.h3;
-  const oil = table(
-    "Brent and Nifty 500 daily correlation",
-    ["Brent and US VIX", "Correlation", "Confidence interval"],
-    [
-      ["Moved in opposite directions", h3.rho_demand],
-      ["Moved in the same direction", h3.rho_supply],
-    ].map(([label, result]) => {
-      const id = typeof result === "string" ? null : (result?.fact_id ?? null);
-      return [
-        String(label),
-        fact(facts, id),
-        el(
-          "span",
-          "",
-          interval(facts, id),
-          id && facts.get(id).n ? el("small", "", "n = ", factPart(facts, id, "n")) : null,
-        ),
-      ];
-    }),
-  );
-  const highVol = rows.find((row) => row.label === label.vol);
-  return el(
-    "div",
-    "pv-stack",
-    el(
-      "p",
-      "",
-      "The rupee link remained negative across these conditions. The largest gap was between volatile and calm markets.",
-      highVol?.strong.fact_id && highVol.weak.fact_id
-        ? el(
-            "span",
-            "",
-            " The estimated sensitivity was about ",
-            factPart(facts, highVol.strong.fact_id, "round1"),
-            " in volatile markets and ",
-            factPart(facts, highVol.weak.fact_id, "round1"),
-            " in calm markets.",
-          )
-        : null,
-    ),
-    el("h3", "", "Nifty 500 sensitivity to " + FX_LABEL),
-    table(
-      "Nifty 500 sensitivity to " + FX_LABEL,
-      ["Market comparison", "First state", "Second state", "Gap and interval"],
-      rows.map((row) => [
-        row.label,
-        estimateDisclosure(facts, row.strong.fact_id),
-        estimateDisclosure(facts, row.weak.fact_id),
-        el("span", "", fact(facts, row.diff.fact_id), el("small", "", interval(facts, row.diff.fact_id))),
-      ]),
-    ),
-    el("h3", "", "Oil’s link to the Nifty 500 flipped across Brent–VIX conditions"),
-    oil,
-    el(
-      "p",
-      "pv-muted",
-      "The volatility grouping uses the US close and can only be identified retrospectively.",
-    ),
-    el("p", "pv-source", "Sources: EIA, RBI, FBIL, NSE Indices, Cboe"),
+    committeeRecommendation(facts, "pv-action"),
   );
 }
 
@@ -247,148 +107,8 @@ function decisions(data: DataBundle, facts: Facts) {
         ),
       ),
     ),
-    el(
-      "p",
-      "pv-muted",
-      "The rules were fixed before testing on unseen dates. In the shock estimate, pp means percentage points.",
-    ),
+    el("p", "pv-muted", "The rules were fixed before testing on unseen dates."),
     publishers(),
-  );
-}
-
-function playbook(data: DataBundle, facts: Facts) {
-  const headline = data["narrative.json"].headline;
-  const rows = data["narrative.json"].playbook.rows;
-  const entries =
-    headline.action === "NO-ACTION" && facts.has("protocol.threshold.daily.brent_inr.q95")
-      ? [
-          [
-            "Brent in rupees jumps",
-            el(
-              "span",
-              "",
-              "At ",
-              fact(facts, "protocol.threshold.daily.brent_inr.q95"),
-              "% or more in a day, monitor and stress-test exposure.",
-            ),
-          ],
-          [
-            "The rupee-stress rule trips",
-            "Review portfolio exposure at the next committee meeting. Keep the allocation in place.",
-          ],
-          [
-            "The loss model flags risk on its own",
-            "Continue normal monitoring. The flag adds no review trigger.",
-          ],
-        ]
-      : rows.map((row) => [prose("span", row[0]!, facts), prose("span", row[2]!, facts)]);
-  return el(
-    "div",
-    "pv-stack",
-    table("Committee playbook", ["When this happens", "Do this"], entries),
-    el(
-      "p",
-      "pv-muted",
-      "AI-assisted commentary checked against the frozen facts and decision rules. Owner sign-off is tracked separately.",
-    ),
-  );
-}
-
-function audit(context: Context) {
-  const { data, facts } = context;
-  const dataset = data["results/data_audit.json"];
-  const funnel = [
-    ["Calendar rows in", "data.calendar.rows.daily.union"],
-    ["Common trading days", "data.calendar.rows.daily.aligned"],
-    ["Calendar rows excluded", "data.calendar.rows.daily.excluded"],
-  ];
-  const reasonLabels: Record<string, string> = {
-    WEEKEND: "Weekends",
-    NSE_HOLIDAY: "NSE holidays",
-    UK_HOLIDAY: "UK holidays",
-    US_HOLIDAY: "US holidays",
-    FBIL_NOT_PUBLISHED: "FBIL rate unavailable",
-    SPECIAL_SESSION: "Special sessions",
-    SOURCE_GAP: "Source gaps",
-    AFTER_LATEST: "After cutoff",
-  };
-  const events = data["events.json"].events;
-  const grades = [...new Set(events.map((event) => event.source_grade))].sort();
-  const eventPipeline = ["proposed", "accepted", "rejected", "displayed"].filter((id) =>
-    facts.has("ai.events." + id),
-  );
-  const counters = (items: string[][]) =>
-    el(
-      "dl",
-      "pv-counters",
-      ...items.map(([label, id]) => el("div", "", el("dt", "", label!), el("dd", "", fact(facts, id)))),
-    );
-  return el(
-    "div",
-    "pv-stack",
-    el("h3", "", "Aligning the market calendars"),
-    counters(funnel),
-    el(
-      "p",
-      "",
-      "The alignment includes warm-up days for rolling calculations. The analytical sample starts after the warm-up.",
-    ),
-    el(
-      "ul",
-      "pv-exclusions",
-      ...dataset.exclusion_reasons.map(({ code, count }) =>
-        el(
-          "li",
-          "",
-          reasonLabels[code] ?? reasonLabels[code.toUpperCase()] ?? code.replaceAll("_", " "),
-          " ",
-          fact(facts, count.fact_id),
-        ),
-      ),
-    ),
-    el(
-      "p",
-      "",
-      "The FX series stitches the RBI rate to FBIL in July 2018. Nifty total returns include dividends in the analysis. The latest-level cards use price indices.",
-    ),
-    el("h3", "", "Verifying the AI event suggestions"),
-    counters(eventPipeline.map((id) => [id[0]!.toUpperCase() + id.slice(1), "ai.events." + id])),
-    el(
-      "p",
-      "",
-      "Each accepted suggestion was checked against the source for date and claim. Displayed pins use source grade ",
-      grades.join(" / ") || "unavailable",
-      grades.length === 1 && grades[0] === "A" ? " (official primary publishers)." : ".",
-    ),
-    el("h3", "", "Limits for the committee"),
-    el(
-      "ul",
-      "pv-limits",
-      el("li", "", "Same-day co-movement and different market clocks limit trading interpretations."),
-      el("li", "", "Few shocks on unseen dates leave a wide range of plausible loss outcomes."),
-      el(
-        "li",
-        "",
-        "The equity hedge was tested with an index proxy. Live futures basis, carry and margin were outside the test.",
-      ),
-    ),
-    disclosure(
-      "Method and sources",
-      el(
-        "ul",
-        "",
-        ...data["meta.json"].sources.map((source) =>
-          el("li", "", (source.series === "usdinr" ? FX_LABEL : source.label) + " · " + source.publisher),
-        ),
-      ),
-      el(
-        "p",
-        "",
-        "Follow the Sources and alignment link for the source files, timestamps and licence notes.",
-      ),
-      provenance(context),
-    ),
-    el("a", "pv-evidence", "Open the data dictionary →"),
   );
 }
 
@@ -396,6 +116,7 @@ export interface Story {
   node: HTMLElement;
   activate(): void;
   deactivate(): void;
+  sync(context: Context): void;
 }
 
 export function story(context: Context, toDetailed: (id: string) => void): Story {
@@ -404,138 +125,107 @@ export function story(context: Context, toDetailed: (id: string) => void): Story
   const header = el(
     "p",
     "pv-context",
-    "Sample begins ",
+    "Study window begins ",
     meta.analysis_start,
     facts.has("data.panel.rows.daily.in_sample")
       ? el("span", "", " · ", fact(facts, "data.panel.rows.daily.in_sample"), " aligned trading sessions")
       : null,
   );
-  const monitor = data["narrative.json"].headline.action;
-  const cards = [
-    ["answer", "Committee decision", "", "headline", "Open headline evidence", () => answer(data, facts)],
-    [
-      "now",
-      "Market snapshot",
-      "Brent is up this year, and its equity link is unusually low.",
-      "metrics",
-      "Inspect market metrics",
-      () =>
-        el(
-          "div",
-          "pv-stack",
-          monitor === "NO-ACTION"
-            ? el(
-                "p",
-                "pv-monitor",
-                el("strong", "", "Monitor state · on"),
-                "Brent in rupees had recently crossed its trigger. The rupee move was below its trigger.",
-              )
-            : null,
-          snapshot(data, facts),
-        ),
-    ],
-    [
-      "frequency",
-      "Correlation by frequency",
-      "The rupee had the stronger equity link from daily to monthly.",
-      "heatmap",
-      "Explore the correlation matrix",
-      () => frequencyTile(data, facts),
-    ],
-    [
-      "time",
-      "Change over time",
-      "Oil’s equity link changed direction more often than the rupee’s.",
-      "rolling",
-      "Inspect rolling windows and events",
-      () => rollingTile(data, facts),
-    ],
-    [
-      "timing",
-      "Timing",
-      "Rupee weakness coincided with weaker equities on the same date.",
-      "leadlag",
-      "Inspect the timing tests",
-      () => timingTile(data, facts),
-    ],
-    [
-      "indices",
-      "Broad market and large caps",
-      "The broad market and large caps reacted similarly.",
-      "spread",
-      "Compare the two indices",
-      () => spread(data, facts),
-    ],
-    [
-      "currency",
-      "Crude priced in rupees",
-      "In the daily model, rupee-priced crude had a weaker equity link than dollar-priced crude.",
-      "rupees",
-      "Compare the model estimates",
-      () => crudeInRupees(data, facts),
-    ],
-    [
-      "regimes",
-      "Market conditions",
-      "The rupee link strengthened in volatile markets.",
-      "regimes",
-      "Inspect the market regimes",
-      () => regimes(data, facts),
-    ],
-    [
-      "tests",
-      "Three ways to act",
-      "The tests favoured keeping the existing approach.",
-      "decisions",
-      "Review benchmarks and decision tests",
-      () => decisions(data, facts),
-    ],
-    [
-      "playbook",
-      "Monitoring playbook",
-      "Use a shock to review exposure and keep the allocation in place.",
-      "commentary",
-      "Open monitoring playbook",
-      () => playbook(data, facts),
-    ],
-    [
-      "data",
-      "Data and verification",
-      "Common trading days and verified sources underpin the result.",
-      "audit",
-      "Inspect the sources and alignment",
-      () => audit(context),
-    ],
-  ] as const;
-  function drill(link: HTMLAnchorElement, id: string) {
+  const detail = (id: string, label: string) => {
+    const link = el("a", "pv-evidence", label + " →");
     link.href = "#" + id;
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       toDetailed(id);
     });
-  }
-  const chapters = cards.map(([id, name, takeaway, destination, linkText, content]) => {
-    let body: HTMLElement;
+    return link;
+  };
+  const exhibit = (render: () => HTMLElement | null) => {
     try {
-      body = content();
+      return render();
     } catch (error) {
       if (!(error instanceof FactLookupError) || meta.data_source !== "fixture") throw error;
-      body = el("p", "", "This exhibit is unavailable in the synthetic fixture.");
+      return el("p", "", "This exhibit is unavailable in the synthetic fixture.");
     }
-    const link = el("a", "pv-evidence", linkText + " →");
-    drill(link, destination);
+  };
+  const matrix = el("div");
+  const matrixDrawer = disclosure(
+    "Explore the correlation matrix",
+    matrix,
+    detail("heatmap", "Open correlation analysis"),
+  );
+  const refreshMatrix = () => {
+    if (matrixDrawer.open) matrix.replaceChildren(exhibit(() => frequencyTile(context)) ?? el("div"));
+  };
+  matrixDrawer.addEventListener("toggle", refreshMatrix);
+  const evidence = el(
+    "div",
+    "pv-stack pv-evidence-sections",
+    horizonChart(facts, meta.annual_caveat),
+    matrixDrawer,
+    el("h3", "", "How oil and the rupee moved with equities through time"),
+    exhibit(() => rollingTile(data, facts)),
+    detail("rolling", "Inspect rolling windows and events"),
+    el("h3", "", "Same day and the next trading day"),
+    exhibit(() => timingTile(data, facts)),
+    detail("leadlag", "Inspect every lead and lag"),
+    disclosure(
+      "Market snapshot and other exposure comparisons",
+      exhibit(() => snapshot(data, facts)),
+      el(
+        "div",
+        "pv-links",
+        detail("metrics", "Explore market metrics"),
+        detail("spread", "Compare Nifty 50 and Nifty 500"),
+        detail("rupees", "Compare crude in dollars and rupees"),
+        detail("regimes", "Read stress and volatility estimates"),
+      ),
+    ),
+  );
+  const cards = [
+    [
+      "answer",
+      "Answer",
+      "Committee decision",
+      el(
+        "div",
+        "",
+        header,
+        exhibit(() => answer(data, facts)),
+        detail("headline", "Open headline evidence"),
+      ),
+    ],
+    ["evidence", "Evidence", "When the relationships matter", evidence],
+    [
+      "act",
+      "Act",
+      "Keep the equity allocation in place",
+      el(
+        "div",
+        "pv-stack",
+        exhibit(() => decisions(data, facts)),
+        el(
+          "div",
+          "pv-links",
+          detail("decisions", "Review the decision tests"),
+          detail("commentary", "Open the monitoring playbook"),
+          detail("audit", "Verify the data and sources"),
+          detail("ai", "Review the AI checks"),
+        ),
+        questionBox(facts),
+      ),
+    ],
+  ] as const;
+  const chapters = cards.map(([id, name, title, body]) => {
     const node = el(
       "section",
       "pv-chapter",
-      id === "answer" ? header : el("p", "pv-step", name),
-      takeaway ? el("h2", "pv-title", takeaway) : null,
+      el("p", "pv-step", name),
+      id === "answer" ? null : el("h2", "pv-title", title),
       body,
-      link,
     );
     node.id = "story-" + id;
-    const dictionary = id === "data" ? body.querySelector<HTMLAnchorElement>("a.pv-evidence") : null;
-    if (dictionary) drill(dictionary, "dictionary");
     return node;
   });
   const rail = el("nav", "pv-rail");
@@ -591,6 +281,10 @@ export function story(context: Context, toDetailed: (id: string) => void): Story
   let overviewScroll = 0;
   return {
     node,
+    sync(next) {
+      context = next;
+      refreshMatrix();
+    },
     activate() {
       node.hidden = false;
       chapters.forEach((chapter) => current?.observe(chapter));

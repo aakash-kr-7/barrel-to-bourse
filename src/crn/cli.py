@@ -420,11 +420,7 @@ def dashboard_screens() -> None:
 
 @docs_app.command("deck")
 def docs_deck() -> None:
-    """Build the editable committee deck and its PDF, notes and thumbnails."""
-    if not (paths.FIGURES_DIR / "static/three_clocks.png").is_file():
-        docs_figures()
-    if not (paths.FIGURES_DIR / "dashboard/1440_headline.png").is_file():
-        dashboard_screens()
+    """Build the editable deck, presenter handout and their checked PDFs."""
     module = runpy.run_path(str(paths.SLIDES_DIR / "build_deck.py"))
     result = module["build"]()
     console.print(json.dumps(result, indent=2), highlight=False, markup=False)
@@ -470,6 +466,12 @@ def package_stage() -> None:
         console.print("package: local release ledgers absent; archive skipped")
         return
     package()
+
+
+@app.command("verify-shipped")
+def verify_shipped() -> None:
+    """Reproduce the headline and check compiled-file hashes from the extracted ZIP."""
+    runpy.run_path(str(paths.ROOT / "reproduce_headline.py"), run_name="__main__")
 
 
 @facts_app.callback(invoke_without_command=True)

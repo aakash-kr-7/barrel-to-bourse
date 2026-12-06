@@ -1,13 +1,23 @@
 # Crude, the rupee and Indian equities
 
+## Verify in 60 seconds
+
+1. Open the [offline dashboard](dashboard/dist/index.html).
+2. Read the [one-page committee brief](brief/out/brief.pdf).
+3. In the extracted evaluator ZIP, run `python reproduce_headline.py`. It checks the compiled files and recomputes the headline and interval without installing dependencies.
+
+The ZIP starts at the compiled dataset. It supports reproducing the headline and
+rebuilding the offline dashboard from its included inputs. Recompiling the dataset
+from publishers requires the exact EIA, NSE Indices, RBI, FBIL and Cboe VIX snapshots
+listed in the raw manifest. The guarded decision tests also require the tagged source
+checkout and the owner's opt-in. [Evaluator file guide](START_HERE.md) · [Licensing](LICENSING.md)
+
 I built this to answer one question for an investment committee: when crude oil or
 the rupee moves sharply, should we hedge or rebalance our Indian equity exposure?
 
-The short answer is that the rupee, not crude, is what Indian equities moved with, and
-that the tests I set up in advance do not support acting on either signal. The committee
-recommendation is "no action; monitor rupee-led stress". The headline number, with its
-interval, is on the first screen of [`START_HERE.md`](START_HERE.md); evaluators should
-start there.
+The rupee had the clearer same-day relationship with Indian equities. The tests set in
+advance support keeping the allocation and reviewing exposure at the next meeting when
+the monitoring rule trips.
 
 ## How I approached it
 
@@ -34,12 +44,12 @@ start there.
 
 ### Key decisions
 
-- **Two factors, not crude in rupees.** Brent priced in rupees adds the crude and rupee
-  legs with equal weight; they point in opposite directions, so I test them separately.
+- **Separate Brent and the rupee.** Brent priced in rupees adds the crude and rupee
+  returns with equal weight. The model estimates each exposure separately.
 - **Three clocks.** FBIL fixes near midday IST, NSE closes at 15:30 IST and Brent is
-  assessed at the London close. Same-date returns are not simultaneous; the one-day
-  "lead" of crude is consistent with these clocks, does not show which market moved
-  first, and is not a signal.
+  assessed at the London close. A calendar date pairs different market times. The
+  stronger Brent relationships in the timing scan occur where equities move first.
+  The next-session evidence is too weak for a trade.
 - **Pre-registration.** Thresholds, tests and the headline rule were frozen and hashed
   before the holdout was read, and the code refuses to read it otherwise.
 - **Associations, never causes.** Every finding is described as an association, and
@@ -73,7 +83,7 @@ flowchart LR
 | `brief/` | One-page committee brief (template and rendered HTML). |
 | `dashboard/` | The offline single-file dashboard (TypeScript, ECharts). |
 | `slides/` | Slide specification and speaker script. |
-| `docs/` | Methodology, data sources, results, playbook, limitations, AI usage note, event log, as fact templates; `uv run crn docs` renders the number-checked copies into `docs/rendered/`, which ship in the evaluator package. |
+| `docs/` | Methodology, inputs, fact templates and event evidence. `uv run crn docs render` fills and checks the templates. The ZIP includes the main evaluator reading copies. |
 | `config/` | `study.yaml` (every study parameter), the number-check whitelist, the package manifest. |
 | `src/crn/` | The pipeline: `ingest`, `align`, `stats`, `analysis`, `decision`, `ai`, `export`, `report`, `verify`. |
 | `data/` | Raw downloads with manifest, cleaned tables, the compiled dataset. |
@@ -83,8 +93,9 @@ flowchart LR
 
 ## Commands
 
-Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and, for the
-dashboard, Node.js 20 or later. From the repository root in PowerShell:
+The source build uses Python 3.12 via uv and Node.js 22 or later for the dashboard.
+Run these commands from the tagged repository root in PowerShell after staging the
+original inputs. [uv](https://docs.astral.sh/uv/) · [Rebuild prerequisites](START_HERE.md#rebuild-from-the-publishers)
 
 ```powershell
 uv sync
@@ -95,17 +106,22 @@ uv run crn all
 | Command | What it does |
 |---|---|
 | `uv run crn data fetch-public` / `manifest` | Fetch public sources; rebuild and check the raw-file manifest. |
-| `uv run crn align` | Build the aligned dataset, calendar audit and workbook. |
+| `uv run crn align` | Build the aligned dataset, calendar audit and workbook from staged source inputs, including the local VIX file. |
 | `uv run crn analysis` | Run the descriptive analyses. |
 | `uv run crn decision` | Run the decision tests (development; holdout once unsealed). |
 | `uv run crn facts merge` / `freeze` | Merge and freeze the fact registry. |
 | `uv run crn dashboard export` / `build` | Export the dashboard data and build the single file. |
 | `uv run crn docs deck` / `brief` | Build the committee deck (PPTX and PDF) and the one-page brief PDF. |
 | `uv run crn docs` | Render every document, the brief and the figures, then number-check them. |
+| `uv run crn verify-shipped` | The ZIP-only compiled-data, return identity and headline checks. Equivalent to `python reproduce_headline.py`. |
 | `uv run crn verify all` | Release gates: ledgers, number check (documents, dashboard text, brief and deck PDFs), return identity, dashboard parity and QA, code hash against the holdout seal, replication, fact re-derivation, banned claims, raw-file hashes, one facts hash everywhere, package privacy and the single holdout unseal. Replication needs the holdout opt-in described in `docs/p07_runbook.md`. |
 | `uv run crn package` | Build the private evaluator package. |
 
 ## Tests
+
+The full release run on 6 December 2026 reported **376 passed and one expected
+failure**. The expected failure covers a floating-point boundary in the frozen
+regression lag rule.
 
 `uv run pytest` runs the unit and integration suites: the statistics engine
 against reference implementations, the data parsers and calendar audit, look-ahead and
@@ -127,11 +143,12 @@ to why it was made.
 
 AI tools helped with source research, coding, verification, event proposals and a
 first draft of the commentary; none produced a reported number. The
-[AI usage note](docs/ai_usage_note.md) sets out each tool's role, how each
+[AI usage note](docs/rendered/ai_usage_note.md) sets out each tool's role, how each
 output was checked and the errors the checks caught.
 
 ## Data licensing
 
 Publisher terms differ by series. The public repository holds code, metadata, the
-Federal Reserve download and synthetic fixtures; licensed raw data and the built
-dashboard ship only in the private evaluator package. See [LICENSING.md](LICENSING.md).
+Federal Reserve download and synthetic fixtures. The private evaluator package contains
+the compiled dataset and built dashboard. Original restricted files stay with their
+licensed holder. [Licensing details](LICENSING.md)

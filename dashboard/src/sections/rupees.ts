@@ -1,6 +1,7 @@
 import { renderChart } from "../charts/base";
 import { seriesColour, token } from "../charts/theme";
 import { el, estimate, fact, type Child, table } from "../components/dom";
+import { monthlyModel } from "../components/horizons";
 import { fixedNote, section } from "../components/section";
 import { chartValue } from "../format/chart";
 import { FX_LABEL, indices, seriesLabels } from "../state/selection";
@@ -24,6 +25,8 @@ export function renderRupees(context: Context): HTMLElement {
     "R² is the fraction of return variance explained in the fitted sample. Adjusted R² accounts for the number of inputs. AIC and BIC compare fit after a penalty for complexity. Lower values favour a model when the sample is the same. Out-of-sample R² measures performance on later observations.",
   );
   view.body.append(fixedNote(explore) ?? el("span"));
+  const monthly = monthlyModel(facts);
+  if (monthly) view.body.append(monthly);
   const models = data["results/q5_models.json"];
   const modelPath = "results/q5_models.json#models";
   const modelGrid = el("div", "split-grid");

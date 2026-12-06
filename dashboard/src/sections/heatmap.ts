@@ -2,6 +2,7 @@ import { disposeCharts, renderChart } from "../charts/base";
 import { token } from "../charts/theme";
 import { choose, crudeLabels, frequencyLabels, segments } from "../components/filters";
 import { chartData, el, fact } from "../components/dom";
+import { horizonChart } from "../components/horizons";
 import { section } from "../components/section";
 import { chartValue } from "../format/chart";
 import { ANNUAL_MESSAGE, createSelection, factors, pairLabel, seriesOrder } from "../state/selection";
@@ -57,7 +58,13 @@ export function renderHeatmap(context: Context): HTMLElement {
     draw();
   });
   view.body.append(
-    el("div", "detail-exhibit", el("div", "local-controls", frequency.node, unit.label), target),
+    el(
+      "div",
+      "detail-exhibit",
+      el("div", "local-controls", frequency.node, unit.label),
+      target,
+      horizonChart(facts, meta.annual_caveat),
+    ),
   );
   function draw() {
     const recompute = explore && (freq !== "annual_fy" || customRange);
