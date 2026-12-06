@@ -304,6 +304,7 @@ def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, 
         )
         page.wait_for_function("""[...document.querySelectorAll('.chart details[open]')]
             .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
+        page.locator('.route-nav a[data-view="analysis"]').click()
         for chapter in ("decisions", "spread"):
             page.locator(f'.rail__link[data-target="{chapter}"]').click()
             page.evaluate("window.__crn.prepare(true)")

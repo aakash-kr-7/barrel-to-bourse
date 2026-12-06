@@ -46,7 +46,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 requests,
                 errors,
             ):
-                page.locator('.report-jumps a[href="#dashboard"]').click()
+                page.locator('.route-nav a[data-view="overview"]').click()
                 page.evaluate("document.fonts.ready")
                 for name, full_page in (("overview", False), ("overview_full", True)):
                     overview = figures / f"{width}_{name}.png"
@@ -54,6 +54,17 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     files.append(overview)
                 if page.evaluate("document.documentElement.scrollWidth") > width:
                     issues.append(f"Overview overflow at {width}px")
+                page.locator('.route-nav a[data-view="replay"]').click()
+                page.locator('input[name="replay-choice"][value="keep"]').check()
+                page.locator("#replay-reveal").click()
+                page.evaluate("window.__crn.prepare(true)")
+                replay = figures / f"{width}_replay_full.png"
+                page.screenshot(path=replay, full_page=True)
+                files.append(replay)
+                if page.evaluate("document.documentElement.scrollWidth") > width:
+                    issues.append(f"Replay overflow at {width}px")
+                page.locator("#replay-reset").click()
+                page.locator('.route-nav a[data-view="analysis"]').click()
                 page.evaluate("window.__crn.prepare(true)")
                 page.evaluate("document.fonts.ready")
                 if page.locator("[data-event-pin]").count() != expected_events:
@@ -64,9 +75,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 page.screenshot(path=full, full_page=True)
                 files.append(full)
                 for section in SECTIONS:
-                    if section == "metrics":
-                        page.locator('.report-jumps a[href="#metrics"]').click()
-                    elif section == "dictionary":
+                    if section == "dictionary":
                         owner = "audit"
                         if width > 950:
                             page.locator(f'.rail__link[data-target="{owner}"]').click()

@@ -55,7 +55,7 @@ Implemented in `src/crn/verify/parity.py` (replaces the P00 stub in `cli.py` wit
    - If the state differs from the default: `__crn.mode() == "explore"`, the amber label with the exact text "Exploring selected period — not the signed-off result" is visible, and a Reset button is present.
    - `__crn.headlineText()` equals its signed-off value, character for character. The same holds for `#commentary`.
    - Wherever the engine returned insufficient (from `exploreSample()`), an element `[data-insufficient]` with the message is visible in that chart. Expected cases include: 5-session ranges give insufficient correlation; 20 sessions give a correlation but an insufficient beta; 59 sessions give insufficient rolling-60; FY in explore gives the annual message.
-3. **Reset.** After the grid, click Reset: mode is signed-off, the hash is empty, and §1 step 3 passes again on the same page.
+3. **Reset.** After the grid, click Reset: mode is signed-off, the hash carries no filter state (it keeps only the route, such as `#analysis`), and §1 step 3 passes again on the same page.
 4. **Python recompute.** A seeded sample of 20 explore states (at least 6 weekly or monthly, at least 4 near the guard boundaries). For each, take `exploreSample()` and recompute in Python from the data directory's `returns_daily.json` and `levels_daily.json`:
    - weekly and monthly through `crn.align.resample.resample` on the levels;
    - statistics with numpy two-pass formulas, the same as `dashboard/fixtures/make_fixture.py::parity_case`.

@@ -224,7 +224,9 @@ def check(html: Path, out: Path, fixture: bool) -> int:
     with (
         isolated_html(html) as url,
         sync_playwright() as pw,
-        offline_page(pw.chromium, url) as (page, requests, errors),
+        # Explore exhibits live on the Detailed analysis route; open it so the visible
+        # insufficient-data messages can be checked.
+        offline_page(pw.chromium, url + "#analysis") as (page, requests, errors),
     ):
         page.evaluate("window.__crn.prepare()")
         headline = page.evaluate("window.__crn.headlineText()")
@@ -297,13 +299,17 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.get_by_role("button", name="Reset to study dates").click()
         mismatches, _, _ = fact_mismatches(page, facts)
         reset_ok = (
-            page.evaluate("window.__crn.mode() === 'signed-off' && location.hash === ''")
+            # Reset clears the filter state; the hash keeps only the current route.
+            page.evaluate(
+                "window.__crn.mode() === 'signed-off' && ['', '#analysis'].includes(location.hash)"
+            )
             and not mismatches
         )
+        page.locator('.route-nav a[data-view="analysis"]').click()
         page.locator('.rail__link[data-target="heatmap"]').click()
         page.locator('#frequency [data-value="annual_fy"]').click()
         fy_ok = (
-        page.locator("#heatmap p.source")
+            page.locator("#heatmap p.source")
             .get_by_text(meta["annual_caveat"], exact=False)
             .is_visible()
         )

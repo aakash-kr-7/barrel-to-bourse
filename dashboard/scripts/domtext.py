@@ -44,6 +44,11 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         sync_playwright() as pw,
         offline_page(pw.chromium, url + "#headline") as (page, requests, errors),
     ):
+        # The page shows one route at a time; reveal all three so innerText covers the
+        # whole report, as the print view does.
+        page.evaluate(
+            "document.querySelectorAll('main > [data-view]').forEach(n => n.hidden = false)"
+        )
         page.evaluate("window.__crn.prepare()")
         page.locator("details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
         page.wait_for_function("""[...document.querySelectorAll('.chart details')]

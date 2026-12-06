@@ -107,6 +107,8 @@ test-results/
 
 # --- Build logs ---------------------------------------------------------------
 /build/logs/
+# Browser QA reports and screenshots show private evaluator data.
+/build/qa/
 
 
 # --- OS and editor files ------------------------------------------------------

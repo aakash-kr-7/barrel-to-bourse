@@ -33,6 +33,8 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                 }))""")
 
         def navigate(chapter: str) -> None:
+            if not page.locator(".rail").is_visible():
+                page.locator('.route-nav a[data-view="analysis"]').click()
             page.locator(f'.rail__link[data-target="{chapter}"]').click()
 
         scan("dashboard_overview")
