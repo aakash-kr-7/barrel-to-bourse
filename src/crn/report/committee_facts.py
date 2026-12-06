@@ -7,9 +7,11 @@ from pathlib import Path
 
 from crn import paths
 from crn.facts import FactStore, build_fact
+from crn.report.brent_facts import with_brent_facts
 
 
 def with_committee_facts(store: FactStore, root: Path = paths.ROOT) -> FactStore:
+    store = with_brent_facts(store, root)
     exhibit = root / "build/dashboard_data/committee.json"
     if not exhibit.is_file():
         return store

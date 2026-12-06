@@ -194,3 +194,6 @@ Desktop.ini
 
 # Brent increment study (contract brent-increment-v1): aggregates of restricted series [D-027, D-085]
 /build/results/brent_increment/
+
+# Committee brief rendered from brief/committee_brief.html.j2 (generated, like brief/brief.html)
+/brief/committee_brief.html

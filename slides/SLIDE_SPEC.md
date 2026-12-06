@@ -98,7 +98,7 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** None of the trading tests cleared its threshold
 - **Body:**
-  - Crude shock|Change in next-week loss risk across {{ f(H ~ "shock_episodes.n500.primary") }} shock episodes.|Lower bound must exceed {{ f("protocol.gate_min_rd.holdout.n500.primary") }}.
+  - Crude shock|Change in next-week loss risk across {{ f(H ~ "shock_episodes.n500.primary") }} shock episodes.|Estimate at least {{ f("protocol.gate_min_rd.holdout.n500.primary") }} and lower bound above zero.
   - Rupee-stress hedge|Average loss on the worst five-session outcomes versus a fixed hedge of comparable size.|The likely range must be below zero.
   - Loss forecast|Improvement over recent volatility alone.|The lower bound must be above zero.
   - Three rules set in advance and tested on 2024–26 data.

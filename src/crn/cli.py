@@ -409,6 +409,30 @@ def docs_brief(
         verify_numcheck(pdf)
 
 
+@docs_app.command("committee-brief")
+def docs_committee_brief() -> None:
+    """Render the Brent increment committee brief, print it to one A4 page and number-check it."""
+    from crn.report import brief
+    from crn.report.render import render_all
+
+    res = render_all(_docs_store(), only=("committee_brief.html.j2",))  # type: ignore[arg-type]
+    assert res.numcheck is not None
+    if not res.ok:
+        for v in res.numcheck.violations:
+            console.print(f"[red]VIOLATION[/red] {v}", highlight=False)
+        for e in res.numcheck.sentinel_errors:
+            console.print(f"[red]SENTINEL[/red] {e}", highlight=False)
+        raise typer.Exit(1)
+    pdf = brief.build_release(
+        paths.BRIEF_DIR / "committee_brief.html", "committee_brief.html", "committee_brief"
+    )
+    pages = brief.count_pages(pdf)
+    console.print(f"committee brief: {pdf.relative_to(paths.ROOT).as_posix()} ({pages} A4 page(s))")
+    if pages != 1:
+        raise typer.Exit(1)
+    verify_numcheck(pdf)
+
+
 def dashboard_screens() -> None:
     """Capture the offline dashboard's screenshots and signed-off print PDF."""
     subprocess.run(

@@ -54,8 +54,14 @@ def count_pages(pdf: Path) -> int:
     return len(PdfReader(str(pdf)).pages)
 
 
-def build_release() -> Path:
-    """Print the approved text with embedded fonts and capture number evidence [D-123]."""
+def build_release(
+    source: Path | None = None, check_name: str = "brief.html", stem: str = "brief"
+) -> Path:
+    """Print the approved text with embedded fonts and capture number evidence [D-123].
+
+    ``source`` defaults to ``brief/brief.html``; ``check_name`` is its check-mode copy in
+    ``build/rendered_check/``; outputs are ``brief/out/<stem>.html|.pdf|.numbers.txt``.
+    """
     from playwright.sync_api import sync_playwright
 
     out = paths.ensure_dir(paths.BRIEF_DIR / "out")
@@ -72,10 +78,10 @@ def build_release() -> Path:
             f"unicode-range:{unicode_range};}}"
         )
     style = "<style>" + "\n".join(css) + "</style></head>"
-    html = out / "brief.html"
-    pdf = out / "brief.pdf"
+    html = out / f"{stem}.html"
+    pdf = out / f"{stem}.pdf"
     html.write_text(
-        brief_path().read_text(encoding="utf-8").replace("</head>", style, 1),
+        (source or brief_path()).read_text(encoding="utf-8").replace("</head>", style, 1),
         encoding="utf-8",
         newline="\n",
     )
@@ -85,9 +91,9 @@ def build_release() -> Path:
         page.emulate_media(media="print")
         page.evaluate("document.fonts.ready")
         page.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True)
-        check = paths.BUILD_DIR / "rendered_check" / "brief.html"
+        check = paths.BUILD_DIR / "rendered_check" / check_name
         page.set_content(check.read_text(encoding="utf-8"))
-        (out / "brief.numbers.txt").write_text(
+        (out / f"{stem}.numbers.txt").write_text(
             page.locator("body").inner_text(), encoding="utf-8", newline="\n"
         )
     return pdf
