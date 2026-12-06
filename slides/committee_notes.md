@@ -6,7 +6,6 @@
 {%- set GATE = "protocol.gate_min_rd.holdout.n500.primary" -%}
 {%- set H = "decision.holdout." -%}
 {%- set E = "ai.events." -%}
-{%- set R = "brent.replay." -%}
 # Speaker notes: Brent increment committee talk
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
@@ -18,18 +17,15 @@ answers specification, assumption, robustness and ownership questions.
 
 ## 1. Decision (0:00–1:15)
 
-The committee asked whether a sharp Brent move, on top of a weak rupee, should change the
-equity book. Our recommendation: keep the allocation and the rupee monitoring you already
-have. Do not add a Brent trigger, do not switch between the Nifty 50 and the Nifty 500,
-and do not promote a hedge.
+Keep the allocation and monitor the rupee. When the rupee was already weaker, a jump
+in Brent crude showed no clear increase in five-session loss risk for either Nifty index.
+Keep the existing alerts, hedge and index mix.
 
 [Point to the large number.] On days when the rupee was already under stress, a Brent jump
 on top changed the chance of a Nifty 500 loss beyond {{ f(LOSS) }} over the next week by
 {{ f(RD5) }}. That is {{ f("brent.days.h5.cell.dual") }} days in {{ nobs(RD5) }} episodes.
 
-The honest caveat is power. The interval runs from {{ ci(RD5, "") }}. We cannot rule out a
-large effect; we simply have not seen one. The next six slides show why the rupee, not
-Brent, carries the signal, and when we would look again.
+The interval is {{ ci(RD5, "") }}. With so few episodes, a large increase remains possible.
 
 ## 2. Signals (1:15–2:25)
 
@@ -64,20 +60,18 @@ and those intervals are much tighter because there are more episodes.
 [Pause.] Should we switch to the Nifty 50 or Nifty 500? The paired gap rests on one extra
 loss day and disappears in the full-sample sensitivities. No index switch.
 
-## 4. Replay (3:55–5:05)
+## 4. Timing (3:55–5:05)
 
-What would you have seen in real time? This is the latest dual-stress day,
-{{ f(R ~ "daily.signal.date") }}, picked by date before we read its outcome.
+[Walk left to right.] The rupee fixing is published around lunchtime in India. Brent’s
+London assessment comes after the Indian market closes. The assessment date alone
+doesn't tell us when the figure became available to the committee.
 
-[Walk left to right.] The rupee fixing came out around lunchtime, before the NSE close.
-Brent’s London close came after Indian markets shut. Your existing alert had already
-fired, because rupee-priced Brent rose {{ f(R ~ "daily.brent_inr.return") }}%.
-
-If you could have traded at the next open, both indices rose over the week. But EIA
-publishes Brent in weekly batches. The first public release came on
-{{ f(R ~ "daily.alfred.vintage") }}, so the earliest provable entry was
-{{ f(R ~ "daily.weekly_release.delay") }} sessions later. Neither path crossed the loss line.
-One day is an illustration, not evidence.
+The headline test assumes the figure could be used at the next Indian open. EIA
+publishes Brent in weekly batches. Waiting for that release moved entry a median
+{{ f("brent.release_delay.daily.sessions.median") }} sessions later. The Nifty 500
+estimate was then {{ f("brent.rd.h5.n500.dual_vs_fx_only_weekly") }}. The wide range
+leaves both a decrease and an increase possible. The dashboard simulation shows how
+the committee would review an alert once the inputs were available.
 
 ## 5. Trading checks (5:05–6:05)
 
@@ -98,8 +92,8 @@ support monitoring, not trading.
 How did we use AI? ChatGPT scanned stress windows and proposed
 {{ f(E ~ "proposed") }} dated events. Each one had to pass a primary source.
 
-[Point to the green card.] A useful one: the fuel excise cut on 27 March 2026, a
-dual-stress day, confirmed by a government release. We show it as coincident, not causal.
+[Point to the green card.] A useful one: a government release confirmed the fuel excise
+cut on 27 March 2026. We use verified events as context for the market charts.
 
 [Point to the red card.] A rejected one: the 2017 US inauguration. The source confirmed the
 date but showed no market link. A third claim kept its status only after we replaced a dead
@@ -108,16 +102,16 @@ NSE link with NSE’s own archive.
 ## 7. Review rule (7:00–8:40)
 
 When does the committee look again? Keep the two signed alerts from the original monitoring
-policy. The risk team checks them after the daily FBIL fixing. If either fires, review
+policy. The risk team checks each when its inputs are available. If either fires, review
 exposure at the next meeting.
 
 Re-test Brent only on fresh data after {{ f("data.analytical_cutoff.daily.core") }}, under
 the same contract. It needs {{ f("brent.contract.h5.n500.min_episodes") }} episodes, and
-the whole history gave us {{ nobs(RD5) }}, so that will take years.
+the whole study had {{ nobs(RD5) }}.
 
-**At 7:40, open the offline dashboard at Decision tests** (`dashboard/dist/index.html#decisions`).
-This is where the committee can check the gates after the meeting. [Click Monitoring
-playbook in the rail.] The playbook pairs each alert with its action. [Return to the slide
-by 8:25. If the file is slow to open, stay on this slide.]
+**At 7:40, open the public dashboard.** [Point to the finding and the wide range.
+Choose Detailed analysis, then select Run a simulation. Choose Keep and reveal the
+outcome.] The simulation illustrates the existing alert and shows the aggregate trading checks.
+[Return to the slide by 8:25.]
 
 Until a fresh test says otherwise: keep the allocation, watch the rupee. Thank you.

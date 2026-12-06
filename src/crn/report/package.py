@@ -23,15 +23,15 @@ from crn.verify.ledgers import verify_ledgers
 
 COMPILED_MANIFEST = "data/final/manifest.sha256"
 RELEASE_FILES = {
-    "brief/out/brief.pdf": "brief.pdf",
-    "brief/out/brief.numbers.txt": "brief.numbers.txt",
+    "brief/out/committee_brief.pdf": "brief.pdf",
+    "brief/out/committee_brief.numbers.txt": "brief.numbers.txt",
     "dashboard/dist/index.html": "dashboard/dist/index.html",
-    "slides/out/deck.pptx": "deck.pptx",
-    "slides/out/deck.pdf": "deck.pdf",
-    "slides/out/deck.numbers.txt": "deck.numbers.txt",
+    "slides/out/committee/deck.pptx": "deck.pptx",
+    "slides/out/committee/deck.pdf": "deck.pdf",
+    "slides/out/committee/deck.numbers.txt": "deck.numbers.txt",
     "slides/out/qa_cheat_sheet.pdf": "qa_cheat_sheet.pdf",
     "slides/out/qa_cheat_sheet.numbers.txt": "qa_cheat_sheet.numbers.txt",
-    "docs/rendered/speaker_notes.md": "speaker_notes.md",
+    "docs/rendered/committee_speaker_notes.md": "speaker_notes.md",
 }
 REQUIRED = (
     *RELEASE_FILES,
@@ -45,6 +45,11 @@ REQUIRED = (
     "build_control/fix_queue.md",
     "build/dashboard_data/meta.json",
     "build/dashboard_data/committee.json",
+    "build/results/brent_increment/evidence.json",
+    "docs/analysis_contracts/alfred_dcoilbrenteu_vintages.csv",
+    "docs/assignment_coverage.md",
+    "docs/ownership_extract.md",
+    "docs/verify_committee_finding.md",
     "build/facts/facts.json",
     "build/facts/facts.lock.json",
     "data/final/crude_rupee_nifty_dataset.xlsx",
@@ -79,12 +84,17 @@ READING_PAGES = {
     "LICENSING.md",
     "data/interim/validation_report.md",
     "docs/HUMAN_DOWNLOADS.md",
+    "docs/assignment_coverage.md",
+    "docs/brent_increment_decision.md",
     "docs/committee_evidence.md",
     "docs/data_dictionary.md",
     "docs/data_sources.md",
     "docs/p07_runbook.md",
     "docs/source_timing.md",
+    "docs/ownership_extract.md",
+    "docs/verify_committee_finding.md",
     "docs/rendered/ai_usage_note.md",
+    "docs/rendered/event_verification.md",
     "docs/rendered/playbook.md",
     "docs/rendered/results_decision.md",
     "docs/rendered/results_q1_q3.md",
@@ -112,6 +122,13 @@ def reader_html(name: str, markdown: str) -> str:
             if link.scheme or not link.path:
                 continue
             target = posixpath.normpath(posixpath.join(posixpath.dirname(name), link.path))
+            if target in RELEASE_FILES:
+                shipped = RELEASE_FILES[target]
+                link = link._replace(
+                    path=posixpath.relpath(shipped, posixpath.dirname(name) or ".")
+                )
+                target = shipped
+                token.attrSet("href", urlunsplit(link))
             if target in READING_PAGES:
                 token.attrSet("href", urlunsplit(link._replace(path=link.path[:-3] + ".html")))
     body = renderer.renderer.render(tokens, renderer.options, {})
@@ -122,7 +139,8 @@ def reader_html(name: str, markdown: str) -> str:
         "body{max-width:69rem;margin:2rem auto;padding:0 1rem;color:#16232f;"
         "font:1rem/1.55 system-ui,sans-serif}a{color:#1b4f72}h1,h2{line-height:1.2}"
         "td,th{padding:.45rem .65rem;border:1px solid #d3dfe7;text-align:left}"
-        "table{border-collapse:collapse}pre{overflow:auto;background:#eef4f7;padding:1rem}"
+        "table{border-collapse:collapse;overflow-wrap:anywhere}code{overflow-wrap:anywhere}"
+        "pre{overflow:auto;background:#eef4f7;padding:1rem}"
         "</style><main>" + body + "</main></html>"
     )
 
@@ -190,11 +208,13 @@ def build() -> tuple[Path, Path, int]:
                 arcname = RELEASE_FILES.get(name, name)
                 if arcname in READING_PAGES or name == "README.md":
                     text = file.read_text(encoding="utf-8")
-                    if name in ("README.md", "START_HERE.md"):
-                        for original, shipped in RELEASE_FILES.items():
-                            text = text.replace(f"]({original})", f"]({shipped})").replace(
-                                f"]({original}#", f"]({shipped}#"
-                            )
+                    for original, shipped in RELEASE_FILES.items():
+                        folder = posixpath.dirname(arcname) or "."
+                        old = posixpath.relpath(original, folder)
+                        new = posixpath.relpath(shipped, folder)
+                        text = text.replace(f"]({old})", f"]({new})").replace(
+                            f"]({old}#", f"]({new}#"
+                        )
                     zip_file.writestr(arcname, text)
                     if arcname in READING_PAGES:
                         zip_file.writestr(arcname[:-3] + ".html", reader_html(arcname, text))
@@ -214,6 +234,12 @@ def build() -> tuple[Path, Path, int]:
                 COMPILED_MANIFEST,
                 "".join(f"{sha}  {Path(name).name}\n" for name, sha in final.items()),
             )
+        with ZipFile(temp_zip, "a", compression=ZIP_DEFLATED) as zip_file:
+            manifest = "".join(
+                f"{hashlib.sha256(zip_file.read(name)).hexdigest()}  {name}\n"
+                for name in sorted(zip_file.namelist())
+            )
+            zip_file.writestr("SHA256SUMS.txt", manifest)
         with ZipFile(temp_zip) as zip_file:
             entries = set(zip_file.namelist())
             if len(entries) != len(zip_file.namelist()):
@@ -223,9 +249,9 @@ def build() -> tuple[Path, Path, int]:
             if not set(RELEASE_FILES.values()).issubset(entries):
                 raise ValueError("The evaluator package is missing release outputs")
         standalone = [
-            ("brief/out/brief.pdf", brief),
-            ("slides/out/deck.pptx", out / "deck.pptx"),
-            ("slides/out/deck.pdf", out / "deck.pdf"),
+            (source, out / shipped)
+            for source, shipped in RELEASE_FILES.items()
+            if shipped in ("brief.pdf", "deck.pptx", "deck.pdf")
         ]
         for source, target in standalone:
             shutil.copyfile(root / source, Path(temp) / target.name)

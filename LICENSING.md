@@ -20,6 +20,8 @@ The acquisition snapshot was reviewed on 4 December 2026. The public repository 
 
 Mixed tables inherit the restrictions of their inputs. Store any table containing VIX levels or changes under `data/interim/local/` or `data/final/local/`. Distributed analytical outputs must be reviewed for row-level or reconstructible restricted series before release. The code is all rights reserved by its author until a software licence is chosen.
 
+The private evaluator bundle includes the compiled research tables and the offline dashboard under the existing evaluator-use policy. Only the Board H.10 snapshots accompany the raw manifest and download log. The Brent exhibit uses a list of ALFRED publication dates to reproduce its weekly timing sensitivity. The list has one date field and carries no Brent prices or returns. The public companion contains rounded study summaries, sample totals and publisher links. The [publisher guide](docs/HUMAN_DOWNLOADS.md) identifies the withheld originals and official retrieval routes.
+
 ## Dashboard fonts and libraries
 
 The dashboard bundles IBM Plex Sans (weights 400, 500, 600) and IBM Plex Mono (weights 400, 500), Latin subset, woff2. Both are © IBM Corp. and licensed under the SIL Open Font License 1.1, which permits bundling and redistribution with software provided the fonts are not sold on their own. They are installed from the npm packages `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` 5.3.0, whose `LICENSE` files carry the full OFL text. [R-051]

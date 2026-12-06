@@ -1,19 +1,21 @@
 # Crude, the rupee and Indian equities
 
+[Open Barrel to Bourse](https://aakash-kr-7.github.io/barrel-to-bourse/) for the public dashboard, detailed analysis, simulation and PDF downloads.
+
 ## Six main deliverables
 
 - [Offline dashboard](dashboard/dist/index.html)
-- [One-page brief](brief/out/brief.pdf)
-- [Presentation and speaker notes](slides/out/deck.pdf)
+- [One-page brief](brief/out/committee_brief.pdf)
+- [Presentation](slides/out/committee/deck.pdf) and [speaker notes](docs/rendered/committee_speaker_notes.md)
 - [Compiled dataset](data/final/crude_rupee_nifty_dataset.xlsx)
 - [Methodology](docs/methodology.md)
 - [AI usage note](docs/rendered/ai_usage_note.md)
 
-## Verify in 60 seconds
+## Verify the finding
 
 1. Open the [offline dashboard](dashboard/dist/index.html).
-2. Read the [one-page committee brief](brief/out/brief.pdf).
-3. In the extracted evaluator ZIP, run `python reproduce_headline.py`. It checks the compiled files and recomputes the headline and interval without installing dependencies.
+2. Read the [one-page committee brief](brief/out/committee_brief.pdf).
+3. In the extracted evaluator ZIP, run `python -I reproduce_headline.py`. It checks the hashes and headline arithmetic. The [locked reproduction](docs/verify_committee_finding.md) regenerates the intervals and chart data.
 
 The ZIP starts at the compiled dataset. It supports reproducing the headline and
 rebuilding the offline dashboard from its included inputs. Recompiling the dataset
@@ -24,9 +26,10 @@ checkout and the owner's opt-in. [Evaluator file guide](START_HERE.md) · [Licen
 I built this to answer one question for an investment committee: when crude oil or
 the rupee moves sharply, should we hedge or rebalance our Indian equity exposure?
 
-The rupee had the clearer same-day relationship with Indian equities. The tests set in
-advance support keeping the allocation and reviewing exposure at the next meeting when
-the monitoring rule trips.
+Keep the allocation and monitor the rupee. When the rupee was already weaker, Brent's
+jump showed no clear increase in five-session loss risk for either Nifty index. The
+Nifty 500 estimate was +0.5 percentage points, with a 95% interval of −18.5 to +22.1.
+Only 14 episodes had both moves, so a substantial increase is still possible.
 
 ## How I approached it
 

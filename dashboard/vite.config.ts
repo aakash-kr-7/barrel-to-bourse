@@ -2,6 +2,7 @@
 // dist/index.html with code, CSS, fonts and data inlined [D-009, D-079].
 // Data is injected at build time through the virtual module "virtual:crn-data"
 // from the directory chosen by CRN_DASHBOARD_DATA (scripts/data_dir.mjs).
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig, type Plugin } from "vitest/config";
@@ -42,6 +43,17 @@ function crnData(): Plugin {
           else throw new Error(`crn-data: cannot read ${file} in ${dir}`, { cause: e });
         }
         this.addWatchFile(join(dir, file));
+      }
+      const brentPath = join(import.meta.dirname, "../build/results/brent_increment/evidence.json");
+      if ((bundle["meta.json"] as { data_source: string }).data_source === "real" && existsSync(brentPath)) {
+        const raw = readFileSync(brentPath);
+        const digest = createHash("sha256").update(raw).digest("hex");
+        if (digest !== "ca0bf71fcc6a12703ebfc4f2b5fcb702a1c2ac821b0518f25e445ff2ed861ef3") {
+          throw new Error("Brent increment evidence does not match the approved record");
+        }
+        const { cutoff, primary_dual_vs_fx_only, thresholds } = JSON.parse(raw.toString("utf8"));
+        bundle.brentIncrement = { cutoff, primary_dual_vs_fx_only, thresholds };
+        this.addWatchFile(brentPath);
       }
       // JSON.parse of one string literal parses faster than an object literal.
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(bundle))});`;

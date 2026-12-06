@@ -1,24 +1,25 @@
 # Barrel to Bourse public companion
 
-[Public site](https://aakash-kr-7.github.io/barrel-to-bourse/) · [Local site files](../public-companion/) · [Private evaluator handoff](evaluator_dashboard_handoff.md)
+[Public site](https://aakash-kr-7.github.io/barrel-to-bourse/) · [Local site files](../public-companion/)
 
 ## What the public page shares
 
 | Exhibit | Published evidence | Trace in the evaluator build | Coverage kept private |
 | --- | --- | --- | --- |
-| Headline and period comparison | Four fixed windows with five pair estimates and their two-decimal 95% ranges; window endpoints and counts. The USD/INR–Nifty 500 change is −0.18 (−0.35 to +0.02). | `committee.json` daily summaries and `change_2026_vs_2024_25.fx_n500`; [committee evidence](committee_evidence.md). | Market levels and returns, trading-date lists, arbitrary dates and filters. |
-| Q1 · Return frequency | Nifty 500 examples at daily, weekly and monthly frequency; the financial-year and calendar-year Brent comparisons and counts. | `q1_corr.json`; [Q1 results](rendered/results_q1_q3.md#return-frequency). | The full set of pair estimates, ranges and counts across frequencies. |
-| Q2 · Changes and unusual periods | Summary of the anomaly checks; latest 60-session Brent–Nifty 500 estimate and rolling average. Three 20-session volatility comparisons for Nifty 500 with rounded ranges, endpoint spans and window counts. | `q2_rolling.json`, `q2_anomalies.json`, `committee.json#volatility`; [committee evidence](committee_evidence.md). | Rolling plots, the individual windows, anomaly dates, event overlays and the detailed volatility view. |
-| Q3 · Timing | The Brent finding in the scan, the two next-session checks with ranges that include zero, and the different market clocks. | `q3_leadlag.json`, `q3_tz_split.json`; [timing results](rendered/results_q1_q3.md#market-timing). | Daily and weekly scans and session-level inputs. |
+| Headline | Rounded loss-risk differences with 95% ranges, group sizes and aggregate loss rates for both indices. | `build/results/brent_increment/evidence.json#primary_dual_vs_fx_only`; [decision record](brent_increment_decision.md). | Episode dates and returns, replay inputs and paths. |
+| Period comparison | Four fixed windows with five pair estimates and their two-decimal 95% ranges, endpoints and counts. The USD/INR–Nifty 500 change is −0.18 (−0.35 to +0.02). | `committee.json` daily summaries and `change_2026_vs_2024_25.fx_n500`; [committee evidence](committee_evidence.md). | Market levels and returns, trading-date lists, arbitrary dates and filters. |
+| Q1 · Return frequency | All five return series, fixed matrices at every frequency, rounded 95% ranges and counts. | `q1_corr.json`; [Q1 results](rendered/results_q1_q3.md#return-frequency). | Session-level inputs and arbitrary date filters. |
+| Q2 · Changes and unusual periods | Yearly medians of 60- and 180-session rolling correlations, current 60-session reading and historical average, aggregate regimes and the volatility comparison. | `q2_rolling.json`, `q2_kpi.json`, `regimes.json`, `committee.json#volatility`; [committee evidence](committee_evidence.md). | Individual overlapping windows, dated anomaly rows and returns. |
+| Q3 · Timing | Rounded daily and weekly aggregate lag estimates, scan-adjusted bands, next-session checks and market clocks. | `q3_leadlag.json`, `q3_tz_split.json`; [timing results](rendered/results_q1_q3.md#market-timing). | Session-level inputs and dated market moves. |
 | Q4 · The two Nifty indices | Selected daily correlations and two full-study paired sensitivity differences with 95% ranges, rounded to three decimals because the estimates are close to zero. | `committee.json#daily`; `q4.beta_diff.daily.n500_minus_n50.brent_usd` and `q4.beta_diff.daily.n500_minus_n50.usdinr` in the fact registry. | Daily spread, rolling comparisons, native price and total-return series, and factsheet weights. |
-| Q5 · Dollar and rupee Brent | Same-day fit comparison, rounded correlation of the two Brent measures and the limits of the later-data check. | `q5_models.json`, `q5_variance.json`; [Q5 results](rendered/results_q4_q5_regimes.md#compare-oil-currencies). | Rupee Brent observations, fitted values, residuals and assignment model tables. |
-| Headline compact chart | The same two published USD/INR–Nifty 500 estimates (2026 and 2024–25) drawn as interval marks on a −1 to +1 scale. | `committee.json#daily`, as for the headline. | Nothing new: the marks use the rounded values shown in text. |
+| Q5 · Dollar and rupee Brent | Rounded same-period model fits for each index and frequency, correlation of the two Brent measures and the limits of the later-data check. | `q5_models.json`, `q5_variance.json`; [Q5 results](rendered/results_q4_q5_regimes.md#compare-oil-currencies). | Rupee Brent observations, fitted values and residuals. |
+| Supporting correlation chart | The two published USD/INR–Nifty 500 estimates (2026 and 2024–25) drawn as interval marks on a −1 to +1 scale. | `committee.json#daily`, as for the period comparison. | The marks use the rounded values shown in text. |
 | Run a simulation (illustrative) | A dateless scenario: an alert fires, the reader picks keep, hedge or cut, then sees the three published aggregate trading-test results already listed under the decision. No prices, returns, dates or episode values. | Frozen decision fact records, as for the committee decision. | The dated replay of the recorded 2026 alert, its timeline, model probability and outcome paths stay in the private offline dashboard (`#replay`). |
 | Committee decision | Keep the allocation, watch the rupee and review at the next meeting if an existing alert fires. Headline results of the three pre-set trading tests, including the aggregate shock risk difference and switched-hedge loss difference. | Frozen decision fact records and [decision results](rendered/results_decision.md). | Episode dates and per-episode values; daily hedge or model outcomes and forecast probabilities. |
 
 The period comparison starts at Full study. The three other choices are 2024–25, 2026 through 27 November and the verified combined 2024–26 period. The 2020 exclusion belongs to the separate volatility comparison, where it excludes every window containing a 2020 session. A 95% range on a period estimate and the range on the difference between periods answer different questions.
 
-The page's **Evidence and access** block (`#access`) states the two routes: share the public page itself, and evaluators open `START_HERE.md` in the private package and then the offline dashboard, which needs no sign-in, keys or network.
+The public site and its **Downloads** links are the presentation entry point. The private ZIP links back from `START_HERE.html`. Its detailed offline dashboard needs no sign-in, keys or network.
 
 ## Source and output rights review
 
@@ -34,7 +35,7 @@ The page's **Evidence and access** block (`#access`) states the two routes: shar
 | FRED mirrors | Identification and cross-checks only in the study. The public site carries no FRED payloads. | [FRED terms](https://fred.stlouisfed.org/legal) |
 | Newsreader and IBM Plex Sans | The two local fonts may be redistributed under the SIL Open Font License. The site’s published files include their notices. | [Newsreader licence](https://github.com/google/fonts/blob/main/ofl/newsreader/OFL.txt) · [Plex licence notice](../public-companion/Plex-OFL.txt) |
 
-Publication scope is limited to the named, original study summaries and publisher links. The publisher terms reviewed do not establish a separate grant for republishing the input observations. No broader rights are asserted for the private evaluator files, derived series, publication of market data or reuse of the software. The smallest daily comparison includes 213 observations. One rounded correlation and two rounded bounds per pair and period, plus the endpoint dates and counts, do not specify the underlying observations. The site ships no daily date arrays, means or sums by date, paired scatters, overlapping rolling sequences, small episode tables, or on-demand queries that could be combined to recover records. The SVG marks use the same rounded values shown in text. The public page offers no downloads of research data.
+Publication scope is limited to original study summaries and publisher links. The smallest period in the daily comparison contains 213 sessions. The Brent loss exhibit groups 16 joint-move days across 14 episodes into a single aggregate row. The grouped estimates, rounded bounds, period endpoints and counts do not give the underlying market observations. The site contains no daily date arrays, means or sums by date, paired scatters, overlapping rolling sequences, rows for individual episodes, or arbitrary queries. The PDF downloads carry the same aggregate findings.
 
 ## What the brief and README should say
 
@@ -42,7 +43,7 @@ The public link opens without an account and covers all five questions with sele
 
 ## Publishing the site
 
-Serve `public-companion/` as static files. GitHub Pages uses the repository’s isolated `gh-pages` root. The publication branch contains the seven files in that directory and the empty `.nojekyll` marker. Keep the evaluator package and the main source tree outside that branch. Before another release, compare each changed public result with its evidence above and repeat the browser and file review.
+Serve `public-companion/` as static files. Run `python dashboard/scripts/export_public_evidence.py` from the locked environment to rebuild the reviewed aggregate payload. Run `python -m crn.cli docs committee-brief` and `python slides/build_committee_deck.py`, then copy the brief PDF, presentation PDF and PowerPoint into `public-companion/` as `brief.pdf`, `deck.pdf` and `deck.pptx`. Run `python dashboard/scripts/render_public_previews.py` to generate the on-page brief and slide previews from the public PDFs. The public deck uses aggregate timing evidence. The recorded daily replay remains available in the private evaluator dashboard. GitHub Pages uses the isolated `gh-pages` root, with the public static files and the empty `.nojekyll` marker. Before each release, compare the exhibits with their evidence and repeat the browser and file checks.
 
 ## Release checks · 6 December 2026
 

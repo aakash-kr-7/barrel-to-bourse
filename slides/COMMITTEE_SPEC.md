@@ -6,15 +6,14 @@
 {%- set GATE = "protocol.gate_min_rd.holdout.n500.primary" -%}
 {%- set H = "decision.holdout." -%}
 {%- set E = "ai.events." -%}
-{%- set R = "brent.replay." -%}
 # Slide specification: Brent increment committee talk
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
 Build spec for `slides/build_committee_deck.py`. Seven main slides, one question each, for
 a ten-minute talk, then four appendix slides. The same evidence record feeds the A4 brief
-(`brief/committee_brief.html.j2`): contract brent-increment-v1, `evidence.json` and the
-descriptive `replay.json`, plus the frozen registry. Fact tokens render through
+(`brief/committee_brief.html.j2`): contract brent-increment-v1, `evidence.json` and
+the frozen registry. Fact tokens render through
 `crn.templating` (`f`, `ci`, `nobs`) and the rendered deck must pass
 `crn verify numcheck`. Never type a number into a slide.
 
@@ -37,14 +36,14 @@ descriptive `replay.json`, plus the frozen registry. Fact tokens render through
 ### 1. Decision
 
 - **Question:** What should the committee do?
-- **Title:** Keep the allocation: a Brent jump added no demonstrated risk once the rupee was known
+- **Title:** Keep the allocation and monitor the rupee
 - **Body:**
-  - Keep the equity allocation and the rupee-led monitoring. Add no Brent trigger, no index switch and no hedge.
+  - When the rupee was already weaker, a Brent jump showed no clear increase in five-session loss risk. Keep the existing alerts, hedge and index mix.
   - {{ f(RD5) }}
-  - Extra chance of a Nifty 500 loss beyond {{ f(LOSS) }} in the next week when Brent also jumped on a rupee-stress day
+  - Change in Nifty 500 five-session loss risk when Brent also jumped (pp means percentage points)
   - 95% CI {{ ci(RD5, "") }} · {{ f("brent.days.h5.cell.dual") }} days in {{ nobs(RD5) }} episodes against {{ f("brent.days.h5.cell.fx_only") }} rupee-only days
-  - Review|At the next meeting if an existing rupee alert fires
-  - Caveat|Too few episodes to rule out up to {{ f("brent.rd_hi.h5.n500.dual_vs_fx_only") }} for the Nifty 500
+  - Review|At the next meeting if either existing alert fires
+  - Main limit|Few episodes leave room for up to {{ f("brent.rd_hi.h5.n500.dual_vs_fx_only") }} for the Nifty 500
 - **Seconds:** 75
 
 ### 2. Signals
@@ -61,25 +60,25 @@ descriptive `replay.json`, plus the frozen registry. Fact tokens render through
 ### 3. Indices
 
 - **Question:** What did each index do?
-- **Title:** Neither index showed a demonstrated Brent increment under rupee stress
+- **Title:** Both indices had wide ranges for the added risk from Brent
 - **Body:**
   - Share of days with a loss beyond {{ f(LOSS) }} (price index, next five sessions)
   - Added risk from a Brent jump, percentage points
   - With rupee stress: both vs rupee only
-  - Calm rupee: Brent only vs neither (vol-matched)
+  - Brent only vs neither, volatility matched
   - Nifty 500 minus Nifty 50 on the same dates: {{ f("brent.rd_diff.h5.n500_minus_n50.dual_vs_fx_only") }} ({{ ci("brent.rd_diff.h5.n500_minus_n50.dual_vs_fx_only", "") }}), one loss day apart; the full-sample sensitivities show no index difference.
 - **Seconds:** 90
 
-### 4. Replay
+### 4. Timing
 
-- **Question:** What would the committee have seen in real time?
-- **Title:** On the latest dual-stress day the existing alert fired, and neither index crossed the loss line
+- **Question:** When would the committee have the Brent figure?
+- **Title:** The Brent assessment and its release happen at different times
 - **Body:**
-  - {{ f(R ~ "daily.signal.date") }}|Rupee fixing published about 13:00 IST: USD/INR {{ f(R ~ "daily.usdinr.return") }}%. NSE closes at 15:30. Brent’s London close follows: {{ f(R ~ "daily.brent_usd.return") }}%.
-  - Existing alert|Rupee-priced Brent {{ f(R ~ "daily.brent_inr.return") }}%, above {{ f("protocol.threshold.daily.brent_inr.q95") }}%: review at the next meeting.
-  - Next open {{ f(R ~ "daily.next_open.entry") }}|Retrospective scenario. Nifty 50 {{ f(R ~ "h5.n50.next_open") }}, Nifty 500 {{ f(R ~ "h5.n500.next_open") }}.
-  - First public Brent {{ f(R ~ "daily.alfred.vintage") }}|Provable entry {{ f(R ~ "daily.weekly_release.entry") }}, {{ f(R ~ "daily.weekly_release.delay") }} sessions later. Nifty 50 {{ f(R ~ "h5.n50.weekly_release") }}, Nifty 500 {{ f(R ~ "h5.n500.weekly_release") }}.
-  - One episode, chosen by date before its outcome was read. It illustrates the clocks; it is not evidence.
+  - Rupee fixing|The exchange rate is published around lunchtime in India, before the equity market closes.
+  - Brent assessment|Brent is assessed later in the European trading day. The date alone gives us no firm time of publication.
+  - Next Indian open|The headline scenario assumes the figure was already available. The Nifty 500 estimate was {{ f(RD5) }}.
+  - Weekly release|Median entry delay: {{ f("brent.release_delay.daily.sessions.median") }} sessions. Nifty 500 estimate: {{ f("brent.rd.h5.n500.dual_vs_fx_only_weekly") }}.
+  - Both estimates are uncertain. Try the dashboard simulation to see how an alert becomes a committee decision.
 - **Seconds:** 70
 
 ### 5. Trading checks
@@ -99,7 +98,7 @@ descriptive `replay.json`, plus the frozen registry. Fact tokens render through
 - **Title:** AI widened the event search, and a primary source decided every claim
 - **Body:**
   - {{ f(E ~ "proposed") }} proposed · {{ f(E ~ "accepted") }} verified · {{ f(E ~ "displayed") }} shown|ChatGPT proposed dated events for each stress window. The verifier opened supplied links and checked each claim against primary records.
-  - Useful and verified|India cut petrol and diesel excise duties on 27 March 2026, a dual-stress day. A government release on PIB confirmed it; it is shown as coincident with the move, not as its cause.
+  - Useful and verified|India cut petrol and diesel excise duties on 27 March 2026. A government release on PIB confirmed the date and policy change.
   - Rejected, with source|The US inauguration of 20 January 2017. The AI supplied no link; the Senate inaugural record confirmed the date but showed no dated policy action or market link, so the claim was rejected.
   - Source corrected|The supplied NSE archive link for the October 2024 derivatives tax change failed; the claim stood only after NSE’s alternate archive confirmed it.
 - **Seconds:** 55
@@ -111,7 +110,7 @@ descriptive `replay.json`, plus the frozen registry. Fact tokens render through
 - **Body:**
   - USD/INR up {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% or more over 20-session windows|Signed threshold from the original monitoring policy
   - Rupee-priced Brent up {{ f("protocol.threshold.daily.brent_inr.q95") }}% or more on any of the last five sessions|Signed threshold from the original monitoring policy
-  - The risk team checks both after the daily FBIL fixing; the committee reviews exposure at its next meeting.
+  - The risk team checks each alert when its inputs are available. The committee reviews exposure at its next meeting.
   - Re-test the Brent increment only on fresh dual-stress episodes, under the unchanged contract. The data end {{ f("data.analytical_cutoff.daily.core") }}; the test needs {{ f("brent.contract.h5.n500.min_episodes") }} episodes and the whole history held {{ nobs(RD5) }}.
 - **Seconds:** 100
 
@@ -156,6 +155,6 @@ descriptive `replay.json`, plus the frozen registry. Fact tokens render through
 - **Title:** The committee owns the call; the evidence trail names each owner
 - **Body:**
   - Committee|Decides on allocation and any hedge; reviews exposure when an alert fires.
-  - Risk team|Checks the rupee and rupee-priced Brent alerts after the daily FBIL fixing.
+  - Risk team|Checks the rupee and rupee-priced Brent alerts when their inputs are available.
   - Analyst and owner|Set the question, hashed the contract, signs off decisions; recording this study as a ledger decision is pending.
   - AI tools|Claude and ChatGPT drafted code and text; unit tests, an independent recompute and the fact checker verified the numbers.

@@ -1,7 +1,8 @@
-import { chartData, disclosure, el, table } from "../components/dom";
+import { chartData, disclosure, el, fact, table } from "../components/dom";
 import { checkSource } from "../components/evidence";
+import type { Facts } from "../format/facts";
 import { FX_LABEL } from "../format/fx";
-import type { CommitteeEvidence, CommitteeSample } from "../types/contract";
+import type { BrentIncrement, CommitteeEvidence, CommitteeSample } from "../types/contract";
 
 const number = (value: number) =>
   value
@@ -140,8 +141,86 @@ export function entryPoints() {
   return nav;
 }
 
-export function committeeAnswer(evidence: CommitteeEvidence) {
+const record = "build/results/brent_increment/evidence.json";
+const pp = (value: number) => (value > 0 ? "+" : "") + value.toFixed(1).replace("-", "−");
+
+function brentSummary(evidence: BrentIncrement) {
+  const { n500, n50, a_days, a_episodes, b_days, b_episodes } = evidence.primary_dual_vs_fx_only;
+  return chartData(
+    el(
+      "div",
+      "committee-comparison",
+      el("p", "", "Change in five-session loss risk when Brent also jumped"),
+      el(
+        "dl",
+        "",
+        ...(
+          [
+            ["Nifty 500", n500],
+            ["Nifty 50", n50],
+          ] as const
+        ).map(([label, result]) =>
+          el("div", "", el("dt", "", label), el("dd", "committee-number", `${pp(result.rd_pp)} pp`)),
+        ),
+      ),
+      el(
+        "p",
+        "",
+        `95% ranges: Nifty 500 ${pp(n500.ci_low)} to ${pp(n500.ci_high)} pp. Nifty 50 ${pp(n50.ci_low)} to ${pp(n50.ci_high)} pp.`,
+      ),
+      el(
+        "p",
+        "",
+        `Both moves: ${a_days} days in ${a_episodes} episodes. Weaker rupee only: ${b_days} days in ${b_episodes} episodes. pp means percentage points.`,
+      ),
+    ),
+    `${record}#primary_dual_vs_fx_only`,
+  );
+}
+
+export function brentMethods(evidence: BrentIncrement) {
+  const { thresholds, cutoff, primary_dual_vs_fx_only: primary } = evidence;
+  return disclosure(
+    "Headline evidence and method",
+    brentSummary(evidence),
+    chartData(
+      el(
+        "div",
+        "",
+        el(
+          "p",
+          "",
+          `Both moves means Brent rose at least ${number(thresholds.frozen.r_brent_usd)}% in dollars and the rupee weakened at least ${number(thresholds.frozen.r_usdinr)}% on the same aligned date. These are the 95th-percentile daily log-return thresholds from April 2016 through December 2023. A log return is 100 times the natural log of the price ratio.`,
+        ),
+        el(
+          "p",
+          "",
+          `For either index, a loss is a price-index fall of at least 2% from the next NSE open to the fifth close. The cutoff is ${cutoff.common_cutoff}. The estimate subtracts the loss rate on weaker-rupee-only days from the rate when both moves happened. The 95% intervals resample whole episodes (${primary.reps.toLocaleString("en-US")} draws). An episode groups alerts at most four NSE sessions apart.`,
+        ),
+        el(
+          "p",
+          "",
+          "The Brent release time for each observation could not be verified. Next-open entry is retrospective. The later weekly-release scenario is documented in the evidence record. The 2024–26 period was already seen when this question was tested.",
+        ),
+        el(
+          "p",
+          "",
+          "Daily correlation uses total returns, which include dividends. The five-session test uses price returns to measure the move from the next open. See Sources and limits for the publisher clocks and source files.",
+        ),
+        el("p", "", "Evidence record: ", el("code", "", record)),
+      ),
+      `${record}#cutoff`,
+    ),
+  );
+}
+
+export function committeeAnswer(
+  evidence: CommitteeEvidence,
+  brent: BrentIncrement | undefined,
+  facts: Facts,
+) {
   const { daily, volatility } = evidence;
+  const primary = brent?.primary_dual_vs_fx_only;
   const current = daily["2026"].pairs.fx_n500!;
   const earlier = daily["2024_25"].pairs.fx_n500!;
   const comparison = el(
@@ -187,34 +266,83 @@ export function committeeAnswer(evidence: CommitteeEvidence) {
       el(
         "div",
         "committee-summary",
-        el("h1", "", "Nifty 500 tended to fall when the rupee weakened"),
-        el("p", "", "Should sharp moves in Brent or the rupee change the Indian equity allocation?"),
-        el("p", "", "The range for the change includes zero. A lasting shift is uncertain."),
+        el(
+          "h1",
+          "",
+          brent
+            ? "Keep the allocation and monitor the rupee"
+            : "Nifty 500 tended to fall when the rupee weakened",
+        ),
+        el(
+          "p",
+          "",
+          brent
+            ? "When the rupee was already weaker, a jump in Brent crude showed no clear increase in five-session loss risk for either Nifty index."
+            : "The range for the change includes zero. A lasting shift is uncertain.",
+        ),
         el(
           "p",
           "committee-action",
-          el("strong", "", "Keep the allocation. Monitor the rupee."),
-          " Review exposure at the next meeting if an existing alert fires. The trading tests did not support a hedge or rebalance.",
+          primary
+            ? chartData(
+                el(
+                  "span",
+                  "",
+                  "Nifty 500: ",
+                  el("b", "", `${pp(primary.n500.rd_pp)} percentage points`),
+                  ` from ${primary.a_episodes} episodes with both moves. The range is wide and leaves room for a large increase.`,
+                ),
+                `${record}#primary_dual_vs_fx_only`,
+              )
+            : "Keep the allocation. Monitor the rupee.",
+        ),
+        el(
+          "p",
+          "",
+          "Review at the next meeting if the rupee weakens by at least ",
+          fact(facts, "protocol.stress_fx20.daily.usdinr.q90"),
+          "% over twenty sessions or Brent in rupees rises by at least ",
+          fact(facts, "protocol.threshold.daily.brent_inr.q95"),
+          "% in any of the last five sessions.",
         ),
         el(
           "div",
           "committee-links",
-          checkSource({
-            key: "decisions",
-            title: "Evidence for keeping the current allocation",
-            factIds: [
-              "decision.holdout.shock_rd.n500.primary",
-              "decision.holdout.hedge_cvar_c_minus_s.n500_tri.base",
-              "decision.holdout.downside_bss_vs_vol_pct.n500.holdout",
-            ],
-          }),
+          primary
+            ? checkSource({
+                key: "brent",
+                sample: `${primary.a_days} days in ${primary.a_episodes} episodes with both moves. ${primary.b_days} days in ${primary.b_episodes} episodes with a weaker rupee only.`,
+                headers: ["Index", "Change in loss risk (percentage points)", "95% range"],
+                rows: () => [
+                  [
+                    "Nifty 500",
+                    pp(primary.n500.rd_pp),
+                    `${pp(primary.n500.ci_low)} to ${pp(primary.n500.ci_high)}`,
+                  ],
+                  [
+                    "Nifty 50",
+                    pp(primary.n50.rd_pp),
+                    `${pp(primary.n50.ci_low)} to ${pp(primary.n50.ci_high)}`,
+                  ],
+                ],
+              })
+            : checkSource({
+                key: "decisions",
+                title: "Evidence for keeping the current allocation",
+                factIds: [
+                  "decision.holdout.shock_rd.n500.primary",
+                  "decision.holdout.hedge_cvar_c_minus_s.n500_tri.base",
+                  "decision.holdout.downside_bss_vs_vol_pct.n500.holdout",
+                ],
+              }),
         ),
         entryPoints(),
       ),
-      chartData(comparison, "committee.json#daily.2026"),
+      brent ? brentSummary(brent) : chartData(comparison, "committee.json#daily.2026"),
     ),
     disclosure(
-      "Compare all four periods",
+      "How daily rupee and equity moves changed across four periods",
+      ...(brent ? [chartData(comparison, "committee.json#daily.2026")] : []),
       exhibit(
         "Same-date daily return correlations and 95% confidence intervals",
         [

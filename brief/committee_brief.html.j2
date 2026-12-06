@@ -37,12 +37,12 @@
 <meta charset="utf-8">
 <title>Brent jumps, the rupee and Indian equity risk</title>
 <style>
-  @page { size: A4; margin: 15mm; }
+  @page { size: A4; margin: 10mm 14mm; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     color: #16232f;
-    font: 10.5pt/1.32 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    font: 10.5pt/1.25 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
     font-variant-numeric: tabular-nums;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -59,17 +59,18 @@
   .key dt { font-size: 9pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #1b4f72; }
   .key dd { font-size: 10pt; line-height: 1.3; }
   .key .number { display: block; font-size: 23pt; line-height: 1.08; font-weight: 700; color: #16232f; margin: .6mm 0 .4mm; }
-  .section { margin-top: 2.6mm; padding-top: 1.6mm; border-top: .4mm solid #c5ced7; break-inside: avoid; }
+  .nowrap { white-space: nowrap; }
+  .section { margin-top: 2.2mm; padding-top: 1.2mm; border-top: .4mm solid #c5ced7; break-inside: avoid; }
   ul { padding-left: 4.6mm; }
   li + li { margin-top: .8mm; }
   figure { margin: 0; }
-  svg { display: block; width: 100%; height: auto; }
+  svg { display: block; width: 100%; height: 48mm; }
   svg text { font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; font-size: 3.15px; fill: #16232f; }
   svg .h { font-weight: 700; font-size: 3.3px; fill: #1b4f72; }
   svg .s { fill: #445769; font-size: 2.95px; }
   svg .v { font-weight: 600; }
   figcaption { font-size: 9pt; color: #445769; margin-top: .6mm; }
-  footer { border-top: 1px solid #d3dfe7; margin-top: 2.4mm; padding-top: 1.4mm; font-size: 8.5pt; line-height: 1.3; color: #445769; }
+  footer { border-top: 1px solid #d3dfe7; margin-top: 2mm; padding-top: 1mm; font-size: 8.5pt; line-height: 1.25; color: #445769; break-inside: avoid; }
   footer p + p { margin-top: .6mm; }
   @media screen { body { max-width: 180mm; margin: 6mm auto; padding: 0 3mm; } }
 </style>
@@ -77,20 +78,20 @@
 <body>
 <header>
   <p class="eyebrow">Investment committee brief · exploratory finding · data to <span style="text-transform:none">{{ f("data.analytical_cutoff.daily.core") }}</span></p>
-  <p class="question">Should a Brent jump on a rupee-stress day change the hedge, the allocation or the index mix?</p>
-  <h1>Keep the equity allocation and the rupee-led monitoring. Add no Brent trigger and no index switch.</h1>
-  <p class="mechanism"><strong>Mechanism:</strong> the rupee carries the equity signal. Once the rupee move is known, a Brent jump added no demonstrated next-week loss risk to either index.</p>
+  <h1>Keep the equity allocation and monitor the rupee</h1>
+  <p class="mechanism">When the rupee weakened sharply, did a jump in Brent crude give the committee another reason to cut or hedge Indian equities? The study found no clear increase in five-session loss risk for either Nifty index. Keep the existing alerts, hedge and index mix.</p>
 </header>
 
 <dl class="key" aria-label="Decision summary">
-  <div><dt>Plausible added risk</dt><dd><span class="number">{{ f(RD5) }}</span>
-  Extra chance of a Nifty 500 loss beyond {{ f(LOSS) }} in the next week when Brent also jumped on a rupee-stress day. 95% CI {{ ci(RD5, "") }}; {{ f("brent.days.h5.cell.dual") }} days ({{ nobs(RD5) }} episodes) against {{ f("brent.days.h5.cell.fx_only") }} rupee-only days.</dd></div>
-  <div><dt>When to review</dt><dd>At the next meeting if an existing alert fires: USD/INR up {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% over 20-session windows, or rupee-priced Brent up {{ f("protocol.threshold.daily.brent_inr.q95") }}% on any of the last five sessions. Re-test Brent only on data after {{ f("data.analytical_cutoff.daily.core") }}.</dd></div>
-  <div><dt>Main caveat: power</dt><dd>Too few episodes to rule out a large effect: the interval allows up to {{ f("brent.rd_hi.h5.n500.dual_vs_fx_only") }} for the Nifty 500 and {{ f("brent.rd_hi.h5.n50.dual_vs_fx_only") }} for the Nifty 50. The contract needed {{ f("brent.contract.h5.n500.min_episodes") }} episodes and a half-width of ±{{ f("brent.contract.h5.n500.precision_pp") }} pp; it got {{ nobs(RD5) }} and ±{{ f("brent.ci_half_width.h5.n500.dual_vs_fx_only") }} pp.</dd></div>
+  <div><dt>Nifty 500 estimate</dt><dd><span class="number">{{ f(RD5) }}</span>
+  The loss rate was {{ f("brent.loss_rate.h5.n500.dual") }} when both moved sharply and {{ f("brent.loss_rate.h5.n500.fx_only") }} when only the rupee did. The difference is in percentage points (pp). The 95% interval was {{ ci(RD5, "") }}.</dd></div>
+  <div><dt>When to review</dt><dd>Review at the next committee meeting if the rupee weakens at least {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% over twenty sessions or Brent in rupees rises at least {{ f("protocol.threshold.daily.brent_inr.q95") }}% on any of the last five sessions. An alert prompts a review of exposure. Keep trading decisions with the committee.</dd></div>
+  <div><dt>Why the range is wide</dt><dd>Both moves occurred on {{ f("brent.days.h5.cell.dual") }} days in {{ nobs(RD5) }} separate episodes. Rupee-only moves occurred on {{ f("brent.days.h5.cell.fx_only") }} days. A large increase is still possible. The upper bounds are {{ f("brent.rd_hi.h5.n500.dual_vs_fx_only") }} for Nifty 500 and {{ f("brent.rd_hi.h5.n50.dual_vs_fx_only") }} for Nifty 50.</dd></div>
 </dl>
 
 <section class="section">
   <h2>Next-week loss risk by stress state, on identical dates for both indices</h2>
+  <p>Each bar shows the share of days followed by a loss. The dot is the estimated difference between two groups. The line around it shows the uncertainty. Both indices’ ranges cross zero in the main comparison.</p>
   <figure>
   <svg viewBox="0 0 180 55" role="img" aria-labelledby="exhibit-title">
     <title id="exhibit-title">Loss rates by Brent and rupee stress state, and the added risk from a Brent jump, for the Nifty 50 and Nifty 500</title>
@@ -121,29 +122,30 @@
     <text x="{{ FW0 - 3 }}" y="39.8" class="s">Nifty 500 {{ f(OIL5) }} ({{ ci(OIL5, "") }})</text>
     {{ bar(OIL5, 42.6, "#ee7fac", "circle") }}
   </svg>
-  <figcaption>Loss: price-index return from the next open to the fifth close at or below {{ f(LOSS) }}. Right: 95% intervals from resampling whole episodes. Nifty 500 minus Nifty 50 on the same dates: {{ f("brent.rd_diff.h5.n500_minus_n50.dual_vs_fx_only") }} ({{ ci("brent.rd_diff.h5.n500_minus_n50.dual_vs_fx_only", "") }}).</figcaption>
+  <figcaption>A loss means the price return was {{ f(LOSS) }} or lower, measured from the next market open to the fifth close. Nearby alerts form one episode because their loss windows can overlap. The study needed {{ f("brent.contract.h5.n500.min_episodes") }} episodes and an interval half-width of at most {{ f("brent.contract.h5.n500.precision_pp") }} pp. The observed half-width was {{ f("brent.ci_half_width.h5.n500.dual_vs_fx_only") }} pp. The paired Nifty 500 minus Nifty 50 difference was {{ f("brent.rd_diff.h5.n500_minus_n50.dual_vs_fx_only") }} ({{ ci("brent.rd_diff.h5.n500_minus_n50.dual_vs_fx_only", "") }}). It rests on one extra loss day.</figcaption>
   </figure>
 </section>
 
 <section class="section">
-  <h2>What the oil and FX signals measure</h2>
+  <h2>What oil and currency moves tell us</h2>
   <ul>
     <li>For every 1% the rupee weakened, the Nifty 500 moved {{ f(FX) }}% ({{ ci(FX, "95% CI") }}, {{ nobs(FX) }} days) with Brent held fixed. Brent’s slope was {{ f(OILB) }} ({{ ci(OILB, "") }}); a threshold-sized jump implies {{ ci(JUMP, "") }}, small beside the {{ f(LOSS) }} loss line.</li>
-    <li>Brent priced in rupees is {{ f("q5.var.daily.brent_inr.share_oil") }} oil variance, so it hides the rupee: R² {{ f("q5.r2.daily.n500_tri.brent_inr_only") }} for Nifty 500 days, against {{ f("q5.r2.daily.n500_tri.usdinr_only") }} for the rupee alone.</li>
+    <li>Oil accounts for {{ f("q5.var.daily.brent_inr.share_oil") }} of the variation in Brent priced in rupees. The share of daily Nifty 500 variation explained (R²) was {{ f("q5.r2.daily.n500_tri.brent_inr_only") }} for Brent in rupees and {{ f("q5.r2.daily.n500_tri.usdinr_only") }} for the rupee alone.</li>
   </ul>
 </section>
 
 <section class="section">
-  <h2>What the preset trading checks support: monitoring, not trading</h2>
+  <h2>The preset trading checks support keeping the allocation</h2>
   <ul>
     <li><strong>Rupee-priced crude shock, 2024–26:</strong> {{ f(H ~ "shock_rd.n500.primary") }} ({{ ci(H ~ "shock_rd.n500.primary", "") }}) across {{ f(H ~ "shock_episodes.n500.primary") }} episodes. Acting needed an estimate of at least {{ f(GATE) }} with the lower bound above zero.</li>
     <li><strong>Stress-switched hedge:</strong> worst-week loss {{ f(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }} pp worse than a matched static hedge ({{ ci(H ~ "hedge_cvar_c_minus_s.n500_tri.base", "") }}). <strong>Loss forecast:</strong> oil and FX inputs added no skill over volatility alone ({{ ci(H ~ "downside_bss_vs_vol_pct.n500.holdout", "") }}).</li>
-    <li><strong>Timing:</strong> EIA publishes Brent weekly, so the provable entry comes a median {{ f("brent.release_delay.daily.sessions.median") }} sessions later (at most {{ f("brent.release_delay.daily.sessions.max") }}). With that entry the Nifty 500 difference is {{ f(WK5) }} ({{ ci(WK5, "") }}).</li>
+    <li><strong>Timing:</strong> The next-open test assumes the Brent figure was already available. EIA publishes it weekly. Waiting for that release moved entry a median {{ f("brent.release_delay.daily.sessions.median") }} sessions later (at most {{ f("brent.release_delay.daily.sessions.max") }}). The Nifty 500 difference was then {{ f(WK5) }} ({{ ci(WK5, "") }}).</li>
   </ul>
 </section>
 
 <footer>
-  <p>USD/INR is INR per 1 USD; a positive return means the rupee weakens. Exploratory associations: thresholds from 2016–2023 data; 2024–26 already seen; changing the allocation needs a fresh registered test. Sources: <a href="https://www.eia.gov/dnav/pet/hist/RBRTEd.htm">EIA Brent spot</a> · <a href="https://www.fbil.org.in/">RBI and FBIL reference rate</a> · <a href="https://www.niftyindices.com/reports/historical-data">NSE Indices</a> · <a href="https://aakash-kr-7.github.io/barrel-to-bourse/#answers">Study answers</a> · Evidence sha256 {{ evidence_sha }} · facts sha256 {{ facts_sha }}</p>
+  <p>USD/INR is INR per 1 USD; a positive return means the rupee weakens. Thresholds were set on 2016–2023 data. The exploratory comparison uses the already-seen 2024–26 data. A new test needs observations after <span class="nowrap">{{ f("data.analytical_cutoff.daily.core") }}</span>.</p>
+  <p><a href="https://aakash-kr-7.github.io/barrel-to-bourse/#analysis">Explore the dashboard and detailed analysis</a> · <a href="https://www.eia.gov/dnav/pet/hist/RBRTEd.htm">EIA Brent spot</a> · <a href="https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx">RBI</a> · <a href="https://www.fbil.org.in/">FBIL</a> · <a href="https://www.niftyindices.com/reports/historical-data">NSE Indices</a> · Evidence sha256 {{ evidence_sha }} · facts sha256 {{ facts_sha }}</p>
 </footer>
 </body>
 </html>

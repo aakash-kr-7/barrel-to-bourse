@@ -29,6 +29,7 @@
   --gap: clamp(1.5rem, 4.5vw, 5rem);
 }
 *, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-gutter: stable both-edges; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.58 var(--sans); }
 a { color: inherit; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: .13em; }
@@ -47,7 +48,7 @@ p { margin: 0 0 1rem; max-width: 66ch; }
 nav { display: flex; flex-wrap: wrap; gap: .35rem clamp(1rem, 3.5vw, 3rem); }
 nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 nav a:hover { text-decoration: underline; }
-.hero { display: grid; grid-template-columns: 2fr 3fr; grid-template-areas: 'context story'; align-items: end; gap: var(--gap); padding-block: clamp(4rem, 10vh, 9rem) clamp(3rem, 7.5vh, 7rem); }
+.hero { display: grid; grid-template-columns: 2fr 3fr; grid-template-areas: 'context story'; align-items: end; gap: var(--gap); padding-block: clamp(3rem, 8vh, 7rem) clamp(3rem, 7.5vh, 7rem); }
 .hero-context { grid-area: context; padding-bottom: .25rem; }
 .hero-main { grid-area: story; }
 .hero-context p { max-width: 27ch; margin-bottom: .4rem; }
@@ -56,7 +57,7 @@ nav a:hover { text-decoration: underline; }
 .action:hover { text-decoration: underline; }
 .action:focus-visible { outline-color: var(--accent); }
 .action:active, button:active { transform: translateY(2px); }
-h1 { font-size: clamp(4.125rem, 7.8vw, 7rem); line-height: .88; letter-spacing: -.057em; }
+h1 { font-size: clamp(3rem, 5.6vw, 5.65rem); line-height: .94; letter-spacing: -.048em; }
 h1 span { display: block; }
 .standfirst { margin: 2.25rem 0 0; font-size: var(--lead); line-height: 1.32; }
 .qualification { margin: .65rem 0 0; max-width: 47ch; }
@@ -102,6 +103,44 @@ legend { margin-bottom: .6rem; font-weight: 700; }
 .finding .source:focus-visible, .decision .source:focus-visible { outline-color: var(--light); }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .action-quiet { background: var(--deep); }
+.hero-context .hero-materials { margin-top: .8rem; max-width: none; }
+.hero-materials a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.topic-nav { gap: 0 .9rem; margin-block: -1rem 1.15rem; font-size: var(--small); }
+.topic-nav a { border-bottom: 1px solid var(--mist); }
+.material { display: grid; grid-template-columns: 2fr 3fr; gap: var(--gap); padding: clamp(1rem, 3vw, 1.5rem); background: var(--soft); }
+.material + .material { margin-top: 1rem; }
+.material > div { min-width: 0; }
+.file-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.file-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--accent); font-weight: 700; text-decoration: none; }
+.file-actions a:first-child { color: var(--light); background: var(--accent); }
+.file-actions a:hover { text-decoration: underline; }
+.material-preview { margin-top: .65rem; }
+.material-preview summary { min-height: 44px; padding-block: .55rem; font-weight: 700; cursor: pointer; }
+.material-preview img { display: block; width: 100%; height: auto; background: var(--soft); }
+.slide-viewer { margin: 0; }
+.slide-viewer figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem; margin-top: .55rem; }
+.slide-viewer button { min-height: 44px; padding: .4rem .65rem; color: var(--ink); background: var(--paper); border: 1px solid var(--accent); }
+.slide-viewer button:disabled { opacity: .45; cursor: default; }
+.offline-instructions { margin-top: 1.45rem; padding: 1.15rem clamp(1rem, 3vw, 2rem); border-left: 3px solid var(--accent); background: var(--soft); }
+.offline-instructions ol { padding-left: 1.3rem; }
+.offline-instructions p { margin-bottom: 0; }
+.analysis-exhibit { margin: 1.25rem 0; padding: clamp(.8rem, 2vw, 1.35rem); background: var(--soft); }
+.analysis-exhibit h4 { margin-bottom: .6rem; }
+.analysis-controls { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+.analysis-exhibit label { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-weight: 700; }
+.analysis-exhibit select { min-height: 44px; max-width: 100%; padding: .35rem; background: var(--paper); color: var(--ink); font: inherit; }
+.analysis-exhibit details { margin-top: .6rem; }
+.analysis-exhibit summary { padding-block: .5rem; cursor: pointer; font-weight: 700; }
+.analysis-scroll { max-width: 100%; overflow-x: auto; margin-top: .65rem; }
+.analysis-scroll .frequency { width: 100%; margin: 0; }
+.analysis-scroll .frequency th[scope="row"] { text-align: left; }
+.analysis-chart { display: block; width: 100%; margin-block: .75rem; color: var(--accent); background: var(--paper); }
+.analysis-chart text { fill: var(--ink); font: 16px var(--sans); }
+.chart-reference { stroke: var(--muted); stroke-dasharray: 4 4; }
+.reference-band { fill: var(--mist); }
+.heat-positive, .heat-negative { display: inline-block; min-width: 3.75em; padding-inline: .3em; text-align: center; }
+.heat-positive { background: var(--mist); }
+.heat-negative { background: var(--pale); color: var(--ink); }
 .proof-chart { grid-column: 1 / -1; }
 .proof-chart .chart-row { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: .75rem; align-items: center; margin-top: .35rem; }
 .proof-chart .chart-row svg { display: block; width: 100%; height: 20px; margin: 0; color: var(--pale); background: rgb(255 255 255 / .1); }
@@ -110,10 +149,9 @@ legend { margin-bottom: .6rem; font-weight: 700; }
 .proof-chart svg .mid { stroke: var(--deep); }
 .proof-chart svg .axis-mid { stroke: var(--light); opacity: .5; }
 .proof-note { font-size: var(--small); opacity: .85; }
-.badge { display: inline-block; margin-top: 1rem; padding: .25rem .6rem; background: var(--soft); font-size: var(--small); }
 .sim { display: grid; gap: 1.5rem; padding: clamp(1.125rem, 3.5vw, 2.4rem); background: var(--soft); }
 .sim h3, .sim legend { display: flex; align-items: center; gap: .6rem; font-family: var(--serif); font-size: var(--lead); font-weight: 400; }
-.sim .step { display: inline-grid; place-items: center; width: 2rem; height: 2rem; background: var(--deep); color: var(--light); font: 700 .95rem/1 var(--sans); flex: none; }
+.sim .step { display: inline-grid; place-items: center; width: 2rem; height: 2rem; background: var(--deep); color: var(--light); font-size: 1.05rem; line-height: 1; flex: none; }
 .sim fieldset label { display: flex; gap: .65rem; align-items: flex-start; min-height: 44px; padding: .5rem .75rem; margin-bottom: .35rem; background: var(--paper); cursor: pointer; }
 .sim fieldset input { margin-top: .3rem; accent-color: var(--accent); }
 .sim fieldset label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -170,8 +208,9 @@ dialog h2 { font-size: var(--lead); }
   @keyframes arrive { from { opacity: .55; transform: translateY(.7rem); } }
 }
 @media (max-width: 760px) {
-  .hero, .finding-grid, .section-intro, .comparison, .answer, .decision-grid, .publishers > div, .access { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+  .hero, .finding-grid, .section-intro, .comparison, .answer, .decision-grid, .publishers > div, .access, .material { grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
   .hero { grid-template-areas: 'story' 'context'; padding-block: 2.5rem 2rem; }
+  h1 { font-size: clamp(2.05rem, 9.5vw, 4rem); }
   .standfirst { margin-top: 1.3rem; }
   .mast { flex-wrap: wrap; padding-top: 1rem; }
   .hero-context p { max-width: unset; }
@@ -179,10 +218,12 @@ dialog h2 { font-size: var(--lead); }
   .section-intro { margin-bottom: 1.4rem; }
   .period-options label { flex: 1 1 45%; }
   .period-options span { height: 100%; font-size: var(--small); }
+  .analysis-scroll .frequency { table-layout: fixed; font-size: .875rem; overflow-wrap: anywhere; }
+  .analysis-scroll .frequency th, .analysis-scroll .frequency td { padding: .35rem .25rem; }
+  .heat-positive, .heat-negative { min-width: 0; padding-inline: 0; }
   .publishers > div { gap: .15rem; }
 }
 @media (max-width: 360px) {
-  h1 { font-size: 3.6rem; }
   .headline-proof strong { font-size: 3.3rem; }
   .headline-proof { gap: 1rem; }
   .chart-label { font-size: .96rem; }

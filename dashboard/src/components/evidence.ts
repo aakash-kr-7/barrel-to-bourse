@@ -193,7 +193,14 @@ export function evidenceDialog(root: HTMLElement, context: () => Context): void 
                           : " selected return periods before pair-specific exclusions.")
                       : "No estimate for these filters."),
           ),
-          ...field("View", fixed ? "Fixed study evidence" : "Exploratory selection"),
+          ...field(
+            "View",
+            key === "brent"
+              ? "Exploratory study with fixed inputs"
+              : fixed
+                ? "Fixed study evidence"
+                : "Exploratory selection",
+          ),
         ),
       );
     }

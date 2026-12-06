@@ -1,64 +1,49 @@
-# Assignment coverage map
+# Assignment coverage and scoring audit
 
-This map traces each requirement in the assignment brief to the artefact that answers it,
-and audits the work against the six scoring categories. Status is **Met**, **Partly met**
-or **Gap**. Statistics are not repeated here; each linked artefact renders its numbers from
-the registered facts and passes the number check. USD/INR is INR per 1 USD; a positive
-return means the rupee weakens.
+Use this checklist with the [dashboard](../dashboard/dist/index.html), [one-page brief](../brief/out/committee_brief.pdf) and [presentation](../slides/out/committee/deck.pdf). The source is `Assignment.docx`, SHA-256 `b37177a6d4d46365461a66b9cb4bafc0fe36b9e3ce626c7e30be406a06ff25f`.
 
-## Committee deliverables for the Brent finding
+The [public presentation site](https://aakash-kr-7.github.io/barrel-to-bourse/) includes [Detailed analysis](https://aakash-kr-7.github.io/barrel-to-bourse/#analysis), [document previews and downloads](https://aakash-kr-7.github.io/barrel-to-bourse/#downloads) and the [Committee playground](https://aakash-kr-7.github.io/barrel-to-bourse/#simulate).
 
-| Deliverable | Path | Status |
+## Five research questions
+
+| Assignment question | Where to check | What to look for |
 |---|---|---|
-| One-page A4 brief | `brief/out/committee_brief.pdf` (source `brief/committee_brief.html.j2`) | Met: one A4 page, number check clean, four links resolve |
-| Ten-minute deck, PDF and PowerPoint | `slides/out/committee/deck.pdf`, `slides/out/committee/deck.pptx` (spec `slides/COMMITTEE_SPEC.md`) | Met: seven main slides and four appendix slides |
-| Speaker notes | `slides/committee_notes.md`, rendered to `docs/rendered/committee_speaker_notes.md`; also in the PPTX notes | Met: timed cues; recorded with a synthetic voice, no presenter rehearsal |
-| Shared evidence record | `build/results/brent_increment/evidence.json` and `replay.json`, read through `src/crn/report/brent_facts.py` | Met: both hashes are pinned; a different record is refused |
+| 1. How strongly do Brent, USD/INR, Nifty 50 and Nifty 500 returns correlate daily, weekly, monthly and annually? | [Return heatmap](../dashboard/dist/index.html#heatmap) and [frequency results](rendered/results_q1_q3.md#return-frequency) | Switch frequencies. Check counts and the financial-year and calendar-year small-sample caveats. |
+| 2. Did the relationships change and were there anomalies? | [Rolling chart](../dashboard/dist/index.html#rolling) and [regimes](../dashboard/dist/index.html#regimes) | Compare 60- and 180-session windows, event markers, anomalies, up and down oil, stronger and weaker rupee, and volatility regimes. |
+| 3. Do crude or the rupee lead equities over days or weeks? | [Lead–lag](../dashboard/dist/index.html#leadlag) and [market clocks](source_timing.md) | Check lags through 20 sessions, the scan-adjusted band and overnight/intraday split. Granger testing is optional and was skipped. |
+| 4. Did Nifty 500 react differently from Nifty 50? | [Paired index comparison](../dashboard/dist/index.html#spread) and [headline evidence](brent_increment_decision.md) | Compare identical dates and both ranges. The evidence leaves the existing index mix in place. |
+| 5. Is Brent priced in rupees a better signal? | [Dollar versus rupee Brent](../dashboard/dist/index.html#rupees) and [currency comparison](rendered/results_q4_q5_regimes.md#compare-oil-currencies) | Compare the separate inputs to the combined measure. The full-sample fit describes same-day moves. |
 
-The brief and the deck lead with the same action, mechanism, plausible range, review rule
-and caveat. The main exhibit (brief exhibit; slide 3) shows the Brent and rupee stress
-states and both Nifty outcomes on identical dates.
+## Expected dashboard output
 
-## The five assignment questions
+| Item | Working page or exhibit |
+|---|---|
+| Headline sentence with a key number | [Overview](../dashboard/dist/index.html#dashboard), with the decision, +0.5 percentage points and the main limit |
+| Latest level and YTD, current 60-day correlations vs ten-year averages, both Nifty betas | [Latest levels, year-to-date and rolling summary](../dashboard/dist/index.html#metrics) and [full-study betas](../dashboard/dist/index.html#headline). A beta here is the estimated return change per 1% move in the input. |
+| Correlation heatmap with frequency toggle | [Heatmap](../dashboard/dist/index.html#heatmap) |
+| Annotated ten-year rolling chart | [Rolling and events](../dashboard/dist/index.html#rolling) |
+| Lead–lag chart | [Lead–lag](../dashboard/dist/index.html#leadlag) |
+| Drill-down for date, frequency and Brent currency | [Filters](../dashboard/dist/index.html#filters). Change a filter and select Reset to return to the fixed study view. |
+| Checked commentary and committee recommendation | [Commentary](../dashboard/dist/index.html#commentary), [decision tests](../dashboard/dist/index.html#decisions) and [AI verification note](rendered/ai_usage_note.md) |
+| Data notes with sources, dates, refresh and limits | [Sources and limits](../dashboard/dist/index.html#audit), [source clocks](source_timing.md) and [data sources](data_sources.md) |
 
-| Question | Answer | Status |
-|---|---|---|
-| Q1 Correlation at daily, weekly, monthly and annual frequency | [Q1 results](rendered/results_q1_q3.md#return-frequency); deck appendix A1; dashboard heatmap | Met; annual results carry the small-sample caveat |
-| Q2 Change over time and anomalies | [Q2 rolling stability](rendered/results_q1_q3.md#rolling-stability); [committee evidence](committee_evidence.md); event timeline in the dashboard | Met |
-| Q3 Lead or lag | [Q3 lead and lag](rendered/results_q1_q3.md#market-timing); [market clocks](source_timing.md); deck slide 4 replay | Met; Granger test not run (optional in the brief) |
-| Q4 Nifty 500 against Nifty 50 | [Q4](rendered/results_q4_q5_regimes.md#compare-indices); deck slide 3 and the paired difference | Met |
-| Q5 Crude in rupees against crude in dollars | [Q5](rendered/results_q4_q5_regimes.md#compare-oil-currencies); deck slide 2; brief mechanism section | Met |
+## Also submit
 
-## Method requirements
+| Item | Included output |
+|---|---|
+| Compiled dataset and data dictionary | [Evaluator workbook](../data/final/crude_rupee_nifty_dataset.xlsx), [daily CSV](../data/final/dataset_daily.csv) and [dictionary](data_dictionary.md) |
+| Code to rebuild from raw sources | [Publisher downloads and build commands](HUMAN_DOWNLOADS.md), [ingestion pipeline](../src/crn/ingest/pipeline.py), [alignment pipeline](../src/crn/align/pipeline.py), [Python lock](../uv.lock), and [Node lock](../dashboard/package-lock.json) |
+| One-page insight brief | [A4 PDF](../brief/out/committee_brief.pdf) |
+| AI usage note with prompts and verification | [AI verification note](rendered/ai_usage_note.md), [event prompt](ai/prompts/events_propose_v1.md) and [event checks](rendered/event_verification.md) |
+| Ten-minute presentation | [PDF](../slides/out/committee/deck.pdf), [PowerPoint](../slides/out/committee/deck.pptx) and [timed notes](rendered/committee_speaker_notes.md). The 8:40 plan includes the dashboard walkthrough and leaves time for Q&A. |
 
-| Requirement | Where | Status |
-|---|---|---|
-| Ten years of daily data from April 2016, aligned on common trading days, holiday handling documented | [Data sources](data_sources.md); `data/final/calendar_audit_summary.csv` | Met |
-| Crude priced in rupees as a derived series | [Data dictionary](data_dictionary.md) (`brent_inr`) | Met |
-| Price or total-return index stated, with reason | [Data sources](data_sources.md); brief and deck label the outcome as the price index | Met |
-| Every value traceable; data dictionary | `data/raw/manifest.csv`; [data dictionary](data_dictionary.md); facts registry | Met |
-| Returns, not levels; daily, weekly, monthly, annual series | [Methodology](methodology.md); `data/final/dataset_*.csv` | Met |
-| Correlation matrices, rolling 60 and 180-day, lead-lag 1 to 20 days, regimes, sensitivities | Results pages above; [regimes](rendered/results_q4_q5_regimes.md#regimes) | Met |
-| AI used where it adds value, with checks | [AI usage note](rendered/ai_usage_note.md); [event verification](rendered/event_verification.md); deck slide 6 | Partly met: the note does not yet cover the v2 AI Analyst |
-| Dashboard led by the headline, with filters and data notes | Offline dashboard and `app.py` workbench | Partly met: the Brent increment exhibit is not yet in either dashboard |
-| Compiled dataset and rebuild code | `data/final/crude_rupee_nifty_dataset.xlsx`; `uv run crn all` | Met |
-| Ten-minute presentation of the dashboard | Deck slide 7 includes a one-minute dashboard check | Met, subject to rehearsal |
+## Six scoring categories
 
-## Audit against the six scoring categories
-
-| Category (weight) | Evidence | Assessment |
-|---|---|---|
-| Value of the insight (25) | Brief and deck slide 1: one action, one number with its interval and episode count, a review rule and the power caveat | Strong on decision value. The headline is a null result; its value is that it stops a Brent trigger the data cannot support. |
-| Dataset compilation (20) | Manifest hashes, calendar audit, dictionary, rebuild route | Unchanged by this pass and previously audited. |
-| Analytical (15) | Hashed contract, episode resampling, volatility matching, crisis exclusions, weekly-release timing, frozen decision tests | Strong. All of it is exploratory, because 2024–26 had already been seen. |
-| Use of AI (15) | Deck slide 6: one verified contribution, one rejected claim with its source, one source correction | Partly met until the AI usage note covers the v2 AI Analyst. |
-| Dashboard design (15) | Offline dashboard and workbench | The new finding lives in the brief and deck only. |
-| Communication (10) | One A4 page, seven main slides with one question each, appendix for detail | Met. Timing comes from synthetic narration; a presenter rehearsal is still needed. |
-
-## Open gaps
-
-1. Record this study as an owner decision in the ledger; the appendix slide marks this as pending.
-2. Extend the AI usage note to the v2 AI Analyst.
-3. Add the Brent increment exhibit to the dashboard if the committee adopts it.
-4. Rehearse the talk with a presenter and replace the synthetic timing.
-5. Repackage the evaluator ZIP only after the owner approves these artefacts.
+| Category | Weight | Coverage and limits |
+|---|---:|---|
+| Value of the insight | 25 | Specific committee decision and review rule. The Brent estimate is exploratory and the wide range leaves a meaningful increase possible. |
+| Dataset compilation | 20 | April 2016 through the 27 November 2026 common cutoff, with ten years of daily and aggregated returns. [Cleaning and validation](../data/interim/validation_report.md) record holiday mismatches, missing rows and outliers. The [manifest](../data/raw/manifest.csv) and [dictionary](data_dictionary.md) trace series, units and definitions. [Source terms](../LICENSING.md) govern access to the withheld originals. |
+| Analytical | 15 | Common-date log returns, end-of-period sampling, rolling and regime checks, paired comparison, and lead–lag sensitivity. The loss test uses price-index returns from the next open. Sparse episodes, asynchronous publication and the already-seen period limit trading use. [Reproduce the exhibit](verify_committee_finding.md). |
+| Use of AI | 15 | Verified event proposals, checked commentary and reproducible question tools. The [AI note](rendered/ai_usage_note.md) records accepted, corrected and rejected work and links to prompts. |
+| Dashboard design | 15 | Decision and finding first, [Detailed analysis](../dashboard/dist/index.html#analysis) for filters and source checks, and [guided replay](../dashboard/dist/index.html#replay). The public companion offers fixed summaries and an illustrative simulation. |
+| Communication | 10 | One-page brief, editable deck, notes, and a first-screen explanation of what would trigger a review. Presenter rehearsal and live Q&A remain separate. |

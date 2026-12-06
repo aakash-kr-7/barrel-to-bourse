@@ -1,4 +1,18 @@
-# Downloading the Indian source files
+# Rebuild from publisher sources
+
+The [manifest](../data/raw/manifest.csv) names the expected files, vintages and SHA-256 hashes. Stage the authorised original files in `data/raw/` using those paths. The Board's H.10 snapshots are included with attribution. Follow the publisher routes below for the omitted inputs. A later vintage can change observations and will have different hashes.
+
+From a working copy of the extracted package, use Python 3.12 and run:
+
+```powershell
+uv sync --frozen
+uv run --frozen crn data manifest
+uv run --frozen crn data
+uv run --frozen crn align
+uv run --frozen python -m crn.analysis.brent_increment build/reproduced_brent
+```
+
+The data stage parses and validates the snapshots. The alignment stage rebuilds the common-date and native-session datasets, returns, calendar audit and dictionary. The last command rebuilds the exploratory exhibit using those compiled files and the shipped frozen facts. Compare the results using the [verification guide](verify_committee_finding.md). Keep `CRN_UNSEAL` unset for this workflow. The earlier sealed trading results are supplied as recorded evidence and need their separate frozen checkout and owner-approved protocol to reproduce.
 
 Use the publisher's download control in a normal browser under your applicable access terms. Preserve the original bytes and extension. Renaming the downloaded file is fine. View the browser result or open a read-only copy to inspect it. Record the requested dates even when the first or last calendar day has no observation. Use a new retrieval timestamp on a second download.
 
@@ -23,4 +37,4 @@ For each successful file add a CSV row to `data/raw/download_log.csv` in its exi
 
 ## Public publishers and local VIX
 
-`uv run crn data fetch-public` retrieves the EIA workbook, the Board's H.10 archive and one local Cboe history copy. To reconstruct VIX separately, use **VIX Index data for 1990 to present** on Cboe's historical-data page and compare the bytes with the manifest for the same vintage. A new date or hash is a new vintage. Keep VIX and its daily changes in local-only locations. [Cboe history](https://www.cboe.com/tradable-products/vix/vix-historical-data) · [Cboe terms](https://www.cboe.com/terms/)
+Download the Europe Brent spot workbook from [EIA Brent history](https://www.eia.gov/dnav/pet/hist/RBRTEd.htm). The [Federal Reserve Board H.10](https://www.federalreserve.gov/releases/h10/) provides the Board's own SDMX history. Use **VIX Index data for 1990 to present** on the [Cboe history page](https://www.cboe.com/tradable-products/vix/vix-historical-data) to stage a local VIX copy under [Cboe's terms](https://www.cboe.com/terms/). `uv run crn data fetch-public` can fetch current versions of these files for local research. For a vintage-specific rebuild, match the manifest before running the data stage. FRED mirrors are [identification references](../LICENSING.md) in this package. The [ALFRED vintage route](https://alfred.stlouisfed.org/series/downloaddata?seid=DCOILBRENTEU) supplies release dates for the weekly timing check. Keep VIX and restricted originals in local storage under their source terms.

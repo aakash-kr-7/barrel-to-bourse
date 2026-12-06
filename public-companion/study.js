@@ -13,7 +13,7 @@ const periods = {
   current: {
     title: '2026 through 27 November', first: '2 January 2026', last: '27 November 2026', count: 213,
     estimates: [[-.46,-.58,-.28],[-.44,-.56,-.27],[-.22,-.39,-.04],[-.19,-.34,-.03],[.15,.02,.29]],
-    interpretation: 'Both indices moved more strongly against USD/INR than in 2024–25. Brent also moved against both indices. The range for the change in the headline rupee link includes zero.',
+    interpretation: 'Both indices moved more strongly against USD/INR than in 2024–25. Brent also moved against both indices. The range for the change in the Nifty 500 rupee link includes zero.',
   },
   recent: {
     title: '2024–26 through 27 November', first: '2 January 2024', last: '27 November 2026', count: 685,
@@ -39,8 +39,10 @@ let selected = periods.full;
 const core = ['eia', 'rbi', 'fbil', 'nse'];
 const records = {
   headline: () => ({
-    title: 'The rupee and Nifty 500', method: dailyMethod, limit: dailyLimit, sources: core,
-    results: [periods.current, periods.earlier].map((period) => `${period.title}. ${sample(period)}. ${estimate(period.estimates[0])}.`).concat(headlineChange),
+    title: 'Does a Brent jump add to five-session loss risk?', dates: dateRange(periods.full), sources: core,
+    method: 'Compare days with an unusually large rise in Brent in dollars and an unusually large weakening of the rupee with days when only the rupee move was unusually large. Use thresholds fixed from 2016–2023 and count a fall of at least 2% from the next Indian market open to the fifth close. Resample whole episodes for the ranges.',
+    limit: 'Only 14 episodes had both moves, and the ranges are wide. Next-open entry is retrospective because Brent’s daily publication time is uncertain. The 2024–26 data had already been seen.',
+    results: ['Nifty 500: +0.5 percentage points, 95% range −18.5 to +22.1.', 'Nifty 50: +10.6 percentage points, 95% range −10.5 to +33.3.'],
   }),
   period: () => ({
     title: `Daily returns · ${selected.title}`, dates: sample(selected), method: dailyMethod,
@@ -57,7 +59,7 @@ const records = {
     title: 'Changes over time', dates: dateRange(periods.full), sources: core,
     method: 'Recalculate return correlations using the trailing 60 or 180 trading sessions. Compare historical stretches using the same rules for unusual readings.',
     results: [headlineChange, 'The latest 60-session correlation of Brent in dollars and Nifty 500 was −0.31, versus a historical average of +0.05 across the rolling windows.'],
-    limit: 'The windows overlap. Events provide context and cannot establish what caused a change. The dated rolling curves and anomaly views stay in the private evaluator.',
+    limit: 'The windows overlap. Events provide context and cannot establish what caused a change. The public chart shows yearly medians of the rolling estimates.',
   }),
   volatility: () => ({
     title: 'Brent and equity volatility', sources: ['eia','nse'],
@@ -69,7 +71,7 @@ const records = {
     title: 'Which market moved first?', dates: dateRange(periods.full), sources: core,
     method: 'Shift the market returns against each other across days and weeks. Each shift uses the dates with both returns available. Split the next aligned Nifty 500 price move at the open to check overnight and intraday changes.',
     results: ['One Brent lead stood out after allowing for the number of shifts tested. The next-date intervals for both the overnight and the intraday slopes included zero.'],
-    limit: 'The exact Brent assessment time and what was available to trade at the next Indian open are uncertain. The full timing curves stay in the private evaluator.',
+    limit: 'The exact Brent assessment time and what was available to trade at the next Indian open are uncertain. Use the lag chart for the rounded correlations and sample sizes.',
   }),
   indices: () => ({
     title: 'Compare the Nifty indices', dates: sample(periods.full), sources: core,
@@ -139,6 +141,32 @@ controls.addEventListener('change', (event) => renderPeriod(periods[event.target
 renderPeriod(periods[controls.querySelector(':checked').value]);
 controls.hidden = false;
 chart.hidden = false;
+
+const slideTitles = [
+  'Keep the allocation and monitor the rupee', 'Separate the rupee from oil',
+  'Five-session loss risk for both indices', 'When Brent becomes available',
+  'The three trading checks', 'How AI claims were checked', 'When to review exposure',
+  'Five research questions', 'Study assumptions', 'Results across alternative checks',
+  'Who owns each decision',
+];
+const slideImage = document.querySelector('#slide-image');
+const slidePosition = document.querySelector('#slide-position');
+const slideBack = document.querySelector('#previous-slide');
+const slideNext = document.querySelector('#next-slide');
+let slideIndex = 0;
+function showSlide(index) {
+  slideIndex = index;
+  const number = index + 1;
+  const position = `Slide ${number} of ${slideTitles.length}`;
+  slideImage.src = `previews/slide-${String(number).padStart(2, '0')}.webp`;
+  slideImage.alt = `${position}: ${slideTitles[index]}`;
+  slidePosition.textContent = position;
+  slideBack.disabled = index === 0;
+  slideNext.disabled = index === slideTitles.length - 1;
+}
+slideBack.addEventListener('click', () => showSlide(slideIndex - 1));
+slideNext.addEventListener('click', () => showSlide(slideIndex + 1));
+document.querySelector('#slide-controls').hidden = false;
 
 // The compact chart beside the headline: the same two published estimates and ranges.
 const proof = document.querySelector('#proof-chart');

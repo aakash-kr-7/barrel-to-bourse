@@ -1,4 +1,11 @@
 {
+  "brent": {
+    "title": "Brent and five-session loss risk",
+    "series": ["brent_usd", "usdinr", "n50", "n500"],
+    "method": "Compare losses after a joint Brent jump and rupee weakening with losses after rupee weakening alone. The analysis fixes daily move thresholds using 2016–2023, measures each price index from the next NSE open to the fifth close, and resamples whole episodes for the 95% intervals.",
+    "limits": "Wide ranges reflect the small number of joint episodes. The next-open entry assumes a Brent print whose publication time could not be verified. The 2024–26 period had already been seen.",
+    "record": "build/results/brent_increment/evidence.json#primary_dual_vs_fx_only"
+  },
   "committee": {
     "title": "Daily rupee and equity returns by period",
     "series": ["brent_usd", "usdinr", "n50", "n500"],

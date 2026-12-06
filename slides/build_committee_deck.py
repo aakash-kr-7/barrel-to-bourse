@@ -234,9 +234,8 @@ def layout(
         colours = ("page", "accent-wash", "page", "page")
         for i, row in enumerate(b[:4]):
             label, detail = row.split("|", 1)
-            # A date never wraps at its hyphens: start it on its own line [numcheck PDF match].
-            label = re.sub(r" (?=\S*\d{4}-\d{2}-\d{2})", "\n", label, count=1)
-            detail = re.sub(r" (?=\S*\d{4}-\d{2}-\d{2})", "\n", detail)
+            # Give the signed estimate its own line in the narrow timing card.
+            detail = detail.replace("Nifty 500 estimate: ", "Nifty 500 estimate:\n")
             x = 0.55 + i * 3.08
             add([Box(x + 0.10, 1.90, 0.26, 0.26, fill="accent", oval=True)])
             card(x, 2.30, 2.92, 3.35, colours[i])

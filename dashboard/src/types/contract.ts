@@ -633,8 +633,31 @@ export interface CommitteeEvidence {
   volatility: Record<"full" | "recent" | "ex_2020", CommitteeSample>;
 }
 
+interface BrentEstimate {
+  rd_pp: number;
+  ci_low: number;
+  ci_high: number;
+  a_losses: number;
+  b_losses: number;
+}
+
+export interface BrentIncrement {
+  cutoff: { common_cutoff: string };
+  thresholds: { frozen: { r_brent_usd: number; r_usdinr: number } };
+  primary_dual_vs_fx_only: {
+    a_days: number;
+    a_episodes: number;
+    b_days: number;
+    b_episodes: number;
+    reps: number;
+    n500: BrentEstimate;
+    n50: BrentEstimate;
+  };
+}
+
 /** The object "virtual:crn-data" exports: every file keyed by its contract path. */
 export interface DataBundle {
+  brentIncrement?: BrentIncrement;
   "committee.json"?: CommitteeEvidence | null;
   "facts.json": FactsFile;
   "facts.lock.json": FactsLock | null;

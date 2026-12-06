@@ -11,6 +11,7 @@ from pathlib import Path
 from statistics import NormalDist, correlation, fmean
 
 HEADLINE = "q5.beta.daily.n500_tri.usdinr_two_factor"
+BRENT_EVIDENCE = "ca0bf71fcc6a12703ebfc4f2b5fcb702a1c2ac821b0518f25e445ff2ed861ef3"
 SERIES = ("brent_usd", "usdinr", "n500_tri", "brent_inr")
 TOL = 1e-10
 
@@ -156,6 +157,46 @@ def verify_periods(
     return results
 
 
+def verify_brent(root: Path) -> list[str]:
+    """Recalculate both point estimates from the approved counts and check the chart rows."""
+    path = root / "build/results/brent_increment/evidence.json"
+    if sha256(path) != BRENT_EVIDENCE:
+        raise ValueError("The Brent evidence record differs from the approved SHA-256.")
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    primary = evidence["primary_dual_vs_fx_only"]
+    cells = evidence["coverage"]["cells"]
+    dual, fx = cells["dual"], cells["fx_only"]
+    results = []
+    for series, name in (("n500", "Nifty 500"), ("n50", "Nifty 50")):
+        point = 100 * (
+            dual[f"losses_{series}"] / dual["days"] - fx[f"losses_{series}"] / fx["days"]
+        )
+        result = primary[series]
+        [chart] = [
+            row
+            for row in evidence["chart_rows"]
+            if row["order"] == 0 and row["index"] == name + " PRI"
+        ]
+        if (
+            not math.isclose(point, result["rd_pp"], abs_tol=TOL, rel_tol=0)
+            or any(chart[k] != result[k] for k in ("rd_pp", "ci_low", "ci_high"))
+            or chart["a_episodes"] != primary["a_episodes"]
+            or (primary["a_days"], primary["a_episodes"])
+            != (dual["days"], dual["resampling_units"])
+            or (primary["b_days"], primary["b_episodes"]) != (fx["days"], fx["resampling_units"])
+        ):
+            raise ValueError(f"Brent arithmetic, coverage or chart data differ for {name}.")
+        results.append(
+            f"{name}: {point:+.1f} pp "
+            f"(95% interval {result['ci_low']:+.1f} to {result['ci_high']:+.1f} pp)."
+        )
+    results.append(
+        f"Both moves: {dual['days']} days, {dual['resampling_units']} episodes. "
+        f"Rupee only: {fx['days']} days, {fx['resampling_units']} episodes."
+    )
+    return results
+
+
 def main() -> None:
     """Print the independently reproduced headline and its integrity checks."""
     root = Path(__file__).resolve().parent
@@ -163,6 +204,7 @@ def main() -> None:
     facts = root / "build" / "facts"
     try:
         checked = verify_manifest(dataset)
+        brent = verify_brent(root)
         lock = json.loads((facts / "facts.lock.json").read_text(encoding="utf-8"))
         if sha256(facts / "facts.json") != lock["sha256"]:
             raise ValueError("Fact registry does not match its SHA-256 lock.")
@@ -184,7 +226,9 @@ def main() -> None:
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f"Verification failed: {error}") from error
 
-    print("USD/INR and Nifty 500 daily correlations:")
+    print("Brent headline arithmetic and approved chart record (interval read from the record):")
+    print("\n".join(brent))
+    print("USD/INR and Nifty 500 daily correlations recomputed from aligned levels:")
     print("\n".join(periods))
     print(f"Full-study rupee sensitivity: {beta:+.2f}% Nifty 500 return per 1% weaker rupee,")
     print(f"with Brent held fixed (95% CI {low:+.2f}% to {high:+.2f}%; n = {len(study):,}).")

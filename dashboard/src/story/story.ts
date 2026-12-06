@@ -12,7 +12,7 @@ const HOLD = "decision.holdout.";
 
 function answer(data: DataBundle, facts: Facts) {
   const evidence = data["committee.json"];
-  if (evidence) return committeeAnswer(evidence);
+  if (evidence) return committeeAnswer(evidence, data.brentIncrement, facts);
   const headline = data["narrative.json"].headline;
   if (headline.action === "PENDING")
     return el("div", "pv-hero", el("h1", "", "Headline pending"), el("p", "", headline.action_sentence));

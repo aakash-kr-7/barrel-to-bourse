@@ -9,8 +9,8 @@
 # exclude glob. Exclude always wins.
 # =============================================================================
 
-output_dir: submission
-zip_name_pattern: "crude_rupee_nifty_{date}.zip"
+output_dir: submission/committee
+zip_name_pattern: "crude_rupee_nifty_committee_{date}.zip"
 
 include:
   - START_HERE.md
@@ -27,7 +27,9 @@ include:
   - src/**
   - tests/**
   - notebooks/**
-  - data/raw/**            # source-specific exclusions below [D-027]
+  - data/raw/manifest.csv
+  - data/raw/download_log.csv
+  - data/raw/controls/H10_*.zip # Board H.10 only
   # Keep the validation record and the native tables named by the published fact traces.
   - data/interim/validation_report.md
   - data/interim/missing_markers.csv
@@ -55,6 +57,7 @@ include:
   - docs/**
   - brief/**
   - slides/**
+  - public-companion/**
   - build_control/decision_ledger.md
   - build_control/research_ledger.md
   - build_control/ai_error_log.md
@@ -75,6 +78,12 @@ exclude:
   # The offline HTML and PDF versions replace internal QA screenshots and slide thumbnails.
   - build/figures/dashboard/**
   - slides/out/thumbs/**
+  - slides/out/committee/thumbs/**
+  - slides/out/committee/checks.json
+  - slides/out/deck.*
+  - brief/out/brief.*
+  - brief/out/committee_brief.html
+  - brief/committee_brief.html
   - brief/brief.html
   - brief/out/brief.html
   # Keep the templates for rebuilding. The dashboard and deck cover these rendered copies.
@@ -119,5 +128,8 @@ exclude:
   - build_control/pass_logs/**  # Owner-approved evaluator exclusion [D-121]
   - build_control/HANDOFF.md
   - build_control/PASS_INDEX.md
+  - docs/committee_submission_handoff.md
+  - docs/evaluator_dashboard_handoff.md
+  - docs/handoffs/**
   - submission/**          # never zip a zip
   - .git/**

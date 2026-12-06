@@ -15,6 +15,7 @@ import { renderRolling } from "../sections/rolling";
 import { renderRupees } from "../sections/rupees";
 import { renderSpread } from "../sections/spread";
 import { story as buildStory } from "../story/story";
+import { brentMethods } from "../story/committee";
 import { verdicts } from "../sections/verdicts";
 import { presetFor, readHash, writeHash, type PresetId } from "../state/hash";
 import { defaultFilters, isExplore, type Filters } from "../state/mode";
@@ -221,6 +222,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
       el("strong", "", "▣ Fixed result"),
       " marks registered study results that do not change.",
     ),
+    ...(data.brentIncrement ? [brentMethods(data.brentIncrement)] : []),
     outputMap(),
   );
   analysisIntro.id = "analysis";

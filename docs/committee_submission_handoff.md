@@ -1,88 +1,73 @@
-# Committee submission handoff: dashboard routes, analysis rail and guided replay
+# Committee submission handoff
 
-Working record, 2026-12-06 IST, branch `v2-interactive` (worktree `crude-rupee-nifty-v2`, HEAD `a12efeb`). Not evaluator material: exclude it from the next ZIP. Nothing was committed, pushed, published, deployed or shared.
+Pass 5 and public release, 6 December 2026 IST. Worktree `crude-rupee-nifty-v2`, branch `v2-interactive`, starting HEAD `35f36b4fdf9c17cf850a172a85e480b812af3d95`. The worktree started clean and the sibling `crude-rupee-nifty-dashboard` at `b153bac` was a read-only reference. This handoff is excluded from the evaluator ZIP.
 
-**Previous pass.** The Brent brief and talk record that this file held is preserved verbatim at [`docs/handoffs/2026-12-06_committee_brief_and_talk.md`](handoffs/2026-12-06_committee_brief_and_talk.md) (`053b03d931b0`). Its uncommitted working-tree files are untouched.
+## Inputs and decisions
 
-**Preserved.** The frozen protocol, fact registry and lock, holdout seal, ledgers, sealed decision outputs, `submission/*` and the Brent evidence record are unchanged (hashes below). `CRN_UNSEAL` was not set. No new hypothesis was tested; 2024–26 stays treated as already seen. The replay reuses the existing `results/decision_replay.json` export and registered facts and is labelled retrospective.
+- `Downloads/Assignment.docx`, SHA-256 `b37177a6d4d46365461a66b9cb4bafc0fe36b9e3ce626c7e30be406a06ff25f`. The [assignment coverage map](assignment_coverage.md) lists the five questions, eight dashboard requirements, five submission items and the six scoring categories.
+- Read `V2_INVARIANTS.md`, `LICENSING.md`, the frozen protocol and `protocol-frozen` tag (`16149c46`), the dashboard handoff at `35f36b4:docs/committee_submission_handoff.md`, and the [brief and talk handoff](handoffs/2026-12-06_committee_brief_and_talk.md). The sibling `AGENTS.md` and handoff describe the legacy checkout. No `AGENTS.md` was present in the active worktree or its parent chain.
+- Approved inputs were the Brent contract `5d072757e8a2…`, evidence `ca0bf71fcc6a…`, replay `0881f45394d3…`, matched-date dashboard inputs `03d2bf52e1f2…` and frozen facts `19a2f818644a…`. The clock metadata CSV `a7d3acb2dcd4…` contains release dates only. The [ownership extract](ownership_extract.md) quotes review statuses from the completed worksheet (`38848bed4bbb…`) for nine relevant historical decisions. No new approval or ledger entry was inferred.
+- Keep the allocation, existing hedge and index mix. Keep the rupee-led monitoring and review at the next meeting if either existing alert fires. The Nifty 500 estimate was **+0.5 percentage points** (95% interval −18.5 to +22.1). The Nifty 50 estimate was **+10.6 points** (−10.5 to +33.3). Both moves occurred on 16 days in 14 episodes. Rupee weakening alone occurred on 104 days in 72 episodes. The cutoff was 27 November 2026. Coverage and precision fell short of the contract, so the Brent finding stays exploratory. The 2024–26 data had already been seen.
+- `CRN_UNSEAL` stayed unset. Frozen protocol `cf98fe5c941e…`, seal `ced30de0b4c2…`, fact lock `fa51a208b356…`, sealed outputs and historical ledgers were preserved. The branch's pre-existing decision code hash `b873430885ab…` differs from the sealed `d230540716c2…`. No guarded decision command was run.
 
-## Inputs
+## Pass 5 baseline outputs
 
-| Input | SHA-256 (prefix) | Use |
-|---|---|---|
-| `Downloads/Assignment.docx` (read only; copied to the scratchpad) | — | Expected output list and the six scoring categories |
-| `build/dashboard_data/` (private; as-used bundle) incl. `results/decision_replay.json` | `a175b2c9174d` (replay) | Every offline number; no re-export |
-| `build/facts/facts.json` / `facts.lock.json` | `19a2f818644a` / `fa51a208b356` | Replay facts (`decision.holdout.replay_*`, shock, hedge, thresholds) |
-| `docs/public_evidence_inventory.md` | before edit | Limits for what the public page may carry |
+The archive listed below was retained under `submission/committee/pass5-baseline/` before the public release. See the final output hashes at the end of this handoff.
 
-## What changed
-
-**Offline Vite app (private; `dashboard/`).**
-- Three routes in the app bar: **Overview** `#dashboard`, **Detailed analysis** `#analysis`, **Run a simulation** `#replay`. One view shows at a time; every chapter stays mounted, so filters and charts keep their state.
-- Overview: the decision, the two headline numbers and one compact chart (USD/INR–Nifty 500 correlation with 95% intervals in the four fixed periods, from `committee.json#daily`), plus two visible entry-point links.
-- Detailed analysis: one rail, grouped Start / Key metrics / Five study answers / Decision / Data notes (the old jump bar and question bar are removed). An output map table links each assignment element (headline; latest and YTD; 60-session vs 10-year; betas; heatmap; annotated rolling; lead–lag; drill-down filters; commentary; data notes) to its section and states **Follows filters / date range / index** or **Fixed result**. The same label sits above every section heading. Filters now sit inside this view. Section order follows the assignment: metrics, betas, Q1–Q5, regimes, decision tests, commentary, data notes.
-- Run a simulation (`src/sections/replay.ts`): (1) eligibility (test period, alert rule fixed earlier, signal 12.27% vs 3.88% alert, chosen as the largest alert after the period ended, "retrospective example, not a live call", not same-date) and signal timing with availability tags (timing uncertain / decision point / after the decision) plus a source-availability panel; (2) keep / hedge / cut decision with the model probability (13.2%) and the ordinary-day loss frequency (14.5%, n = 636); (3) only after the decision, the recorded five-session outcome (Nifty 500 −2.5%, Nifty 50 −2.0%), the ordinary-day 90% range (−3.4% to +3.2%), the path chart, per-choice comparison and the study recommendation. Reset clears the choice and returns focus to the title. All numbers are registered facts; paths come from the export. The axis says the path starts at the signal-day NSE close and the text says the overnight move was not avoidable at the open.
-- `src/styles/views.css` (new). QA scripts `a11y.py`, `screens.py`, `torture.py` and `crn verify parity` now open the analysis route before using the rail; `screens.py` also captures the replay. `QA_SPEC.md` §2.3: after Reset the hash carries no filter state but keeps the route.
-
-**Public companion (`public-companion/`, aggregates only).** Hero has two entry points (Detailed analysis, Run a simulation); the headline block gains a compact interval chart of the same two published estimates; a new **Run a simulation** section is a dateless illustrative scenario whose reveal shows only the three published aggregate test results; a new **Evidence and access** block (`#access`) gives the shareable route and the private-offline instructions. No new numbers. Inventory updated.
-
-**Streamlit (`app.py`).** Unchanged; still optional behind `uv run streamlit run app.py`. Not run this pass.
-
-## Outputs
-
-| Output | SHA-256 (prefix) |
+| Output | SHA-256 |
 |---|---|
-| `dashboard/dist/index.html` (ignored; private; 5.21 MB) — previous build replaced | `04cd515e09e4` |
-| `dashboard/src/sections/replay.ts` (new) / `src/styles/views.css` (new) | `26afc158e52b` / `9708a3b445e4` |
-| `src/components/app.ts` / `nav.ts` / `chapters.ts` | `6d1f6751b349` / `44d2a3a3cfd1` / `dcd256ab42d3` |
-| `src/story/committee.ts` / `story.ts`, `tests/app.test.ts` | `1142d099cba3` / `108c99c84ae2`, `60b7aa8b1353` |
-| `public-companion/index.html` / `study.js` / `style.css` (fonts and OFL files unchanged) | `3de3476000de` / `27e2486ec906` / `c42d8525df70` |
-| `dashboard/scripts/views.py` (new browser check); `domtext.py` (reveals all three routes before reading text) | `98fb42cea6e7`; `1b54a43920f6` |
-| `.gitignore` (adds `/build/qa/`, which now holds private screenshots and QA reports) | `2a2cf86663dd` |
-| `docs/public_evidence_inventory.md`, `docs/evaluator_dashboard_handoff.md`, `dashboard/QA_SPEC.md` | `3bd732f6a9e3`, `a36e3ce213d1`, `5feed3cab15a` |
-| Evidence: `build/qa/views_20261206/` (ignored; private screenshots of landing, analysis, replay before/after reveal, public landing/simulation/access at 1440 and 390; `report.json` `096d6996f9dd`; `receipts/` with every command output and the QA JSON reports) | — |
+| `submission/committee/crude_rupee_nifty_committee_20261206.zip` | `677e72c0d29a09f2473edef938228ca5f6ff89252cef0931dd90260144623e94` |
+| `submission/committee/brief.pdf` | `76755d163a629d6d210f3a25eeb3ddf7c09b2dff4f7959c9323fef78f141a542` |
+| `submission/committee/deck.pdf` | `9a3f5fefe771e70356603acb7c1523febbd1fb0dc1a4ed665a15bd77f3093545` |
+| `submission/committee/deck.pptx` | `fa05824e157e37e9744bbbe6406a2f5a0f67cd65d94633754f981d8b93915c48` |
+| `dashboard/dist/index.html` | `8fa2cc8042e18f72872dff53f62b0ba7c7ec0a5a18600c5ab498481d13ad0deb` |
+| Baseline `submission/crude_rupee_nifty_20261206.zip` | `42df47254d7dcd91375f978954b4ec213580dca0e0f2fc89196807bcd6211523` |
 
-## Commands and receipts (v2 root; all on the final build)
+`START_HERE.html` opens the dashboard, replay, verification guide and publisher build instructions. The public build under `public-companion/` uses aggregate summaries and the illustrative simulation. The private replay uses the existing recorded alert. Slide 4 illustrates publication timing with the separate, previously selected dual-move episode. Both presentations retain their approved inputs.
 
-| Command | Receipt |
+## Archive and offline walkthrough
+
+- `python -m crn.cli package`, then extract into a new Windows folder under `build/qa/pass5/`. Archive CRC, all 584 payload hashes, 122 internal links on reader pages and all 15 linked dashboard anchors passed. Brief and both deck formats matched the standalone copies byte for byte. Receipts and screenshots are in `build/qa/pass5/`, with the final path in `extracted-path.txt`.
+- Chromium in offline mode with all non-local requests blocked. From Start here, opened both widths, followed all four primary links, checked the Brent source card, selected an action, revealed the replay and reset. All 15 linked dashboard exhibits opened at 1440 and 390 px. Zero network attempts and console errors. The local public build passed the desktop and phone simulation and navigation checks.
+
+## Compiled-input reproduction
+
+- `python -I reproduce_headline.py` passed from the clean extraction. It checked 16 compiled files, the frozen facts, the headline arithmetic and the primary chart references. It also reproduced the supporting daily rupee correlations and sensitivity.
+- `uv sync --frozen --offline` installed 197 locked packages using Python 3.12.10 from the local cache. `uv run --frozen --offline python -I docs/analysis_contracts/recompute_brent_increment_v1.py` matched the thresholds, both index estimates and the cell counts. `uv run --frozen --offline python -m crn.analysis.brent_increment build/reproduced_brent` matched the complete approved record `ca0bf71fcc6a12703ebfc4f2b5fcb702a1c2ac821b0518f25e445ff2ed861ef3`, including both intervals, episode counts and chart rows.
+
+## Publisher-source rebuild and rights
+
+- In `build/qa/pass5/publisher-rebuild/`, ran `crn data manifest`, `crn data`, `crn align` and `python -m crn.analysis.brent_increment build/reproduced_brent` using copies of the exact locally staged publisher snapshots. All 72 manifest rows verified. Ingestion parsed 11 series with zero rejected rows. Alignment produced 2,524 study rows at the approved cutoff and 19 output files. The daily CSV and complete Brent evidence matched byte for byte. Publisher downloads were not repeated and the guarded legacy tests were skipped.
+- The [source terms](../LICENSING.md) and [publisher retrieval guide](HUMAN_DOWNLOADS.md) cover EIA Brent, NSE Indices, RBI, FBIL, Cboe, Board H.10, FRED and ALFRED. Raw payloads in the archive are limited to attributed Board H.10 snapshots. The private bundle retains the compiled evaluator inputs. The seven public files contain the rounded summaries and no publisher observations or episode paths. Fourteen compiled market-table schemas were checked for VIX fields. None carried them.
+
+## Other checks and corrections
+
+| Check | Result |
 |---|---|
-| `npm --prefix dashboard test` | 50 passed (48 before; two new: routes and labels, replay hide/reveal/reset) |
-| `npm --prefix dashboard run typecheck` | clean |
-| `npm --prefix dashboard run lint` | eslint clean; Prettier clean |
-| `npm --prefix dashboard run build` | validate, tsc, vite single file; budget HTML 5,212,639 / 8,000,000, data 4,599,093 / 6,000,000, JS 813,193 / 1,200,000 |
-| `python dashboard/scripts/views.py dashboard/dist/index.html http://127.0.0.1:5181 <out>` (Playwright Chromium; offline file with `set_offline` and every non-`file:` request aborted; public served by `python -m http.server 5181` from `public-companion/`, non-local requests aborted) | 0 failures at 1440 and 390 on the final build (four clean runs after a test-timing fix, see below) |
-| `python dashboard/scripts/a11y.py` | PASS, 0 serious or critical axe violations |
-| `python -m crn.cli verify parity` | 852 elements, 465 facts, 21/21 cases |
-| `python dashboard/scripts/domtext.py` | PASS, numcheck exit 0, 0 banned phrases, 0 FX gaps |
-| `python dashboard/scripts/torture.py` | PASS, 416/416 states, 20/20 recomputes |
-| `python dashboard/scripts/screens.py` | PASS, 65 files, 59 PDF pages |
-| `ruff check` / `ruff format --check` on edited Python | clean |
-| Public token scan | no ISO dates, episode ID, replay values or numeric runs in `public-companion/*`; "replay" appears only in prose |
+| Dashboard build, TypeScript and lint | Passed. 29 inputs, 3,078 facts, self-contained file under budget. Vitest 50 passed. |
+| Dashboard `offline.py`, `views.py`, `domtext.py`, `a11y.py`, `crn verify parity` | Passed. Chromium and Edge cold loads, zero serious or critical accessibility violations, number and currency labels clean, 21/21 parity cases. |
+| `crn docs render`, `crn docs committee-brief`, `python slides/build_committee_deck.py` | Numbers clean. One A4 page and 11 slide pages with no overflow. PowerPoint COM export. Visually checked the brief and all slide thumbnails. |
+| `pytest`, Ruff and `crn verify ledgers` | 316 passed, 7 guarded skips, 1 expected failure. Targeted Ruff and ledger checks clean. |
 
-Verified at both widths: landing shows only the overview with two entry points; Tab + Enter reaches Detailed analysis and focuses its title; arrow key on the frequency radiogroup enters explore and Reset returns to signed-off; Check source opens with Enter and Escape returns focus; rail (desktop) and picker (phone) reach a section; one rail; replay outcome hidden and empty before a decision, keyboard Space/Enter reveal moves focus to the outcome, keyboard Reset clears and refocuses the title; direct links `#replay`, `#heatmap`, `#dictionary`, `#decision-shock`, `#dashboard` and a filtered `#p=…&v=…` open the right view; no horizontal overflow; no network requests or console errors. Public: two hero entries, keyboard simulation, reveal, source dialog focus return, reset, all five anchors, no external requests.
+Initial checks caught a wrapped brief date and an overflowing slide label. Both were fixed and rerendered. The first scratch publisher alignment needed the event-anchor CSV, which was restored from the working tree and already ships in the ZIP. The sandbox initially blocked local browser child processes and uv cache writes. The approved local executions completed the checks. No estimate discrepancy appeared. Streamlit, real-device mobile, presenter rehearsal and the guarded legacy release suite were outside these checks.
 
-**Public vs private, verified.** Public: rounded aggregates, a dateless illustrative scenario, no dates or episode values, no filters, served over HTTP. Private offline: full exhibits, filters, data notes and the dated retrospective replay of the 2026-03-12 alert from row-level-derived exports; runs from `file://` with networking disabled, no sign-in or keys.
+## Public release
 
-## Six-category audit (this pass)
+[Barrel to Bourse](https://aakash-kr-7.github.io/barrel-to-bourse/) is the entry point. It brings the decision, fixed exhibits for the five research questions, on-page brief and slide previews, PDF and PowerPoint downloads, and the Committee playground into one page. The evaluator ZIP links back from its start page. The playground gives the steps to open the private recorded replay from that archive.
 
-| Category | Status after this pass |
+Public downloads and chart payloads contain aggregate study results. The published slide on timing and its PowerPoint notes use the two aggregate entry scenarios. The private recorded replay, compiled series, rolling observation windows and ownership worksheet remain in local or evaluator material under the existing terms.
+
+| Final artifact | SHA-256 |
 |---|---|
-| Value of the insight (25) | Decision and compact chart lead the overview; the replay shows the decision against one recorded alert and points to the aggregate tests. |
-| Dataset compilation (20) | Unchanged; data notes now labelled and one click from the output map. |
-| Analytical (15) | Unchanged results; every exhibit states whether it follows filters or is fixed. |
-| Use of AI (15) | Unchanged (AI section and question box kept). `docs/ai_usage_note.md` still needs this pass added. |
-| Dashboard design (15) | Headline first, one rail, filters in the analysis view, expected output mapped, keyboard and phone verified. |
-| Communication (10) | Public page gains clear routes and an access block; brief and deck untouched. |
+| `public-companion/brief.pdf` | `166ec7532c75374b9ba829ee5d33dbe7acae21d199df4c421f4b73daf7a0466b` |
+| `public-companion/deck.pdf` | `fbfb98377766bc53e4d7cb172ffd7f0ce36089d6fafe4f9e4cce7d7167a60a16` |
+| `public-companion/deck.pptx` | `1515b13d253d3b83b7d0b9943957f811137ac93f07a0c37f224cc3a43e7e7686` |
+| `submission/committee/crude_rupee_nifty_committee_20261206.zip` | `7109903157ac320d331708c18a5c00e137314a38478dbcdcd7e3a52feda9e0b2` |
 
-## Checks failed or skipped
+`dashboard/scripts/export_public_evidence.py` produces the fixed aggregate payload. `crn docs committee-brief` verified the expanded one-page A4 brief. `slides/build_committee_deck.py` exported 11 slides with zero overflow and zero number errors. `dashboard/scripts/render_public_previews.py` produces the image previews from those PDFs. The rebuilt ZIP checks cover 603 payload hashes, 136 reader links, and byte parity of the standalone downloads. `python -I reproduce_headline.py` passed from its clean extraction. Public QA, design inspection and publication receipts are under `build/qa/public-release/`.
 
-- **Failed, then fixed:** first `views.py` run failed public 390 Reset once; cause was the test pressing Enter before the dialog's queued `close` handler returned focus. The script now waits; three clean runs. First torture run failed `reset_ok` because Reset keeps `#analysis` in the hash; check and QA_SPEC updated to "no filter state". Initial path label said "since the open"; corrected after reading the runner (path starts at the signal-day close). First `domtext.py` run timed out (it waited for the overview heading while opening an analysis link) and, once fixed, failed the number gate on new labels ("10-year", uppercase "60-SESSION", bare step digits, the episode ID, "2%", publisher clock notes) and two FX labels. All were reworded or traced (`meta.json#sources`); no whitelist pattern was added.
-- **Known limit:** the replay chart keeps light-theme series colours if the theme is toggled after reveal; Reset and reveal again redraws it.
-- **Skipped:** Streamlit launch (no change); `offline.py` (Edge and timing) run; real-device mobile (Chromium emulation only); deployment of the public companion (not authorised; GitHub Pages still serves the previous version); ZIP repackaging; ledger entries.
+The presentation layout follows the established “Type and nothing else” direction (seed `341043628`). The two Nifty estimates carry the first screen. The detailed view keeps the filters beside their exhibits, and the materials section uses the actual brief and slides as previews. The page uses those exhibits without illustrative stock footage.
 
-## What the next pass needs
+## Next pass
 
-1. Owner review of the routes and replay wording; decide whether to commit this pass together with or apart from the Brent brief pass.
-2. If approved, republish `public-companion/` to `gh-pages` and repeat the inventory's release checks on the live site.
-3. Repackage the evaluator ZIP with the new `dashboard/dist/index.html` (and the brief/deck items from the previous pass); update the 10-minute talk's dashboard demo to Overview → Detailed analysis → Run a simulation.
-4. Add this pass to `docs/ai_usage_note.md`; run `offline.py` before release.
+Presenter rehearsal remains a separate check. Any new Brent test needs fresh observations after the cutoff and the contract's coverage and precision gates.

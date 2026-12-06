@@ -59,11 +59,20 @@ def load_inputs(root: Path) -> dict[str, Any]:
     fin = root / "data" / "final"
     aligned = _dated(pd.read_parquet(fin / "dataset_daily.parquet"))
     native = _dated(pd.read_parquet(fin / "dataset_daily_native_nse.parquet"))
-    latest = {
-        s: pd.Timestamp(pd.read_parquet(root / "data" / "interim" / f"{s}.parquet")["date"].max())
-        for s in CORE
-    }
-    vint_path = root / "data/interim/local/clock_evidence/alfred_dcoilbrenteu_vintages.csv"
+    manifest = pd.read_csv(root / "data/raw/manifest.csv")
+    manifest_latest = manifest.groupby("series_id")["last_date"].max()
+
+    def latest_date(series: str) -> pd.Timestamp:
+        parsed = root / "data" / "interim" / f"{series}.parquet"
+        if parsed.is_file():
+            return pd.Timestamp(pd.read_parquet(parsed, columns=["date"])["date"].max())
+        return pd.Timestamp(manifest_latest[series])
+
+    latest = {s: latest_date(s) for s in CORE}
+    vintage_record = "data/interim/local/clock_evidence/alfred_dcoilbrenteu_vintages.csv"
+    vint_path = root / vintage_record
+    if not vint_path.is_file():
+        vint_path = root / "docs/analysis_contracts/alfred_dcoilbrenteu_vintages.csv"
     vintages = (
         pd.DatetimeIndex(pd.read_csv(vint_path)["vintage_date"]) if vint_path.is_file() else None
     )
@@ -77,9 +86,7 @@ def load_inputs(root: Path) -> dict[str, Any]:
         )
     }
     if vintages is not None:
-        hashes[str(vint_path.relative_to(root).as_posix())] = hashlib.sha256(
-            vint_path.read_bytes()
-        ).hexdigest()
+        hashes[vintage_record] = hashlib.sha256(vint_path.read_bytes()).hexdigest()
     return {
         "aligned": aligned,
         "native": native,
