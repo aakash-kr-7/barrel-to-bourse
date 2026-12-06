@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crn.local/schema/committee.schema.json",
+  "title": "committee.json: v2 matched-date exhibit and exploratory volatility check",
+  "type": "object",
+  "properties": {
+    "cutoff": {
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "usable_return_dates": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/date"
+      },
+      "minItems": 1
+    },
+    "headline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "period_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timing_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "volatility_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "volatility_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "daily": {
+      "type": "object",
+      "properties": {
+        "full": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/sample"
+            },
+            {
+              "properties": {
+                "pairs": {
+                  "required": [
+                    "oil_fx",
+                    "fx_n500",
+                    "fx_n50"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "recent": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/sample"
+            },
+            {
+              "properties": {
+                "pairs": {
+                  "required": [
+                    "oil_fx",
+                    "fx_n500",
+                    "fx_n50"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "2024_25": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/sample"
+            },
+            {
+              "properties": {
+                "pairs": {
+                  "required": [
+                    "oil_fx",
+                    "fx_n500",
+                    "fx_n50"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "2026": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/sample"
+            },
+            {
+              "properties": {
+                "pairs": {
+                  "required": [
+                    "oil_fx",
+                    "fx_n500",
+                    "fx_n50"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "full",
+        "recent",
+        "2024_25",
+        "2026"
+      ],
+      "additionalProperties": false
+    },
+    "volatility": {
+      "type": "object",
+      "properties": {
+        "full": {
+          "$ref": "#/$defs/sample"
+        },
+        "recent": {
+          "$ref": "#/$defs/sample"
+        },
+        "ex_2020": {
+          "$ref": "#/$defs/sample"
+        }
+      },
+      "required": [
+        "full",
+        "recent",
+        "ex_2020"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "cutoff",
+    "usable_return_dates",
+    "headline",
+    "period_note",
+    "timing_note",
+    "action",
+    "volatility_note",
+    "volatility_method",
+    "daily",
+    "volatility"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "last": {
+          "$ref": "common.schema.json#/$defs/date"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              "last": {
+                "$ref": "common.schema.json#/$defs/date"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mean_block": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "first",
+              "last",
+              "n",
+              "mean_block"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "pairs": {
+          "type": "object",
+          "required": [
+            "oil_n500",
+            "oil_n50"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "r": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "lo": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "hi": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "r",
+              "lo",
+              "hi"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "first",
+        "last",
+        "n",
+        "segments",
+        "pairs"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

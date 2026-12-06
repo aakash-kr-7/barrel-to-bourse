@@ -1198,6 +1198,55 @@ NARRATIVE = schema(
     ),
 )
 
+COMMITTEE_R = {"type": "number", "minimum": -1, "maximum": 1}
+COMMITTEE_INTERVAL = obj({key: COMMITTEE_R for key in ("r", "lo", "hi")})
+COMMITTEE_DATE_COUNTS = {"first": ref("date"), "last": ref("date"), "n": INT}
+COMMITTEE_SAMPLE = obj(
+    {
+        **COMMITTEE_DATE_COUNTS,
+        "segments": arr(obj({**COMMITTEE_DATE_COUNTS, "mean_block": INT}), 1),
+        "pairs": {
+            "type": "object",
+            "required": ["oil_n500", "oil_n50"],
+            "additionalProperties": COMMITTEE_INTERVAL,
+        },
+    }
+)
+COMMITTEE_SAMPLE_REF = {"$ref": "#/$defs/sample"}
+COMMITTEE = schema(
+    "committee",
+    "committee.json: v2 matched-date exhibit and exploratory volatility check",
+    {
+        **obj(
+            {
+                "cutoff": ref("date"),
+                "usable_return_dates": arr(ref("date"), 1),
+                **{
+                    key: STR
+                    for key in (
+                        "headline", "period_note", "timing_note", "action",
+                        "volatility_note", "volatility_method",
+                    )
+                },
+                "daily": obj({
+                    key: {
+                        "allOf": [
+                            COMMITTEE_SAMPLE_REF,
+                            {"properties": {"pairs": {"required": ["oil_fx", "fx_n500", "fx_n50"]}}},
+                        ]
+                    }
+                    for key in ("full", "recent", "2024_25", "2026")
+                }),
+                "volatility": obj({
+                    key: COMMITTEE_SAMPLE_REF for key in ("full", "recent", "ex_2020")
+                }),
+            },
+            extra=True,
+        ),
+        "$defs": {"sample": COMMITTEE_SAMPLE},
+    },
+)
+
 ALL: dict[str, J] = {
     "common": COMMON,
     "facts": FACTS,
@@ -1208,6 +1257,7 @@ ALL: dict[str, J] = {
     "events": EVENTS,
     "parity_cases": PARITY,
     "narrative": NARRATIVE,
+    "committee": COMMITTEE,
     "q1_corr": Q1,
     "q2_rolling": Q2_ROLLING,
     "q2_kpi": Q2_KPI,
@@ -1240,9 +1290,10 @@ FILES: dict[str, str] = {
     "events.json": "events",
     "parity_cases.json": "parity_cases",
     "narrative.json": "narrative",
+    "committee.json": "committee",
     **{f"results/{n}.json": n for n in ALL if n.startswith(("q", "regimes", "controls", "robustness", "hypotheses", "decision_", "data_audit"))},
 }
-OPTIONAL_FILES = frozenset({"facts.lock.json"})  # absent until `crn facts finalize` (H3)
+OPTIONAL_FILES = frozenset({"facts.lock.json", "committee.json"})  # legacy bundles and fixtures
 
 
 def render(s: J) -> str:

@@ -177,6 +177,13 @@ if (ret && lev) {
   }
 }
 
+const committee = data["committee.json"];
+if (committee && meta && ret) {
+  if (committee.cutoff !== meta.analytical_cutoff) err("committee cutoff differs from the study cutoff");
+  if (JSON.stringify(committee.usable_return_dates) !== JSON.stringify(ret.dates))
+    err("committee return dates differ from the aligned daily bundle");
+}
+
 // size budget
 let total = 0;
 const walkSize = (d) => {

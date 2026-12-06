@@ -8,6 +8,7 @@
     "events.json": "events",
     "parity_cases.json": "parity_cases",
     "narrative.json": "narrative",
+    "committee.json": "committee",
     "results/q1_corr.json": "q1_corr",
     "results/q2_rolling.json": "q2_rolling",
     "results/q2_kpi.json": "q2_kpi",
@@ -30,6 +31,7 @@
     "results/data_audit.json": "data_audit"
   },
   "optional": [
+    "committee.json",
     "facts.lock.json"
   ]
 }
