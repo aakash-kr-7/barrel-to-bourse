@@ -242,7 +242,7 @@ export interface CrossCorr {
  * rho(k) = corr(x_t, y_{t+k}) for k = -maxLag..maxLag. Rows are lagged by
  * position on the common date index first, then pairs with a missing value are
  * dropped (so a gap never shifts the alignment). Each lag needs >= 20 pairs;
- * the whole curve is insufficient when even the widest lag would have < 20.
+ * the whole curve is insufficient when any lag has fewer than 20 complete pairs.
  * Positive k: x moves first (x on day t, y on day t+k).
  */
 export function crossCorr(x: NVec, y: NVec, maxLag: number): Stat<CrossCorr> {
@@ -262,7 +262,8 @@ export function crossCorr(x: NVec, y: NVec, maxLag: number): Stat<CrossCorr> {
         b.push(v);
       }
     }
-    const rho = a.length >= MIN_N.leadlag ? rawPearson(a, b) : null;
+    if (a.length < MIN_N.leadlag) return insufficient("a lead-lag curve", a.length, MIN_N.leadlag);
+    const rho = rawPearson(a, b);
     lags.push({ k, rho, n: a.length });
   }
   return { kind: "ok", lags, n };

@@ -5,7 +5,7 @@ This is the build specification for P06. It is meant to be complete: if it does 
 Companion files:
 - `CONTRACT.md` (data)
 - `QA_SPEC.md` (automated checks)
-- `TASKS_FOR_SOL.md` (ordered work list)
+- `TASKS.md` (ordered work list)
 - `src/styles/tokens.css` (the tokens below, as CSS variables)
 - `src/state/presets.ts` (the presets)
 - `src/state/mode.ts` (the two modes)

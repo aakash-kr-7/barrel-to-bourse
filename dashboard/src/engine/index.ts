@@ -1,5 +1,5 @@
 // Public API of the explore-mode engine. Components call ONLY these functions;
-// they never compute statistics themselves (DESIGN_SPEC.md §7, TASKS_FOR_SOL.md).
+// they never compute statistics themselves (DESIGN_SPEC.md §7, TASKS.md).
 export { MIN_N, finite, insufficient, isOk, type Insufficient, type Stat } from "./result";
 export {
   Z_975,

@@ -274,7 +274,7 @@ export function whiskerOptions(rows: Whisker[], units: string, kind: NumberKind)
           row.label +
           "\n" +
           chartValue(kind, row.value) +
-          " · 95% CI " +
+          " · likely range " +
           chartValue(kind, row.lo) +
           " to " +
           chartValue(kind, row.hi)

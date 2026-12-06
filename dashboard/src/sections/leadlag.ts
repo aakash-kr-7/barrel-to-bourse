@@ -23,7 +23,7 @@ export function renderLeadLag(context: Context): HTMLElement {
     "leadlag",
     "Does crude or the rupee move first, or only at the same time?",
     `At lag 0, the returns share a date. Positive lags put crude or the currency first and negative lags put the Nifty first. Lags are measured in ${lagUnit}.`,
-    "Compare each bar with the shaded reference band for all lags tested together (the family-wise band). Open Go deeper for the overnight and intraday estimates.",
+    "Compare each bar with the shaded reference band for all lags tested together. Open Go deeper for the overnight and intraday estimates.",
   );
   chartData(view.node.querySelector<HTMLElement>(".subtitle")!, "results/q3_leadlag.json#curves");
   const output = el("div");
@@ -279,7 +279,7 @@ export function renderLeadLag(context: Context): HTMLElement {
           el(
             "p",
             "source",
-            "Shading shows the 95% reference band when all lags are tested together. Stars mark bars outside it.",
+            "Shading shows the reference band when all lags are tested together. Stars mark bars outside it.",
           ),
           path,
         ),
@@ -305,7 +305,7 @@ export function renderLeadLag(context: Context): HTMLElement {
         source(context, tzPath, true).replace(/\.$/, "") +
         ". Overnight = previous close to today's open; intraday = open to close.",
       ...(rows.length ? { options: whiskerOptions(whiskers, "Beta", "beta") } : { message: UNAVAILABLE }),
-      headers: ["Factor and timing", "Sensitivity", "Confidence interval", "Observations"],
+      headers: ["Factor and timing", "Sensitivity", "Likely range", "Observations"],
       rows: () =>
         rows.map((row, i) => [
           whiskers[i]!.label,

@@ -15,15 +15,25 @@ import { verdicts, verdictText } from "./verdicts";
 
 const COMMITTEE_BETA = "q5.beta.daily.n500_tri.usdinr_two_factor";
 export function committeeRecommendation(facts: Facts, className = "") {
-  const trigger = "protocol.stress_fx20.daily.usdinr.q90";
+  const fxTrigger = "protocol.stress_fx20.daily.usdinr.q90";
+  const oilTrigger = "protocol.threshold.daily.brent_inr.q95";
   return el(
     "p",
     className,
-    "Keep the equity allocation in place and review exposure at the next meeting if the rupee weakens",
-    facts.has(trigger)
-      ? el("span", "", " by ", fact(facts, trigger), "% or more over twenty trading sessions")
-      : el("span", "", " past the monitoring trigger"),
-    ", or rupee-priced Brent meets its daily trigger within the last five aligned trading sessions.",
+    "Keep the equity allocation in place and make no trade unless a fresh test passes, reviewing exposure at the next meeting if the rupee weakens",
+    facts.has(fxTrigger)
+      ? el("span", "", " by ", fact(facts, fxTrigger), "% or more over twenty trading sessions")
+      : el("span", "", " past the rupee alert threshold"),
+    " or rupee-priced Brent rises",
+    facts.has(oilTrigger)
+      ? el(
+          "span",
+          "",
+          " by ",
+          fact(facts, oilTrigger),
+          "% or more in a day within the last five aligned trading sessions.",
+        )
+      : el("span", "", " past its daily alert threshold within the last five aligned trading sessions."),
   );
 }
 
@@ -43,7 +53,7 @@ export function committeeHeadline(headline: Narrative["headline"], facts: Facts)
 }
 
 export const headlineHelp =
-  "Each dot shows a slope and each line its 95% confidence interval, using Newey–West (HAC) standard errors. An interval that crosses zero leaves the direction uncertain. The action follows a rule fixed before the 2024–26 data were examined.";
+  "Each dot shows a slope and each line its likely range (95% confidence interval), using Newey–West (HAC) standard errors. A range that crosses zero leaves the direction uncertain. The action follows a rule fixed before the 2024–26 data were looked at.";
 
 function jump(href: string, ...children: (Node | string)[]): HTMLAnchorElement {
   const link = el("a", "", ...children);
@@ -122,10 +132,10 @@ function whyChart(context: Context): HTMLElement | null {
 // 2026-11-27 the FX leg was below its threshold and the 2026-11-25 Brent-INR return was
 // above its shock threshold, so the state for 25 to 27 November reads on.
 const MONITOR_DAY = [
-  "At the FBIL fixing on 27 November 2026 (published near 13:00 IST), the twenty-session USD/INR return was below its {protocol.stress_fx20.daily.usdinr.q90}% threshold.",
-  "The crude check needs EIA's London-close Brent prices for each of the last five sessions. They are available after the NSE close, sometimes days later. Until all are in, the report shows the last fully checked day.",
-  "Once the 25 November price was available, Brent in rupees had risen {protocol.threshold.daily.brent_inr.q95}% or more that day. The monitoring rule was triggered from 25 November to 27 November.",
-  "The risk team reports which threshold was reached, and the committee reviews exposure at its next meeting. After such shocks, next-week loss risk changed by {decision.holdout.shock_rd.n500.primary} ({decision.holdout.shock_rd.n500.primary#ci}), an interval that spans higher and lower risk.",
+  "At the FBIL fixing on 27 November 2026 (published near 13:00 IST), the twenty-session USD/INR return was below its {protocol.stress_fx20.daily.usdinr.q90}% rupee alert threshold, so the rupee alert was off.",
+  "The crude alert needs EIA's London-close Brent prices for each of the last five sessions. They arrive after the NSE close, sometimes days later. Until all are in, the report shows the last fully checked day.",
+  "Once the 25 November price arrived, Brent in rupees had risen {protocol.threshold.daily.brent_inr.q95}% or more that day, turning the crude alert on from 25 November to 27 November.",
+  "The risk team reports which alert is on, and the committee reviews exposure at its next meeting. After such shocks, next-week loss risk changed by {decision.holdout.shock_rd.n500.primary} ({decision.holdout.shock_rd.n500.primary#ci}), a likely range spanning higher and lower risk.",
 ];
 
 function monitorDay(context: Context): HTMLElement | null {
@@ -135,7 +145,7 @@ function monitorDay(context: Context): HTMLElement | null {
     const box = el(
       "details",
       "monitor-day",
-      el("summary", "", "How the monitor reads a day: 27 November 2026"),
+      el("summary", "", "Worked example: 27 November 2026"),
       body,
     );
     return box;
@@ -180,7 +190,7 @@ export function renderHeadline(context: Context): HTMLElement {
         el(
           "div",
           "headline__certainty",
-          el("span", "headline__certainty-label", "95% confidence interval"),
+          el("span", "headline__certainty-label", "Likely range (95% confidence interval)"),
           prose("span", n.headline.confidence_line, facts),
         ),
       );
@@ -206,7 +216,7 @@ export function renderHeadline(context: Context): HTMLElement {
       el("li", "verdict", el("span", "verdict__head", jump(verdict.anchor, verdict.title), status)),
     );
   }
-  action.append(el("p", "action-card__sub", "Decision tests on unseen 2024–26 data"), tests);
+  action.append(el("p", "action-card__sub", "Decision tests on 2024–26 data we had not looked at"), tests);
   if (!pending) action.append(monitorDay(context) ?? el("span"));
   action.append(el("p", "action-card__next", jump("commentary", "Open the monitoring playbook →")));
   const why = pending ? null : whyChart(context);

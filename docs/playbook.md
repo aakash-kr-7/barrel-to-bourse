@@ -10,62 +10,62 @@
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
 This playbook turns the pre-registered decision tests into what the committee
-does when each signal fires. It is built only from the three confirmatory tests
-on unseen data (2024-01-01 to the analytical cutoff,
+does when each alert turns on. It is built only from the three confirmatory tests
+on 2024–26 data we had not looked at (2024-01-01 to the analytical cutoff,
 {{ f("data.analytical_cutoff.daily.core") }}) and the cost and regulatory table.
-A row whose test failed its gate says "monitor and stress-test"; it does not
+A row whose test did not clear its threshold says "monitor and stress-test"; it does not
 prescribe a trade [D-062, D-068, D-112].
 
 **Standing recommendation: no action; monitor rupee-led stress.** The decision
 tests do not support a mechanical hedge or rebalance.
 
-**Who watches, and when.** The risk team owns the check. The stress state has
-two legs, and they arrive at different times [D-063, D-126]:
+**Who watches, and when.** The risk team owns the check. The monitoring rule has
+two alerts, and they arrive at different times [D-063, D-126]:
 
-- **FX leg.** The twenty-session USD/INR log return against its development
+- **Rupee alert.** The twenty-session USD/INR log return against its development
   ninetieth percentile ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}%). It is
   known each trading day once FBIL publishes the reference rate, near 13:00 IST.
-- **Crude leg.** Whether the Brent-INR daily log return reached its development
+- **Crude alert.** Whether the Brent-INR daily log return reached its development
   ninety-fifth percentile ({{ f("protocol.threshold.daily.brent_inr.q95") }}%) on
   any of the last five aligned sessions. It needs EIA's London-close Brent print
   for each of those sessions. Those prints come after the NSE close, sometimes
   days later, and the study has no evidence of when each was public. Until all
-  five are in, the crude leg is **pending**.
+  five are in, the crude alert is **pending**.
 
-Each trading day after the fixing the risk team reports three things: the FX
-leg (on or off), the crude leg (on, off or pending, with the latest EIA date it
-used), and the last combined state with both legs complete, with its date. The
+Each trading day after the fixing the risk team reports three things: the rupee
+alert (on or off), the crude alert (on, off or pending, with the latest EIA date it
+used), and the last combined alert status with both checks complete, with its date. The
 historical rule is unchanged; only the reporting separates what is known from
 what is still pending. The committee reviews exposure and stress tests at its
-next meeting when the reported state is on; nothing is traded mechanically. What
+next meeting when either alert is on; nothing is traded mechanically. What
 would change this instruction: a new registered test on fresh data that clears
-its gate.
+its threshold.
 
-**A dated day: 27 November 2026.** At the FBIL fixing the twenty-session USD/INR
+**Worked example: 27 November 2026.** At the FBIL fixing the twenty-session USD/INR
 return was below its {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% threshold,
-so the FX leg was off. Brent for 27 November is set at the London close, after
-the NSE close, so the crude leg was pending. Once the 25 November print was in,
+so the rupee alert was off. Brent for 27 November is set at the London close, after
+the NSE close, so the crude alert was pending. Once the 25 November print was in,
 Brent in rupees had risen {{ f("protocol.threshold.daily.brent_inr.q95") }}% or
-more that day, so the crude leg, and with it the combined state, reads on for
-25 November to 27 November. The report reads "FX off; crude on from 25 November;
-combined on". The committee reviews exposure at its next meeting and does not
+more that day, so the crude alert—and with it the combined alert—turned on for
+25 November to 27 November. The report reads "Rupee alert off; crude alert on from
+25 November; review alert on". The committee reviews exposure at its next meeting and does not
 trade: after such shocks, next-week loss risk changed by
-{{ f(H ~ "shock_rd.n500.primary") }} ({{ ci(H ~ "shock_rd.n500.primary") }}), an
-interval that spans harm and benefit. (Checked on the aligned daily panel,
+{{ f(H ~ "shock_rd.n500.primary") }} ({{ ci(H ~ "shock_rd.n500.primary", "likely range") }}),
+a range that spans harm and benefit. (Checked on the aligned daily panel,
 `data/final/dataset_daily.parquet`, rows dated 2026-11-25 to 2026-11-27.)
 
 ## Playbook
 
-| Signal state | Evidence on unseen data | Action | Instrument | Cost and regulatory note |
+| Alert status | Evidence on 2024–26 data we had not looked at | Action | Instrument | Cost and regulatory note |
 |---|---|---|---|---|
-| Rupee-priced crude shock: the Brent-INR daily log return reaches the development ninety-fifth percentile ({{ f("protocol.threshold.daily.brent_inr.q95") }}%) | Next-week loss risk changed by {{ f(H ~ "shock_rd.n500.primary") }} versus ordinary days ({{ ci(H ~ "shock_rd.n500.primary") }}; {{ f(H ~ "shock_episodes.n500.primary") }} episodes). Gate outcome: {{ gate_name }} | {{ gate_act() }} | None triggered. The test proxied Nifty 50 index futures by the Nifty 50 price index, with no basis, carry, margin or expiry; it is not evidence that a live futures hedge is executable at these terms | Futures STT on the sell leg is {{ f("context.cost.stt_sell_pct.index_future.from_2026_04_01") }}% of turnover from 2026-04-01; base round trip {{ f(H ~ "cost_roundtrip_bps.index_future.base") }} bp including a labelled non-STT assumption |
-| Rupee-led stress state: the twenty-session USD/INR log return reaches its development ninetieth percentile ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}%), or a crude shock fired in the last five sessions | A hedge switched on in this state had a worse five-session tail than a static hedge matched to the conditioned hedge's average development notional, by {{ f(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }} pp ({{ ci(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }}); the state was on for {{ f(H ~ "hedge_stress_share.n500_tri.eval") }} of holdout sessions | {{ act(hedge == 1, "Hedge rupee-led drawdowns with Nifty futures while the state is on") }} | None triggered. Watch USD/INR alongside the portfolio | Cost drag of the conditioned hedge was {{ f(H ~ "hedge_cost_drag.n500_tri.c") }}% of NAV a year, against {{ f(H ~ "hedge_cost_drag.n500_tri.s") }}% for the static hedge |
-| Elevated next-week loss probability from the crude-and-rupee model | Brier skill score against a volatility-only model {{ f(H ~ "downside_bss_vs_vol_pct.n500.holdout") }} ({{ ci(H ~ "downside_bss_vs_vol_pct.n500.holdout") }}); ranking score {{ f(H ~ "downside_auc.n500.holdout") }} | {% if skill == 1 %}Use the probability as a review trigger{% else %}Ignore the flag on its own: no analyst work and no trade{% endif %} | None. The model adds no skill beyond recent volatility | None |
+| Rupee-priced crude shock: the Brent-INR daily log return reaches the development ninety-fifth percentile ({{ f("protocol.threshold.daily.brent_inr.q95") }}%) | Next-week loss risk changed by {{ f(H ~ "shock_rd.n500.primary") }} versus ordinary days ({{ ci(H ~ "shock_rd.n500.primary", "likely range") }}; {{ f(H ~ "shock_episodes.n500.primary") }} episodes). Threshold outcome: {{ gate_name }} | {{ gate_act() }} | None triggered. The test proxied Nifty 50 index futures by the Nifty 50 price index, with no basis, carry, margin or expiry; it is not evidence that a live futures hedge is executable at these terms | Futures STT on the sell leg is {{ f("context.cost.stt_sell_pct.index_future.from_2026_04_01") }}% of turnover from 2026-04-01; base round trip {{ f(H ~ "cost_roundtrip_bps.index_future.base") }} bp including a labelled non-STT assumption |
+| Rupee-led stress alert: the twenty-session USD/INR log return reaches its development ninetieth percentile ({{ f("protocol.stress_fx20.daily.usdinr.q90") }}%), or a crude shock fired in the last five sessions | A hedge switched on when this alert was on had a worse five-session tail than a static hedge matched to the conditioned hedge's average development notional, by {{ f(H ~ "hedge_cvar_c_minus_s.n500_tri.base") }} percentage points ({{ ci(H ~ "hedge_cvar_c_minus_s.n500_tri.base", "likely range") }}); the alert was on for {{ f(H ~ "hedge_stress_share.n500_tri.eval") }} of 2024–26 test sessions | {{ act(hedge == 1, "Hedge rupee-led drawdowns with Nifty futures while the alert is on") }} | None triggered. Watch USD/INR alongside the portfolio | Cost drag of the conditioned hedge was {{ f(H ~ "hedge_cost_drag.n500_tri.c") }}% of NAV a year, against {{ f(H ~ "hedge_cost_drag.n500_tri.s") }}% for the static hedge |
+| Elevated next-week loss probability from the crude-and-rupee model | Comparison against a simple volatility-only baseline {{ f(H ~ "downside_bss_vs_vol_pct.n500.holdout") }} ({{ ci(H ~ "downside_bss_vs_vol_pct.n500.holdout", "likely range") }}); ranking score {{ f(H ~ "downside_auc.n500.holdout") }} | {% if skill == 1 %}Use the probability as a review trigger{% else %}Ignore the flag on its own: no analyst work and no trade{% endif %} | None. The model is no better than a simple baseline of recent volatility | None |
 
 Thresholds in the first two rows are log returns in per cent, daily for Brent-INR
 and over twenty sessions for USD/INR. **Model row:** a model flag on its own triggers no analyst work and no
-trade, because the model adds no skill beyond recent volatility; the brief says
-the same. Routine monitoring and stress tests continue under the stress-state
+trade, because the model is no better than a simple baseline of recent volatility; the brief says
+the same. Routine monitoring and stress tests continue under the stress-alert
 row.
 
 ## What each row rests on

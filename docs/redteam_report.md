@@ -52,10 +52,10 @@ references point to the full evidence [D-109, D-110].
 | Next-open availability: the downside model card and replay assume the Brent print was public before the next NSE open, and no timestamped record shows that | Major | Evaluator text describes the tests and the replay as observation-date scenarios. A real-time claim needs release-time evidence and a new registered test. |
 | Trading-cost schedule outside the hashed freeze inputs | Major | Disclosed as a limitation of the hedge test. The schedule is unchanged since the protocol tag, and the conditioned hedge was worse than the static hedge under both the low-cost and the high-cost scenario. |
 | Headline template can assert more than its gates test | Major | The headline wording describes an association, and finalisation refuses to publish if the shock-type test (H3) behind the "changes sign" clause does not hold. |
-| Gate values on the dashboard not linked to facts | Major | Open; production fix before release. |
+| Gate values on the dashboard not linked to facts | Major | Resolved: the decision table renders measured values and intervals through the fact registry; thresholds remain labelled protocol inputs. |
 | Hedge comparator called "equal-notional" | Minor | Reword to "static hedge matched to the conditioned hedge's average development notional". |
 | Newey–West lag rule at an exact integer boundary | Minor | Outside the study's sample sizes; recorded as an expected test failure. |
-| Browser lead-lag accepts too few complete pairs | Minor | Open; return an "insufficient data" result. |
+| Browser lead-lag accepts too few complete pairs | Minor | Resolved: the browser returns an "insufficient data" result if any lag has fewer than the required complete pairs. |
 | Number check can run without a fact registry | Minor | Finalisation always checks against the registry. |
 | KPI financial-year base date not shown; variance sentence wording; a regime beta quoted without its interval; H6 labelled with event windows; annual caveat not verbatim | Minor | Text and display fixes before release. |
 

@@ -155,7 +155,7 @@ def narrative(store: FactStore, doc_dir: Path = paths.DOCS_DIR) -> Record:
                 }
                 item["proposed_title"] = row.get("display_label") or item["proposed_title"]
                 item["verifier"] = item["verifier"].replace(
-                    "GPT 6.2 Sol P08", "GPT session reviewer"
+                    "GPT 6.2 Sol P08", "ChatGPT"
                 )
                 event_rows.append([item[key] for key in event_fields])
     methodology = blocks(

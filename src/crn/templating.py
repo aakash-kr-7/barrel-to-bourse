@@ -7,7 +7,8 @@ sentinels ``⟦F:<id>⟧ … ⟦/F⟧`` so that ``crn verify numcheck`` can tell
 fact-backed number from a bare one. Release mode renders the plain text.
 
 A fact's own interval bounds and sample size can be shown too [D-114]:
-``ci(id)`` renders "95% CI <low> to <high>" and ``nobs(id)`` renders n. In check
+``ci(id)`` renders "95% CI <low> to <high>" (or with a custom label such as
+"likely range") and ``nobs(id)`` renders n. In check
 mode each part carries a part sentinel ``⟦F:<id>#ci_low⟧ … ⟦/F⟧``; numcheck
 re-formats the part from the registered fact and fails on any difference, so a
 bound or an n is checked exactly like a display value. ``has``, ``lo`` and
@@ -78,8 +79,9 @@ def make_env(
         text = part_display(store.fact(fact_id), name)
         return wrap(f"{fact_id}#{name}", text) if check_mode else text
 
-    def ci(fact_id: str) -> str:
-        return f"{CI_LABEL} {part(fact_id, 'ci_low')} to {part(fact_id, 'ci_high')}"
+    def ci(fact_id: str, label: str = CI_LABEL) -> str:
+        bounds = f"{part(fact_id, 'ci_low')} to {part(fact_id, 'ci_high')}"
+        return f"{label} {bounds}" if label else bounds
 
     def nobs(fact_id: str) -> str:
         return part(fact_id, "n")

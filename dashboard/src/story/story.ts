@@ -30,11 +30,11 @@ function answer(data: DataBundle, facts: Facts) {
     el(
       "p",
       "pv-confidence",
-      "95% confidence interval ",
+      "Likely range (95% confidence interval) ",
       factPart(facts, id, "ci_low"),
       "% to ",
       factPart(facts, id, "ci_high"),
-      "% · descriptive estimate, conditional on the model",
+      "% · descriptive estimate",
     ),
     committeeRecommendation(facts, "pv-action"),
   );
@@ -66,7 +66,7 @@ function decisions(data: DataBundle, facts: Facts) {
           "",
           "Next-week loss probability changed by ",
           fact(facts, shock),
-          " versus ordinary days. The interval includes both higher and lower risk.",
+          " (in percentage points) versus ordinary days. The likely range includes both higher and lower risk.",
         ),
         el("small", "", interval(facts, shock)),
       ),
@@ -100,14 +100,14 @@ function decisions(data: DataBundle, facts: Facts) {
         el(
           "small",
           "",
-          "Forecast skill versus that benchmark: ",
+          "Comparison against that simple baseline: ",
           fact(facts, skill),
           " · ",
           interval(facts, skill),
         ),
       ),
     ),
-    el("p", "pv-muted", "The rules were fixed before testing on unseen dates."),
+    el("p", "pv-muted", "We set three trading tests in advance on 2024–26 data we had not looked at."),
     publishers(),
   );
 }

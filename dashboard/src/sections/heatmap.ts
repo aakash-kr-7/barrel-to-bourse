@@ -1,11 +1,11 @@
 import { disposeCharts, renderChart } from "../charts/base";
 import { token } from "../charts/theme";
-import { choose, crudeLabels, frequencyLabels, segments } from "../components/filters";
+import { frequencyLabels } from "../components/filters";
 import { chartData, el, fact } from "../components/dom";
 import { horizonChart } from "../components/horizons";
 import { section } from "../components/section";
 import { chartValue } from "../format/chart";
-import { ANNUAL_MESSAGE, createSelection, factors, pairLabel, seriesOrder } from "../state/selection";
+import { ANNUAL_MESSAGE, factors, pairLabel, seriesOrder } from "../state/selection";
 import type { CorrCell, PairId } from "../types/contract";
 import { source, type Context } from "./context";
 
@@ -23,8 +23,6 @@ const fills = [
   "pos-2",
   "pos-3",
 ];
-const freqOptions = ["daily", "weekly", "monthly", "annual_fy"] as const;
-const crudeOptions = ["usd", "inr", "both"] as const;
 type Cell = { pair: PairId; cell: CorrCell | null; reason: string | null };
 
 export function renderHeatmap(context: Context): HTMLElement {
@@ -37,39 +35,13 @@ export function renderHeatmap(context: Context): HTMLElement {
     "Each tile compares one pair. Hatched cells have intervals that include zero or fail the annual threshold. Open the data table for intervals and observations.",
   );
   const target = el("div");
-  let freq = filters.freq,
-    crude = filters.crude;
+  const { freq, crude } = filters;
   const meta = data["meta.json"];
   const customRange = filters.start !== meta.analysis_start || filters.end !== meta.analytical_cutoff;
-  const frequency = segments(
-    "heatmap-frequency",
-    "Heatmap frequency",
-    freqOptions,
-    frequencyLabels,
-    (value) => {
-      freq = value;
-      frequency.update(freq, customRange && freq !== "annual_fy" ? "annual_fy" : undefined);
-      draw();
-    },
-  );
-  frequency.update(freq, customRange && freq !== "annual_fy" ? "annual_fy" : undefined);
-  const unit = choose("heatmap-crude", "Heatmap crude unit", crudeOptions, crudeLabels, crude, (value) => {
-    crude = value;
-    draw();
-  });
-  view.body.append(
-    el(
-      "div",
-      "detail-exhibit",
-      el("div", "local-controls", frequency.node, unit.label),
-      target,
-      horizonChart(facts, meta.annual_caveat),
-    ),
-  );
+  view.body.append(el("div", "detail-exhibit", target, horizonChart(facts, meta.annual_caveat)));
   function draw() {
     const recompute = explore && (freq !== "annual_fy" || customRange);
-    const activeSelection =
-      freq === filters.freq ? selection : recompute ? createSelection(data, { ...filters, freq }) : null;
+    const activeSelection = selection;
     const chartSource = recompute ? "returns_daily.json#columns" : "results/q1_corr.json#frequencies." + freq;
     const caption = source(context, chartSource, true);
     const graph = el("div");
@@ -156,14 +128,14 @@ export function renderHeatmap(context: Context): HTMLElement {
         frequencyLabels[freq].toLowerCase() +
         ": r = " +
         (cell.fact_id ? facts.display(cell.fact_id) : chartValue("correlation", cell.r)) +
-        "; 95% CI " +
+        "; likely range " +
         chartValue("correlation", cell.ci_lo) +
         " to " +
         chartValue("correlation", cell.ci_hi) +
         " (Fisher)" +
         (cell.boot_lo === null
           ? ""
-          : "; bootstrap CI " +
+          : "; bootstrap likely range " +
             chartValue("correlation", cell.boot_lo) +
             " to " +
             chartValue("correlation", cell.boot_hi)) +

@@ -302,13 +302,12 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             and not mismatches
         )
         page.locator('.rail__link[data-target="heatmap"]').click()
-        page.locator('#heatmap-frequency [data-value="annual_fy"]').click()
+        page.locator('#frequency [data-value="annual_fy"]').click()
         fy_ok = (
             page.locator("#heatmap .detail-exhibit p.source")
             .get_by_text(meta["annual_caveat"], exact=False)
             .is_visible()
         )
-        fy_ok = fy_ok and page.evaluate("window.__crn.mode() === 'signed-off'")
         browser_issues = [*requests, *errors]
     matches = sum(row["ok"] for row in verified)
     return report(

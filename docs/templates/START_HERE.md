@@ -1,28 +1,6 @@
 {%- set B = "q5.beta.daily.n500_tri.usdinr_two_factor" -%}
 # Start here
 
-## Verify in one minute
-
-1. Open the [offline dashboard](dashboard/dist/index.html).
-2. Read the [one-page committee brief](brief/out/brief.pdf).
-3. In the extracted ZIP, run `python reproduce_headline.py` to check the compiled files and reproduce the headline and interval. Python's standard library is sufficient.
-
-The ZIP supports checking the report from compiled data and rebuilding the dashboard
-from its included inputs. Recompiling the dataset from scratch requires the original
-publisher snapshots, including the locally held VIX history. [Rebuild prerequisites](#rebuild-from-the-publishers)
-
-## The committee decision
-
-**No trade.** Keep the current allocation and review exposure at the next committee
-meeting if the monitoring rule trips. [Thresholds and worked example](docs/rendered/playbook.md)
-
-**Why.** For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same
-trading date with Brent in dollars held fixed ({{ ci(B) }}; {{ nobs(B) }} trading days
-through {{ f("data.analytical_cutoff.daily.core") }}). This is a descriptive association.
-We fixed three trading tests in advance. None passed on the unseen 2024–26 data.
-
-USD/INR is INR per 1 USD; a positive return means the rupee weakens.
-
 ## Read these six files
 
 | File | What it gives you |
@@ -39,7 +17,34 @@ or the [full question bank](docs/rendered/qa_bank.md). For an individual number,
 start at the [fact trace sheet](docs/rendered/explain_every_number.md) and follow
 its source table and the [raw-file manifest](data/raw/manifest.csv).
 
-## Rebuild from the publishers
+## Verify in one minute
+
+1. Open the [offline dashboard](dashboard/dist/index.html).
+2. Read the [one-page committee brief](brief/out/brief.pdf).
+3. In the extracted ZIP, run `python reproduce_headline.py` to check the compiled files and reproduce the headline and interval. Python's standard library is sufficient.
+
+The ZIP supports checking the report from compiled data and rebuilding the dashboard
+from its included inputs. Recompiling the dataset from scratch requires the original
+publisher snapshots, including the locally held VIX history. [Rebuild prerequisites](#rebuild-from-the-publishers)
+The compiled rows retain their `src_*` provenance fields, and the raw-file manifest
+ships the source hashes. `crn align` requires the withheld local VIX history and
+licensed publisher snapshots; the ZIP alone cannot rebuild the aligned dataset.
+
+## The committee decision
+
+**No trade.** Keep the current allocation and review exposure at the next committee
+meeting if the monitoring rule trips. [Thresholds and worked example](docs/rendered/playbook.md)
+
+**Why.** For every 1% the rupee weakens, the Nifty 500 moved {{ f(B) }}% on the same
+trading date with Brent in dollars held fixed ({{ ci(B, "likely range") }}, meaning the 95% confidence interval; {{ nobs(B) }} trading days
+through {{ f("data.analytical_cutoff.daily.core") }}). This is a descriptive association.
+We fixed three trading tests in advance. None passed on the 2024–26 data we had not looked at.
+
+USD/INR is INR per 1 USD; a positive return means the rupee weakens.
+
+## Appendix: build log
+
+### Rebuild from the publishers
 
 The ZIP omits the original EIA, NSE Indices, RBI, FBIL and Cboe VIX snapshots.
 Follow the [publisher download guide](docs/HUMAN_DOWNLOADS.md) and compare the

@@ -51,6 +51,7 @@ function crnData(): Plugin {
 
 export default defineConfig({
   base: "./",
+  server: { fs: { allow: [import.meta.dirname, join(import.meta.dirname, "..", "docs", "qa_bank.md")] } },
   plugins: [crnData(), viteSingleFile({ removeViteModuleLoader: true })],
   build: {
     target: "es2022",

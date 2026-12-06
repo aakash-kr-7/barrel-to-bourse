@@ -85,7 +85,7 @@ export function renderRupees(context: Context): HTMLElement {
       modelGrid,
       context,
       "q5-coefficients-" + y,
-      "Estimated sensitivities and 95% confidence intervals for " + seriesLabels[y],
+      "Estimated sensitivities and likely ranges for " + seriesLabels[y],
       modelPath,
       rows.flatMap((row) =>
         row.coefs.map((coef) => ({

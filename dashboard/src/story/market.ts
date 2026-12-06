@@ -149,7 +149,7 @@ export function frequencyTile(context: Context) {
   const custom = start !== meta.analysis_start || end !== meta.analytical_cutoff;
   const results = data["results/q1_corr.json"].frequencies;
   const output = el("div", "pv-stack");
-  const readout = el("p", "pv-heat-note", "Select a cell for its confidence interval and sample.");
+  const readout = el("p", "pv-heat-note", "Select a cell for its likely range and sample.");
   readout.setAttribute("aria-live", "polite");
   const panel = el(
     "div",

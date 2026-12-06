@@ -78,7 +78,7 @@ function pending(root: HTMLElement, title: string, message: string | null): void
       "article",
       "result-table",
       el("h3", "", title),
-      el("p", "source", message ?? "This test on unseen dates is pending."),
+      el("p", "source", message ?? "This test on 2024–26 data we had not looked at is pending."),
     ),
   );
 }
@@ -88,7 +88,7 @@ export function renderDecisions(context: Context): HTMLElement {
   const view = section(
     "decisions",
     "Decision tests",
-    "Would the three rules set before testing on unseen dates in 2024–26 have helped?",
+    "Would the three rules set in advance have helped on 2024–26 data we had not looked at?",
     "Each test shows the result against its baseline and the threshold for acting.",
   );
   const exhibit = el("div", "detail-exhibit shock-exhibit", fixedNote(explore));
@@ -236,20 +236,20 @@ export function renderDecisions(context: Context): HTMLElement {
       el(
         "p",
         "",
-        "Holdout ",
+        "2024–26 test period ",
         shock.holdout.start,
         " to ",
         shock.holdout.end,
         episodes ? el("span", "", " · Episodes ", estimate(facts, episodes.n_episodes)) : null,
       ),
     );
-    const gate = el("article", "result-table", el("h3", "", "Decision gate"));
+    const gate = el("article", "result-table", el("h3", "", "Decision threshold"));
     gate.append(
       el(
         "div",
         "table-scroll",
         table(
-          "Gate conditions",
+          "Threshold conditions",
           ["Condition", "Threshold", "Value", "Result"],
           shock.gate.map((row) => [
             row.label,
@@ -280,7 +280,7 @@ export function renderDecisions(context: Context): HTMLElement {
           "div",
           "table-scroll",
           table(
-            "Holdout trigger events",
+            "Test-period trigger events",
             [
               "Trigger date",
               "Episode",
@@ -313,7 +313,7 @@ export function renderDecisions(context: Context): HTMLElement {
   if (hedge.status === "pending") pending(overview, "Hedge test", hedge._meta.notes);
   else {
     overview.append(testHead(hedgeVerdict!, "two"));
-    const panel = el("div", "span-all", el("h3", "", "Hedge comparison on unseen data"));
+    const panel = el("div", "span-all", el("h3", "", "Hedge comparison on 2024–26 data we had not looked at"));
     panel.append(
       el(
         "div",
@@ -328,14 +328,14 @@ export function renderDecisions(context: Context): HTMLElement {
       el(
         "p",
         "",
-        "The switched hedge is on only in rupee-led stress. The static hedge is matched to the switched hedge's average development notional; on unseen data the two averages differ slightly (last column), so timing is not the only difference.",
+        "The switched hedge is on only when the rupee alert is active. The static hedge is matched to the switched hedge's average development size; on 2024–26 data we had not looked at the two averages differ slightly (last column), so timing is not the only difference.",
       ),
     );
     whiskers(
       panel,
       context,
       "hedge-diff",
-      "Switched hedge minus each comparator, with bootstrap intervals",
+      "Switched hedge minus each comparator, with likely ranges",
       hedgePath + "#diffs",
       hedge.diffs.map((row) => ({
         label:
@@ -477,7 +477,7 @@ export function renderDecisions(context: Context): HTMLElement {
       panel,
       context,
       "brier-skill",
-      "Incremental Brier skill: both intervals include zero",
+      "Loss forecast comparison: both likely ranges include zero",
       modelPath + "#bss",
       // Scores are a few thousandths, so the axis shows them x 100; at two decimals the raw
       // scale printed every tick as 0.00 (P12 QA). The data table keeps the registered facts.
@@ -493,16 +493,16 @@ export function renderDecisions(context: Context): HTMLElement {
         };
       }),
       "return",
-      "Brier skill score, in % of the reference score",
+      "Forecast improvement over baseline (%)",
     );
     panel.append(
       el(
         "p",
         "",
         model.verdict.value === "no_incremental_skill"
-          ? "Adding the oil and currency measures did not improve the forecast on unseen dates."
+          ? "Adding the oil and currency measures was no better than a simple baseline on 2024–26 data we had not looked at."
           : model.verdict.value === "skill"
-            ? "The decision rule found an improvement on unseen dates."
+            ? "The decision rule found an improvement on 2024–26 data we had not looked at."
             : "Verdict pending.",
       ),
     );
@@ -578,7 +578,7 @@ export function renderDecisions(context: Context): HTMLElement {
       el(
         "p",
         "source",
-        "The rule selected the episode with the largest trigger in the test on unseen dates.",
+        "The rule selected the episode with the largest trigger in the 2024–26 data we had not looked at.",
       ),
     );
   }

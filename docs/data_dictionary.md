@@ -421,7 +421,7 @@ Every SOURCE_GAP absence with its explanation. Frequency: event (one row per dat
 | `date` | Date of the SOURCE_GAP absence | ISO date | derived (this project) | Native observation date as published; no time-zone shift [D-003] | never missing | D-003 |
 | `series` | Series id (see the series entries in this dictionary) | label | derived (this project) | Series id used throughout the project | never missing |  |
 | `explanation_id` | Rule id (h10_nd, fx_nse_same_day) or date:YYYY-MM-DD of the matching config/gap_explanations.yaml entry | label | derived (this project) | First matching dated entry, else first matching rule | never missing | D-043 |
-| `status` | Explanation status: publisher_record, corroborated, or candidate (P03 reviews candidates) | code | derived (this project) | From config/gap_explanations.yaml | never missing | D-043 |
+| `status` | Explanation status: publisher_record, corroborated, or candidate (protocol review checks candidates) | code | derived (this project) | From config/gap_explanations.yaml | never missing | D-043 |
 | `explanation` | Why the difference or the gap exists | text | derived (this project) | From config/holidays/nse.csv (XBOM check) or config/gap_explanations.yaml (gaps) | never missing (the build fails on an unexplained entry) | D-043 |
 
 ## `data/final/outlier_log.csv`
@@ -448,7 +448,7 @@ Outlier and stale-run audit. Frequency: event (one row per flag).
 | `run_start` | First date of a stale run (empty for return flags) | ISO date | derived (this project) | First native date of >= 3 identical consecutive levels | Empty for return flags | D-041 |
 | `run_length` | Number of identical consecutive native levels in the stale run (empty for return flags) | count | derived (this project) | Run length on the series' native calendar | Empty for return flags | D-041 |
 | `status` | Verification status: real_move_second_source, real_move_event_anchor, derived_components_confirmed, raw_confirmed_single_source, stale_run_raw_confirmed or raw_mismatch | code | derived (this project) | raw-row check first; then second source; then event anchor (+/- 3 days) | never missing | D-041 |
-| `action` | What the build did: kept, or REVIEW to exclude a bad raw value (requires a REVIEW-P03 D-entry) | text | derived (this project) | kept unless the raw-row check fails | never missing | D-041 |
+| `action` | What the build did: kept, or REVIEW to exclude a bad raw value (requires a review decision entry) | text | derived (this project) | kept unless the raw-row check fails | never missing | D-041 |
 
 ## `data/final/local/dataset_daily_vix.csv`
 

@@ -44,10 +44,7 @@ html {
 
 /* ---- buttons ------------------------------------------------------------------ */
 button {
-  transition:
-    background-color var(--dur-1) var(--ease),
-    border-color var(--dur-1) var(--ease),
-    color var(--dur-1) var(--ease);
+  transition: border-color var(--dur-1) var(--ease);
 }
 button:not(:disabled):hover {
   border-color: var(--accent);

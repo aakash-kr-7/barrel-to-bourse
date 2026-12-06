@@ -185,7 +185,7 @@ export function renderMetrics(context: Context): HTMLElement {
     el("h3", "", "Equity sensitivity to crude and the rupee"),
     betas,
     explore
-      ? el("p", "source", "Least-squares estimate. Confidence intervals are in the signed-off view.")
+      ? el("p", "source", "Least-squares estimate. Likely ranges are in the signed-off view.")
       : el("span"),
   );
   return view.node;

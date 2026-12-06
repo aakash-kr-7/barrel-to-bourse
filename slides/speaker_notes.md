@@ -16,7 +16,7 @@ Keep the allocation and monitor the rupee.
 
 For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same trading
 date with Brent in dollars held fixed. The estimate covers {{ nobs(B) }} trading days.
-[Point to the interval.] The range is {{ ci(B) }}, conditional on the fitted model.
+[Point to the likely range.] The likely range (95% confidence interval) is {{ ci(B, "") }}.
 This describes how the two markets moved together.
 
 I’ll compare time horizons, then show whether the association supports a trade.
@@ -47,9 +47,9 @@ trading tests.
 
 ## 4. Crude co-movement across horizons and stress (3:00–3:55)
 
-The chart compares Brent in dollars with Nifty 500 total returns. [Point across
+The chart compares Brent in dollars with Nifty 500 total-return index moves. [Point across
 the horizons.] Daily co-movement is small. The monthly estimate rises, but its
-interval includes zero. The fiscal-year estimate uses only ten years, and the
+likely range includes zero. The fiscal-year estimate uses only ten years, and the
 calendar-year result is weaker. Neither annual view supports changing the allocation.
 
 Crude’s daily association changes sign depending on whether Brent and the US VIX
@@ -59,7 +59,7 @@ moved together or in opposite directions. Those groups use the US close.
 
 Does the broader market react differently from large caps? We estimated both
 sensitivities on common dates. The rupee slope difference is
-{{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}. Both ranges cross zero. Modest
+{{ f("q4.beta_diff.daily.n500_minus_n50.usdinr") }}. Both likely ranges cross zero. Modest
 differences are possible, and the recommendation applies to the equity book.
 
 [Point to the zero reference and pause.]
@@ -69,7 +69,7 @@ differences are possible, and the recommendation applies to the equity book.
 [Open the local HTML if it is already loaded. Otherwise stay on these cards.] Here’s
 where the committee can check the evidence after the meeting.
 
-**At 4:45, open Answer and recommendation.** The opening makes the measure, interval
+**At 4:45, open Answer and recommendation.** The opening makes the measure, likely range
 and action visible together. The currency legend stays at the top.
 
 **At 5:10, open Q5 Crude in rupees vs dollars.** Show the model comparison. The
@@ -82,24 +82,24 @@ playbook in the rail. The risk team checks the fixing and the committee owns the
 [Return to the slides by 6:00. If the file takes too long, use these same checkpoints
 on the slide.]
 
-## 7. Decision tests on unseen data (6:00–7:05)
+## 7. Decision tests on 2024–26 data we had not looked at (6:00–7:05)
 
-We set the rules before running the tests on the unseen 2024–26 sample.
+We set three trading tests in advance on the 2024–26 data we had not looked at.
 
 [Point to each threshold line.] After a large crude move in rupees, the next-week risk
-difference was {{ f(H ~ "shock_rd.n500.primary") }}. Its wide range comes from
+difference was {{ f(H ~ "shock_rd.n500.primary") }} (in percentage points). Its wide range comes from
 {{ f(H ~ "shock_episodes.n500.primary") }} episodes and misses the pre-set minimum.
 
 Switching a hedge on in rupee stress gave worse tail losses than a static hedge sized
 to match its average hedge position on the development data. The forecast test also
-fell short: it added no measurable skill over recent volatility.
+fell short: it was no better than a simple baseline of recent volatility.
 
 All three missed their threshold. The tests were imprecise enough that fresh
 evidence could change the recommendation.
 
 ## 8. How AI was used and checked (7:05–8:05)
 
-AI proposed {{ f(E ~ "proposed") }} events. I used a workflow that checked their dates,
+Claude and ChatGPT wrote most of the code and first drafts. I set the question and rules, made the gate decisions and reviewed outputs. ChatGPT proposed {{ f(E ~ "proposed") }} events. I used a workflow that checked their dates,
 sources and market relevance. {{ f(E ~ "accepted") }} passed verification and
 {{ f(E ~ "displayed") }} appear on the timeline as events coincident with moves.
 
@@ -108,8 +108,8 @@ was excluded. The reference list exposed a fuel-duty event the proposal missed.
 A second reviewer opened genuine links that had failed at first. The error log
 records those distinctions.
 
-For the commentary the draft carried fact tokens; code supplied the numbers from
-the checked registry. Independent replication checked the decision outputs.
+For the commentary the draft carried number placeholders; code supplied the numbers from
+the checked registry. Claude and ChatGPT cross-reviewed selected work; independent replication checked the decision outputs. The downside model is statistical, not a language model.
 
 ## 9. Limits for the committee (8:05–9:00)
 
@@ -124,7 +124,7 @@ A fresh, registered test could change the recommendation.
 
 ## 10. Recap and action (9:00–9:30)
 
-Keep the allocation. Risk checks after the FBIL fixing. Review at the next meeting
+Keep the allocation. The risk team checks the rupee alert after the FBIL fixing. Review at the next meeting
 if the 20-session USD/INR return reaches {{ f("protocol.stress_fx20.daily.usdinr.q90") }}%
 or Brent in rupees rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% in any of
 the last five sessions. Thank you.

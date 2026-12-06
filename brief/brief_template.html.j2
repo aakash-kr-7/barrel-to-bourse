@@ -16,7 +16,7 @@
 <meta charset="utf-8">
 <title>Crude, the rupee and Indian equities</title>
 <style>
-  @page { size: A4; margin: 15mm; }
+  @page { size: A4; margin: 10mm 15mm; }
   :root {
     --ink: #16232f;
     --muted: #445769;
@@ -29,7 +29,7 @@
   body {
     margin: 0;
     color: var(--ink);
-    font: 11pt/1.24 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    font: 11pt/1.16 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
     font-variant-numeric: tabular-nums;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -66,10 +66,10 @@
   }
   .coef-row {
     display: grid;
-    grid-template-columns: 35mm minmax(40mm, 1fr) 58mm;
+    grid-template-columns: 31mm minmax(32mm, 1fr) 68mm;
     align-items: center;
     gap: 2.4mm;
-    margin: .65mm 0;
+    margin: .55mm 0;
   }
   .coef-row strong { color: var(--teal); }
   .point-estimate { font-size: 13pt; font-weight: 700; }
@@ -104,7 +104,7 @@
   .horizons dd { color: var(--muted); font-size: 8.8pt; }
   .horizons dd span { display: block; }
   .horizons strong { color: var(--ink); font-size: 13pt; }
-  .section { margin-top: 2.6mm; border-top: .5mm solid var(--blue); padding-top: 1.65mm; }
+  .section { margin-top: 2mm; border-top: .5mm solid var(--blue); padding-top: 1.2mm; }
   .section p + p { margin-top: 1.05mm; }
   .caveat { color: var(--muted); font-size: 9.2pt; }
   .columns {
@@ -139,18 +139,17 @@
   <h1>Crude, the rupee and Indian equities</h1>
   <p class="meta">Study window from 2016-04-01 to {{ f("data.analytical_cutoff.daily.core") }} · common trading dates</p>
   <p class="question">Should the committee hedge or rebalance when crude or the rupee moves sharply?</p>
-  <p class="decision">{% if no_act %}Keep the allocation and make no trade. Review exposure at the next meeting if
-    the rupee weakens by {{ f(FX_TRIGGER) }}% or more over twenty trading sessions or the crude trigger below is met.{% else %}
-    Review the allocation. A trading test met its preset threshold.{% endif %}</p>
+  <p class="decision">{% if no_act %}Keep the equity allocation and make no trade unless a fresh test passes, reviewing exposure at the next meeting if the rupee weakens {{ f(FX_TRIGGER) }}% or more over twenty sessions or rupee-priced Brent rises {{ f(OIL_TRIGGER) }}% or more in a day within five sessions.{% else %}
+    Review the allocation because a trading test met its preset threshold.{% endif %}</p>
 </header>
 
 <section class="finding">
   <h2>The rupee has the clearer same-day link</h2>
-  <p><b>For every 1% the rupee weakened, the fitted same-day Nifty 500 return was {{ f(B) }}%,
-  holding dollar Brent returns fixed.</b> This is an association on the same trading date.
-  Big rupee days were rare. Before 2024, about one day in twenty saw the rupee weaken by
-  {{ f("protocol.threshold.daily.usdinr.q95") }}% or more.</p>
-  <figure class="coefs" aria-label="Same-day Nifty 500 coefficient estimates and confidence intervals">
+  <p><b>For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same date
+  (likely range {{ ci(B, "") }}%, meaning the 95% confidence interval), holding dollar Brent fixed.</b>
+  This is a same-date association. Big rupee days are rare: before 2024, about one day in twenty reached
+  {{ f("protocol.threshold.daily.usdinr.q95") }}%.</p>
+  <figure class="coefs" aria-label="Same-day Nifty 500 estimates and likely ranges">
     {%- set left = -1.6 -%}
     {%- set span = 1.85 %}
     {% for label, id in (("Rupee weakening", B), ("Brent in dollars", OIL)) %}
@@ -159,7 +158,7 @@
       <div class="track" aria-hidden="true" style="--lo: {{ (lo(id) - left) / span * 100 }}%; --hi: {{ (hi(id) - left) / span * 100 }}%; --point: {{ (fv(id) - left) / span * 100 }}%; --zero: {{ -left / span * 100 }}%">
         <span class="interval"></span><span class="point"></span>
       </div>
-      <span><span class="point-estimate">{{ f(id) }}</span> <span class="ci">{{ ci(id) }}</span></span>
+      <span><span class="point-estimate">{{ f(id) }}</span> <span class="ci">{{ ci(id, "likely range") }}</span></span>
     </div>
     {% endfor %}
     <figcaption>Nifty 500 return per one-percent move, with the other factor held fixed.
@@ -169,12 +168,15 @@
 
 <section class="section">
   <h2>Brent’s link looks larger at monthly and fiscal-year horizons</h2>
-  <p>Dollar Brent had little daily co-movement with the Nifty 500 and a larger monthly estimate,
-  with wide uncertainty. The fiscal-year sample is too small to base a trade on.</p>
+  <p>Daily Brent co-movement was weak; the monthly estimate was larger but uncertain.
+  Across the full sample, a one-percent monthly dollar Brent rise coincided with a
+  {{ f("q5.beta.monthly.n500_tri.brent_usd_two_factor") }}% Nifty 500 move
+  ({{ ci("q5.beta.monthly.n500_tri.brent_usd_two_factor", "likely range") }};
+  {{ nobs("q5.beta.monthly.n500_tri.brent_usd_two_factor") }} months), holding the rupee fixed—not a trading test.</p>
   <dl class="horizons" aria-label="Brent and Nifty 500 correlations by return frequency">
     {% for label, freq, suffix in (("Daily", "daily", "_bootstrap"), ("Monthly", "monthly", "_bootstrap"), ("Fiscal year", "annual_fy", "")) %}
     {% set id = CORR ~ freq ~ PAIR ~ suffix %}
-    <div><dt>{{ label }}</dt><dd><strong>{{ f(id) }}</strong> · n = {{ nobs(id) }}<span>{{ ci(id) }}</span></dd></div>
+    <div><dt>{{ label }}</dt><dd><strong>{{ f(id) }}</strong> · n = {{ nobs(id) }}<span>{{ ci(id, "likely range") }}</span></dd></div>
     {% endfor %}
   </dl>
   <p class="caveat">Fiscal years are descriptive. n = 10 years; |r| must exceed 0.63 to be significant at 5%.</p>
@@ -185,20 +187,19 @@
     <h2>Why the evidence supports monitoring</h2>
     <p>We set three trading tests in advance. None passed on the 2024–26 data we had not looked at.
     The next-week loss estimate after a crude shock was uncertain. The switched hedge missed its hurdle
-    against a static hedge, and the loss model did not improve on recent volatility.</p>
+    against a static hedge, and the loss model was no better than a simple baseline of recent volatility.</p>
     <p>The rupee link strengthened on high-volatility days. The high-minus-low difference
     was {{ f(VOL) }} percentage points of Nifty 500 return per one-percent rupee move
-    ({{ ci(VOL) }}, {{ nobs(VOL) }} trading days). Brent's daily link changed sign
+    ({{ ci(VOL, "likely range") }}, {{ nobs(VOL) }} trading days). Brent's daily link changed sign
     depending on whether Brent and US market volatility moved together or in opposite directions.</p>
   </section>
 
   <section class="section">
     <h2>How the risk team checks for stress</h2>
-    <p>Check the rupee after the daily FBIL fixing near 13:00 IST. Also flag a daily rise of
-    {{ f(OIL_TRIGGER) }}% or more in rupee-priced Brent within the last five aligned sessions.
-    Mark the crude check pending until the EIA prices arrive. A flag prompts a review at the next meeting.</p>
-    <p><b>On 27 November 2026</b> the rupee was below its trigger.
-    The 25 November Brent print met the crude trigger once it was available.</p>
+    <p>Check the rupee alert after the daily FBIL fixing near 13:00 IST. Also set the crude alert if
+    rupee-priced Brent rises {{ f(OIL_TRIGGER) }}% or more in a day within the last five aligned sessions,
+    marked pending until EIA prices arrive. Any alert triggers a review at the next meeting.</p>
+    <p><b>Worked example: 27 November 2026.</b> The rupee alert was off, and the 25 November Brent price turned the crude alert on once it arrived.</p>
   </section>
 </div>
 

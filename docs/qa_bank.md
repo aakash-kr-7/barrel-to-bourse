@@ -306,8 +306,7 @@ only the equity-index hedge for a domestic committee [D-017, D-032, R-040].
 
 **Answer.** No AI wrote a reported number. Events needed a primary source: {{ f(E ~ "accepted") }}
 of {{ f(E ~ "proposed") }} claims held. The commentary passed five code gates, and its
-edited text passed them again. Every document passes the number check, and each model's work was audited by the
-other model family [D-105, D-109, D-116]. I also read the commentary and
+edited text passed them again. Every document passes the number check, and Claude and ChatGPT cross-reviewed selected work [D-105, D-109, D-116]. I also read the commentary and
 event log myself.
 
 **Trap.** Do not say AI "verified itself", and do not describe my review as a logged
@@ -348,10 +347,7 @@ Aakash signed off the wording [D-068, D-110, D-112].
 
 ### 38. Which AI tools were used, and what did you decide yourself?
 
-**Answer.** Coding, checking and source-research assistants, plus two offline LLM sessions
-whose transcripts ship with the package; the AI usage note lists each. I chose the question,
-wrote the rules, directed every stage and made the gate decisions. Within a stage the tool
-made many detailed choices; the decision ledger names who made each one.
+**Answer.** Claude and ChatGPT wrote most of the code and first drafts and helped check sources and results. I chose the question, set the rules and made the gate decisions. I reviewed outputs; tools made many detailed choices recorded in the decision ledger.
 
 **Trap.** Do not understate the AI's role in writing the code, and do not claim a ledger
 decision as mine when it names a tool.

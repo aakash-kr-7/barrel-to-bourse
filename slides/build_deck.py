@@ -232,7 +232,7 @@ def layout(
                         y + 0.11,
                         2.65,
                         0.56,
-                        ci(fact) + (f"\nn = {count(fact)}" if samples else ""),
+                        ci(fact, "likely range") + (f"\nn = {count(fact)}" if samples else ""),
                         13,
                         "ink-2",
                     ),
@@ -247,15 +247,15 @@ def layout(
         boxes.extend(
             [
                 Box(0.65, 1.68, 6.4, 1.38, headline + "%", 80, "accent", True),
-                Box(0.72, 3.06, 6.4, 0.48, ci(fact) + " · Nifty 500", 21, bold=True),
+                Box(0.72, 3.06, 6.4, 0.48, ci(fact, "likely range") + " · Nifty 500", 21, bold=True),
                 *interval(store, fact, 0.77, 3.83, 5.98, (-1.60, 0.15), "accent"),
                 Box(6.01, 4.05, 0.78, 0.30, "Zero", 12, "ink-2"),
-                Box(0.72, 4.42, 6.08, 1.05, bodies[0], 20),
-                Box(0.72, 5.54, 6.08, 0.46, bodies[1], 16, "ink-2"),
-                panel(7.22, 1.77, 5.45, 3.72, "accent-wash"),
-                panel(7.22, 1.77, 0.07, 3.72, "accent"),
-                Box(7.51, 2.12, 4.80, 0.37, "Committee decision", 17, "accent", True),
-                Box(7.51, 2.69, 4.80, 2.42, bodies[2], 26, bold=True),
+                Box(0.72, 4.38, 6.08, 0.96, bodies[0], 19),
+                Box(0.72, 5.42, 6.08, 0.96, bodies[1], 15, "ink-2"),
+                panel(7.22, 1.77, 5.45, 4.10, "accent-wash"),
+                panel(7.22, 1.77, 0.07, 4.10, "accent"),
+                Box(7.51, 2.04, 4.80, 0.37, "Committee decision", 17, "accent", True),
+                Box(7.51, 2.55, 4.80, 3.10, bodies[2], 21, bold=True),
             ]
         )
     elif key in {"2", "6"}:
@@ -348,7 +348,7 @@ def layout(
                     1.65,
                     10.80,
                     0.42,
-                    "Brent in dollars vs Nifty 500 total returns · Pearson correlation",
+                    "Brent in dollars vs Nifty 500 total-return index · Correlation",
                     19,
                     "accent",
                     True,
@@ -428,7 +428,7 @@ def layout(
                     Box(x + 0.21, 1.90, width - 0.42, 0.43, label, 22, "accent", True),
                     Box(x + 0.21, 2.44, width - 0.42, 0.86, detail, 16),
                     Box(x + 0.21, 3.43, width - 0.42, 0.63, value(fact), 33, bold=True),
-                    Box(x + 0.21, 4.13, width - 0.42, 0.61, f"{ci(fact)}\n{units}", 13, "ink-2"),
+                    Box(x + 0.21, 4.13, width - 0.42, 0.61, f"{ci(fact, 'likely range')}\n{units}", 13, "ink-2"),
                     *interval(
                         store,
                         fact,
@@ -526,8 +526,25 @@ def layout(
         boxes.append(
             Box(0.65, 1.64, body_width, 1.85 if key == "9" else 4.85, "\n\n".join(remaining), 20)
         )
+    if key.startswith(("A", "B")):
+        badge = "APPENDIX" if key.startswith("A") else "BACKUP Q&A"
+        boxes.extend(
+            [
+                panel(0.55, 0.14, 1.65, 0.28, "accent-wash" if key.startswith("A") else "accent"),
+                Box(
+                    0.65,
+                    0.17,
+                    1.45,
+                    0.24,
+                    badge,
+                    11,
+                    "accent" if key.startswith("A") else "surface",
+                    True,
+                ),
+            ]
+        )
     identity = f"Data as of {as_of} · Slide {index:02}"
-    if key in {"1", "A1"}:
+    if key == "A1":
         identity += f"\nFacts SHA-256 {sha}"
     boxes.extend(
         [

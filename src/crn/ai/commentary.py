@@ -39,7 +39,7 @@ VERSION = "commentary_v1"
 MAX_RETRIES = 2
 N_TAKEAWAYS = (4, 6)
 
-TOKEN_RE = re.compile(r"\{\{\s*(f|ci|name)\(\s*\"([^\"]+)\"\s*\)\s*\}\}")
+TOKEN_RE = re.compile(r"\{\{\s*(f|ci|name)\(\s*\"([^\"]+)\"(?:\s*,\s*\"[^\"]*\")?\s*\)\s*\}\}")
 ANY_TEMPLATE_RE = re.compile(r"\{\{|\}\}|\{%|%\}")
 DIGIT_RE = re.compile(r"\d")
 
@@ -284,7 +284,7 @@ def check(
             errors.append(f"(d) {label}: name the static hedge '{STATIC_QUALIFIER}'")
         ids = {key for _, key in TOKEN_RE.findall(text)}
         if HEADLINE in ids:
-            has_ci = (f'ci("{HEADLINE}")' in text.replace(" ", "")) or all(
+            has_ci = (("ci", HEADLINE) in TOKEN_RE.findall(text)) or all(
                 c in ids for c in HEADLINE_CI
             )
             if not has_ci or "descriptive" not in low:

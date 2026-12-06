@@ -192,7 +192,7 @@ export function timingTile(data: DataBundle, facts: Facts) {
       el(
         "tr",
         "",
-        ...["Timing", "Estimate and 95% interval"].map((label) => {
+        ...["Timing", "Estimate and likely range"].map((label) => {
           const th = el("th", "", label);
           th.scope = "col";
           return th;

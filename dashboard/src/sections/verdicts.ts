@@ -32,7 +32,7 @@ export function verdicts(data: DataBundle): Verdict[] {
       title: "Shock study",
       question: "After a sharp crude-in-rupees move, did losses become more likely?",
       kind: !shockDone ? "pending" : passed ? "pass" : "fail",
-      word: !shockDone ? "Pending" : passed ? "Gate passed" : "Gate not passed",
+      word: !shockDone ? "Pending" : passed ? "Threshold met" : "Threshold not met",
     },
     {
       id: "hedge",
@@ -72,7 +72,7 @@ export function verdicts(data: DataBundle): Verdict[] {
           ? "Pending"
           : model.verdict.value === "skill"
             ? "Skill found"
-            : "No added skill",
+            : "No better than simple baseline",
     },
   ];
 }

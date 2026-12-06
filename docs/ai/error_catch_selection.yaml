@@ -2,7 +2,7 @@
 # The table text itself is copied from build_control/ai_error_log.md by
 # `uv run crn docs errors` (crn.report.errors_table); nothing here is a table cell.
 # Selection rule [D-119]: the six most instructive catches (the note has a two-page budget), covering every maker (prior
-# research LLMs, pass prompts, GPT Astra, GPT 6.2 Sol, Claude Opus 5.5) and every way of
+# earlier research, stage briefs, ChatGPT, Claude) and every way of
 # catching (cross-model review, own-work self-check, deterministic code, tests). Entries
 # whose text carries unregistered numbers are not eligible: numcheck would reject them
 # (AIERR-018, the circular hedge rule, is the most instructive one excluded this way).

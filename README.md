@@ -1,5 +1,14 @@
 # Crude, the rupee and Indian equities
 
+## Six main deliverables
+
+- [Offline dashboard](dashboard/dist/index.html)
+- [One-page brief](brief/out/brief.pdf)
+- [Presentation and speaker notes](slides/out/deck.pdf)
+- [Compiled dataset](data/final/crude_rupee_nifty_dataset.xlsx)
+- [Methodology](docs/methodology.md)
+- [AI usage note](docs/rendered/ai_usage_note.md)
+
 ## Verify in 60 seconds
 
 1. Open the [offline dashboard](dashboard/dist/index.html).
@@ -97,6 +106,11 @@ The source build uses Python 3.12 via uv and Node.js 22 or later for the dashboa
 Run these commands from the tagged repository root in PowerShell after staging the
 original inputs. [uv](https://docs.astral.sh/uv/) · [Rebuild prerequisites](START_HERE.md#rebuild-from-the-publishers)
 
+The evaluator ZIP can verify the headline from compiled data and rebuild the dashboard.
+It cannot rebuild the aligned dataset: `crn align` requires the withheld local VIX
+history and licensed publisher snapshots. Compiled rows retain `src_*` provenance
+fields, and the raw-file manifest ships the corresponding source hashes.
+
 ```powershell
 uv sync
 uv run crn --help
@@ -119,9 +133,9 @@ uv run crn all
 
 ## Tests
 
-The full release run on 6 December 2026 reported **376 passed and one expected
-failure**. The expected failure covers a floating-point boundary in the frozen
-regression lag rule.
+The local run on 6 December 2026 reported **369 passed, 7 skipped, and 1 expected
+failure**. The skipped tests require the holdout opt-in; the expected failure covers
+a floating-point boundary in the frozen regression lag rule.
 
 `uv run pytest` runs the unit and integration suites: the statistics engine
 against reference implementations, the data parsers and calendar audit, look-ahead and
@@ -130,7 +144,9 @@ gates, a replication of the decision outputs, and parity between the dashboard's
 in-browser engine and the Python results. The dashboard has its own type checks and
 unit tests (`npm test --prefix dashboard`).
 
-## Decision and research records
+## Appendix: build log
+
+### Decision and research records
 
 Every material choice in this project is recorded in `build_control/`: the decision
 ledger gives each decision's reasoning, alternatives, evidence and strength; the
@@ -141,8 +157,7 @@ to why it was made.
 
 ## How AI was used
 
-AI tools helped with source research, coding, verification, event proposals and a
-first draft of the commentary; none produced a reported number. The
+Claude and ChatGPT wrote most of the code and first drafts and helped with source research and verification. I set the question and rules, made the gate decisions and reviewed outputs; no AI wrote a reported number. The
 [AI usage note](docs/rendered/ai_usage_note.md) sets out each tool's role, how each
 output was checked and the errors the checks caught.
 

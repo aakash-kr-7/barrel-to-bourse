@@ -33,7 +33,7 @@ export function horizonChart(facts: Facts, caveat: string) {
         el(
           "dd",
           "horizon-plot__detail",
-          "Interval ",
+          "Likely range ",
           factPart(facts, id, "ci_low"),
           " to ",
           factPart(facts, id, "ci_high"),
@@ -50,14 +50,14 @@ export function horizonChart(facts: Facts, caveat: string) {
     el(
       "p",
       "",
-      "The daily link was weak. The monthly estimate was larger, but its interval spans zero. The fiscal-year estimate came from too few years to guide a trade.",
+      "The daily link was weak. The monthly estimate was larger, but its likely range spans zero. The fiscal-year estimate came from too few years to guide a trade.",
     ),
     plot,
     el("p", "pv-muted", caveat),
     el(
       "p",
       "pv-muted",
-      "Descriptive results for the full study. Daily, weekly and monthly 95% confidence intervals allow for returns clustered in time. The fiscal-year interval uses the Fisher transformation.",
+      "Descriptive results for the full study. Daily, weekly and monthly likely ranges account for returns clustered in time.",
     ),
   );
 }
@@ -75,7 +75,7 @@ export function monthlyModel(facts: Facts) {
     ),
     table(
       "Nifty 500 monthly model",
-      ["Factor", "Estimate", "95% confidence interval", "Months"],
+      ["Factor", "Estimate", "Likely range", "Months"],
       MONTHLY_TERMS.map(([label, id]) => [
         label,
         fact(facts, id),

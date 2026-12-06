@@ -49,6 +49,11 @@ describe("minimum-n guards", () => {
     expect(crossCorr(xs.slice(0, 39), ys.slice(0, 39), 20).kind).toBe("insufficient");
     expect(crossCorr(xs.slice(0, 40), ys.slice(0, 40), 20).kind).toBe("ok");
   });
+  it("rejects a curve when missing values leave fewer than 20 complete pairs at a lag", () => {
+    const x: (number | null)[] = xs.slice(0, 40);
+    x[0] = null;
+    expect(crossCorr(x, ys.slice(0, 40), 20)).toMatchObject({ kind: "insufficient", n: 19 });
+  });
   it("constant series is insufficient, not NaN", () => {
     const c = seq(50, () => 1.5);
     expect(pearson(c, ys.slice(0, 50))).toMatchObject({

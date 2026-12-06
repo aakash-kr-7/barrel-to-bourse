@@ -1,6 +1,6 @@
-# P06 work list (GPT 6.2 Sol)
+# dashboard implementation stage work list (ChatGPT)
 
-Work top to bottom. Tick each item in the P06 pass log with its evidence: the command run and its output line, a test name or a screenshot path.
+Work top to bottom. Tick each item in the dashboard implementation stage pass log with its evidence: the command run and its output line, a test name or a screenshot path.
 
 **Scope (AGENTS.md §11):**
 - You own: `dashboard/src/{components,charts,sections,state,format,styles}`, `dashboard/scripts/` (new files), `dashboard/tests/`, `src/crn/verify/parity.py`, `tests/dashboard/*`, and one small edit to `src/crn/cli.py` (the `verify parity` command).
@@ -13,7 +13,7 @@ Work top to bottom. Tick each item in the P06 pass log with its evidence: the co
 
 ## A. Foundations
 
-1. **Tokens and type.** `src/styles/tokens.css` and `fonts.css` exist (P04). Add `src/charts/theme.ts`, which reads the CSS variables at runtime, and `src/format/chart.ts` (chart-data formatters, DESIGN_SPEC.md §3.6).
+1. **Tokens and type.** `src/styles/tokens.css` and `fonts.css` exist (dashboard design stage). Add `src/charts/theme.ts`, which reads the CSS variables at runtime, and `src/format/chart.ts` (chart-data formatters, DESIGN_SPEC.md §3.6).
    - *Accept:* `grep` finds no hex colour outside `tokens.css` and `theme.ts`; Vitest covers each chart formatter, including the U+2212 minus.
 2. **Chart wrapper** `src/charts/base.ts` (DESIGN_SPEC.md §7.1). It covers the tree-shaken ECharts modules, the SVG renderer, theme, resize, dispose, takeaway title, source line, "Show data table" toggle and `role="img"` with `aria-label`.
    - *Accept:* the bundle contains no unused chart types (`npx vite build` size report: JS ≤ 1.2 MB); a jsdom test mounts and disposes a chart without leaks (no listener left).
@@ -74,5 +74,5 @@ Each section gets: h2 question, subtitle, "How to read" panel text exactly as sp
 ## F. Close
 
 30. `npm run lint`, `npm test`, `uv run pytest`, `uv run crn verify ledgers` all green. Write the pass log with a "Spec questions" list (can be empty), every item above ticked with evidence, and a CR for the `cli.py` edit.
-    - Commit only P06 paths ("P06: dashboard UI and QA harness (fixture)"), tag `pass-P06`.
+    - Commit only dashboard implementation stage paths ("dashboard implementation stage: dashboard UI and QA harness (fixture)"), tag `pass-dashboard implementation stage`.
     - `dashboard/dist/` is git-ignored [D-085]: never force-add it.

@@ -9,7 +9,7 @@
     "source_publisher": "US Congress",
     "research_id": "R-056",
     "reason": "The congressional record confirms the inauguration date. The claim identifies a ceremony and only a generic expectation of policy change, with no dated policy action or specific link to the tracked markets.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": ""
   },
@@ -23,7 +23,7 @@
     "source_publisher": "India President’s Secretariat via PIB",
     "research_id": "R-053",
     "reason": "The President’s Secretariat confirms the midnight launch. The supplied PMO release was posted just before midnight and confirms the tax took effect at midnight.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India launches GST",
     "anchor_title": "Indian GST comes into operation"
@@ -38,7 +38,7 @@
     "source_publisher": "India Ministry of Corporate Affairs via PIB",
     "research_id": "R-053",
     "reason": "The Ministry of Corporate Affairs confirms it moved the tribunal and the tribunal permitted the new board on the proposed date. The supplied Finance Ministry release also documents the action and the existing Indian credit-market stress.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "IL&FS board replaced",
     "anchor_title": "Government moves to replace IL&FS management"
@@ -53,7 +53,7 @@
     "source_publisher": "Reserve Bank of India",
     "research_id": "R-053",
     "reason": "RBI’s annual report dates the government announcement and describes both the excise adjustment and the absorption requested of oil marketers. The announced date precedes the retail effective date.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India announces fuel-price relief"
   },
@@ -67,7 +67,7 @@
     "source_publisher": "OPEC",
     "research_id": "R-055",
     "reason": "The ministerial communiqué dates the Vienna decision and records an overall adjustment with separate commitments from OPEC and participating partners.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "OPEC and partners agree output adjustment",
     "anchor_title": "OPEC and partners agree a production adjustment"
@@ -82,7 +82,7 @@
     "source_publisher": "Federal Reserve",
     "research_id": "R-054",
     "reason": "The dated FOMC statement raises the federal funds target range and provides context for dollar rates.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Fed raises policy rate"
   },
@@ -96,7 +96,7 @@
     "source_publisher": "Reserve Bank of India",
     "research_id": "R-054",
     "reason": "The MPC resolution lowers the repo rate with immediate effect and changes its stance to neutral.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "RBI cuts repo rate"
   },
@@ -110,7 +110,7 @@
     "source_publisher": "Federal Reserve",
     "research_id": "R-054",
     "reason": "The FOMC releases a lower federal funds target range on the proposed day.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Fed cuts policy rate"
   },
@@ -124,7 +124,7 @@
     "source_publisher": "US Department of the Treasury",
     "research_id": "R-056",
     "reason": "Treasury’s dated release confirms the designation and cites currency and trade considerations. It is regional currency context.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "US Treasury issues China currency designation"
   },
@@ -138,7 +138,7 @@
     "source_publisher": "Saudi Aramco",
     "research_id": "R-055",
     "reason": "The operator’s same-day release locates the incidents at Abqaiq and Khurais and reports that production was interrupted.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Saudi oil facilities attacked"
   },
@@ -152,7 +152,7 @@
     "source_publisher": "India Ministry of Finance via PIB",
     "research_id": "R-053",
     "reason": "The Finance Ministry dates the announcement and describes lower statutory rates for eligible companies. The separately located amendment ordinance corroborates the rate change.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India announces corporate tax cuts",
     "anchor_title": "India announces domestic corporate income tax reduction"
@@ -167,7 +167,7 @@
     "source_publisher": "World Health Organization",
     "research_id": "R-056",
     "reason": "The WHO chronology and the supplied Director-General’s briefing both confirm the pandemic characterisation on the proposed date. The context is the broad risk and activity outlook.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "WHO characterises COVID as a pandemic",
     "anchor_title": "WHO characterises COVID-19 as a pandemic"
@@ -182,7 +182,7 @@
     "source_publisher": "Federal Reserve",
     "research_id": "R-054",
     "reason": "The dated emergency FOMC announcement lowers its target range close to zero. The Chair’s press briefing corroborates the action.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Fed announces emergency rate cut"
   },
@@ -196,7 +196,7 @@
     "source_publisher": "India Prime Minister’s Office",
     "research_id": "R-053",
     "reason": "The PMO account and supplied PIB release date the address. The date is the public announcement, with restrictions beginning at midnight.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India announces nationwide lockdown",
     "anchor_title": "India announces national lockdown"
@@ -211,7 +211,7 @@
     "source_publisher": "Reserve Bank of India",
     "research_id": "R-054",
     "reason": "The MPC resolution records the emergency policy reduction and associated changes to the liquidity corridor on the proposed date.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "RBI announces emergency repo cut"
   },
@@ -225,7 +225,7 @@
     "source_publisher": "OPEC",
     "research_id": "R-055",
     "reason": "The dated extraordinary meeting communiqué records the agreement and the successive reduction phases. The date marks the agreement before implementation.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "OPEC and partners agree phased output cuts",
     "anchor_title": "OPEC and partners agree phased output adjustments"
@@ -240,7 +240,7 @@
     "source_publisher": "US Energy Information Administration",
     "research_id": "R-055",
     "reason": "EIA documents the negative first-month WTI futures settlement and contemporaneous storage pressure. This is context from a different benchmark and instrument.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "WTI futures settlement turns negative"
   },
@@ -254,7 +254,7 @@
     "source_publisher": "Federal Reserve",
     "research_id": "R-054",
     "reason": "The FOMC announces revisions to its long-run framework on the proposed date. Chair Powell’s same-day speech describes the changes.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Fed updates its policy framework"
   },
@@ -268,7 +268,7 @@
     "source_publisher": "United Nations in India",
     "research_id": "R-056",
     "reason": "The supplied UN page did not expose its statement text in this session. The UN India copy explicitly dates the underlying Secretary-General’s statement to the proposed day and describes the military offensive.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Russia begins full-scale invasion of Ukraine",
     "anchor_title": "Russian military operations in Ukraine begin"
@@ -283,7 +283,7 @@
     "source_publisher": "International Energy Agency",
     "research_id": "R-055",
     "reason": "The IEA’s dated statement records members’ agreement to make emergency stocks available in response to the disruption.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "IEA members agree emergency oil stock release"
   },
@@ -297,7 +297,7 @@
     "source_publisher": "Reserve Bank of India",
     "research_id": "R-054",
     "reason": "The supplied MPC resolution dates the off-cycle policy increase. The Governor’s separately located statement corroborates the action.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "RBI raises repo rate off cycle",
     "anchor_title": "RBI raises the policy repo rate at an off-cycle meeting"
@@ -312,7 +312,7 @@
     "source_publisher": "OPEC",
     "research_id": "R-055",
     "reason": "The dated ministerial decision lowers required output levels. The event is the decision, with its implementation later.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "OPEC and partners lower output targets",
     "anchor_title": "OPEC and partners lower required production levels"
@@ -327,7 +327,7 @@
     "source_publisher": "US Bureau of Labor Statistics",
     "research_id": "R-054",
     "reason": "The official release date matches. The softer reading refers to the annual all-items rate, since the monthly headline pace was unchanged.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "US reports slower annual inflation"
   },
@@ -341,7 +341,7 @@
     "source_publisher": "OPEC",
     "research_id": "R-055",
     "reason": "The dated ministerial record confirms that required crude production levels were extended through the next year.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "OPEC and partners extend production framework",
     "anchor_title": "OPEC and partners extend production framework"
@@ -356,7 +356,7 @@
     "source_publisher": "Election Commission of India",
     "research_id": "R-053",
     "reason": "The Commission identifies the proposed day as the Lok Sabha counting date, and its subsequent notice confirms that returning officers declared the results.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India counts general-election votes"
   },
@@ -370,7 +370,7 @@
     "source_publisher": "India Ministry of Finance via PIB",
     "research_id": "R-053",
     "reason": "The Finance Ministry confirms the budget presentation date and details equity-related capital gains proposals.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India presents Union Budget"
   },
@@ -384,7 +384,7 @@
     "source_publisher": "Bank of Japan",
     "research_id": "R-054",
     "reason": "The Policy Board minutes date the decision to raise the overnight call rate target. The date is the decision, rather than its implementation.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "Bank of Japan raises policy rate"
   },
@@ -398,7 +398,7 @@
     "source_publisher": "National Stock Exchange of India",
     "research_id": "R-053",
     "reason": "The supplied NSE archive hostname was inaccessible. An indexed copy on NSE’s alternate archive confirms the effective date and the revised derivatives rates.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India revises equity derivatives transaction tax",
     "anchor_title": "Equity derivative tax revision takes effect"
@@ -413,7 +413,7 @@
     "source_publisher": "Reserve Bank of India",
     "research_id": "R-054",
     "reason": "The MPC resolution confirms the change in stance to neutral and separately records an unchanged policy repo rate.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "RBI switches its policy stance to neutral"
   },
@@ -427,7 +427,7 @@
     "source_publisher": "White House",
     "research_id": "R-056",
     "reason": "The White House dates the executive order and sets out the reciprocal tariff policy. The label uses the announcement date.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "US announces reciprocal tariffs"
   },
@@ -441,7 +441,7 @@
     "source_publisher": "Reserve Bank of India",
     "research_id": "R-054",
     "reason": "The Governor’s statement confirms the policy rate cut and the MPC’s separately agreed shift in stance.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "RBI cuts repo rate"
   },
@@ -455,7 +455,7 @@
     "source_publisher": "International Energy Agency",
     "research_id": "R-055",
     "reason": "The IEA announcement and its subsequent update confirm the date, agreement and record scale of the emergency stock action.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "IEA agrees record oil stock release",
     "anchor_title": "IEA members agree oil stock release amid Middle East disruption"
@@ -470,7 +470,7 @@
     "source_publisher": "India Ministry of Petroleum and Natural Gas via PIB",
     "research_id": "R-053",
     "reason": "The ministry confirms an immediate duty cut on both fuels and says retail pump prices were held at announcement.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "India cuts petrol and diesel excise duties",
     "anchor_title": "India cuts fuel excise while retail pump prices are held"
@@ -485,7 +485,7 @@
     "source_publisher": "Qatar Ministry of Foreign Affairs",
     "research_id": "R-056",
     "reason": "Qatar’s statement acknowledges the ceasefire announcement on the proposed regional date and identifies maritime navigation as a concern. The marker uses the Asian civil date.",
-    "verifier": "GPT 6.2 Sol P08",
+    "verifier": "ChatGPT",
     "verified_at": "2026-12-05",
     "display_label": "US–Iran ceasefire announcement"
   }

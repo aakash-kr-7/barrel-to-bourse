@@ -8,46 +8,46 @@ sentence: "It is the rupee, not crude. For every 1% the rupee weakens, the Nifty
 key_fact_id: "{{ B }}"
 ci_fact_ids: ["{{ LO }}", "{{ HI }}"]
 action: "NO-ACTION"
-action_sentence: "No action. The rupee association above is same-date, not a trading signal. After crude shocks in rupees, next-week loss risk out of sample changed by {{ f(D ~ 'shock_rd.n500.primary') }} ({{ ci(D ~ 'shock_rd.n500.primary') }}), an interval that spans harm and benefit, so it neither supports a trade nor rules out harm. Monitor rupee-led stress; the decision tests do not support a mechanical rebalance."
-confidence_line: "Descriptive association, not a causal estimate: Newey–West interval {{ f(LO) }}% to {{ f(HI) }}% over {{ f('data.panel.rows.daily.in_sample') }} daily observations, conditional on the fitted two-factor model."
+action_sentence: "No action. The rupee association above is same-date, not a trading signal. After crude shocks in rupees, next-week loss risk on 2024–26 data we had not looked at changed by {{ f(D ~ 'shock_rd.n500.primary') }} ({{ ci(D ~ 'shock_rd.n500.primary', 'likely range') }}), a range spanning harm and benefit, so it neither supports a trade nor rules out harm. Monitor rupee-led stress; the decision tests do not support a mechanical rebalance."
+confidence_line: "Descriptive association, not a causal estimate: likely range (95% confidence interval) {{ f(LO) }}% to {{ f(HI) }}% over {{ f('data.panel.rows.daily.in_sample') }} daily observations."
 ---
 # Headline
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
 **It is the rupee, not crude.** For every 1% the rupee weakens, the Nifty 500
-moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed (the
-ninety-five per cent Newey–West interval runs from {{ f(LO) }}% to {{ f(HI) }}%,
-{{ f('data.panel.rows.daily.in_sample') }} daily observations; the interval is conditional on
-the fitted two-factor model and does not adjust for choosing this headline). This is a
+moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed (likely
+range, meaning the 95% confidence interval, runs from {{ f(LO) }}% to {{ f(HI) }}%
+over {{ f('data.panel.rows.daily.in_sample') }} daily observations; it does not
+adjust for choosing this headline). This is a
 descriptive association, not a causal estimate. Crude's own
 coefficient in the same model is {{ f('q5.beta.daily.n500_tri.brent_usd_two_factor') }}
-and its interval includes zero. Crude's correlation with the market
+and its likely range includes zero. Crude's correlation with the market
 changed sign between two kinds of day, sorted by the signs of Brent and the
 US-close VIX: {{ f('h3.corr.daily.brent_usd__n500_tri.demand') }}
-({{ ci('h3.corr.daily.brent_usd__n500_tri.demand') }}, {{ nobs('h3.corr.daily.brent_usd__n500_tri.demand') }} days)
+({{ ci('h3.corr.daily.brent_usd__n500_tri.demand', 'likely range') }}, {{ nobs('h3.corr.daily.brent_usd__n500_tri.demand') }} days)
 when they moved in opposite directions (the demand proxy) and
 {{ f('h3.corr.daily.brent_usd__n500_tri.supply') }}
-({{ ci('h3.corr.daily.brent_usd__n500_tri.supply') }}, {{ nobs('h3.corr.daily.brent_usd__n500_tri.supply') }} days)
+({{ ci('h3.corr.daily.brent_usd__n500_tri.supply', 'likely range') }}, {{ nobs('h3.corr.daily.brent_usd__n500_tri.supply') }} days)
 when they moved together (the supply or risk-off proxy). This sign-change
 clause rests on H3, which held on these data (row B below); the frozen branch A
 sentence does not itself test H3. The VIX sign is known only after the US close,
 so the proxy describes past days and does not identify an oil supply shock.
 
-**Action: no action; monitor rupee-led stress.** The decision tests on unseen
-data do not support a mechanical hedge or rebalance. After crude shocks in
+**Action: no action; monitor rupee-led stress.** The decision tests on 2024–26
+data we had not looked at do not support a mechanical hedge or rebalance. After crude shocks in
 rupees, next-week loss risk changed by {{ f(D ~ 'shock_rd.n500.primary') }}
-({{ ci(D ~ 'shock_rd.n500.primary') }}): the interval spans harm and benefit,
+({{ ci(D ~ 'shock_rd.n500.primary', 'likely range') }}): the range spans harm and benefit,
 so declining a trade rests on the evidence bar not being met, not on harm being
 ruled out.
 
 ## Where the number comes from
 
-The headline number is the USD/INR coefficient of a two-factor regression of
-daily Nifty 500 total-return log returns on Brent-USD and USD/INR log returns,
+The headline number is the USD/INR sensitivity from a two-factor regression of
+daily Nifty 500 total-return index log returns on Brent-USD and USD/INR log returns,
 on common trading dates from the analysis start to the analytical cutoff of
 {{ f('data.analytical_cutoff.daily.core') }}. Returns are log returns times one
-hundred, computed after the inner join. The interval uses Newey–West standard
+hundred, computed after the inner join. The likely range uses Newey–West standard
 errors. It comes from the Q5 nested-model table, and the fact is
 `{{ B }}` [D-005, D-011, D-053]. It is a descriptive, full-sample result.
 
@@ -58,29 +58,29 @@ that holds [D-068].
 
 | Branch | Condition | Evidence | Result |
 |---|---|---|---|
-| A rupee, not crude | H1 and H2 supported | USD/INR-only R² exceeds Brent-USD-only R² by {{ f('h1.r2_diff.daily.n500_tri.fx_minus_oil') }}, interval above zero (H1). The two-factor model beats Brent-INR alone on the Wald test and on AIC at daily, weekly and monthly frequency (H2). | **Chosen** |
-| B classify the shock | H3 supported | Demand-minus-supply correlation difference {{ f('h3.corr_diff.daily.brent_usd__n500_tri.demand_minus_supply') }}, interval above zero, opposite signs. | Holds; ranked after A |
-| C signal passed | gate ACT or hedge supported | Holdout gate outcome is no action; the stress-conditioned hedge's tail loss exceeded the static hedge's by {{ f(D ~ 'hedge_cvar_c_minus_s.n500_tri.base') }} pp. | Does not hold |
+| A rupee, not crude | H1 and H2 supported | USD/INR-only R² exceeds Brent-USD-only R² by {{ f('h1.r2_diff.daily.n500_tri.fx_minus_oil') }}, likely range above zero (H1). The two-factor model beats Brent-INR alone on the Wald test and on AIC at daily, weekly and monthly frequency (H2). | **Chosen** |
+| B classify the shock | H3 supported | Demand-minus-supply correlation difference {{ f('h3.corr_diff.daily.brent_usd__n500_tri.demand_minus_supply') }}, likely range above zero, opposite signs. | Holds; ranked after A |
+| C signal passed | threshold ACT or hedge supported | Test-period threshold outcome is no action; the stress-conditioned hedge's tail loss exceeded the static hedge's by {{ f(D ~ 'hedge_cvar_c_minus_s.n500_tri.base') }} percentage points. | Does not hold |
 | D monitor | otherwise | Fallback. | Not reached |
 
 The action attached to branch A is capped by the decision tests: neither the
-gate nor the hedge test passed, so the action is "monitor rupee-led stress; the
+shock threshold nor the hedge test passed, so the action is "monitor rupee-led stress; the
 decision tests do not support a mechanical rebalance".
 
-## The decision tests on unseen data
+## The decision tests on 2024–26 data we had not looked at
 
-These three tests were fixed before the holdout was read and were run once.
+These three tests were fixed before the 2024–26 data were read and were run once.
 
 - **Shock study.** {{ f(D ~ 'shock_trig_days.n500.primary') }} trigger days in
   {{ f(D ~ 'shock_episodes.n500.primary') }} episodes. The risk difference in
-  next-week loss was {{ f(D ~ 'shock_rd.n500.primary') }}, with an interval whose
-  lower end is {{ f(D ~ 'shock_rd_ci_lo.n500.primary') }}. Gate outcome: **no
+  next-week loss was {{ f(D ~ 'shock_rd.n500.primary') }}, with a likely range whose
+  lower end is {{ f(D ~ 'shock_rd_ci_lo.n500.primary') }}. Outcome: **no
   action**. The protocol's sentence for this outcome is "No action: trigger days
   were not followed by higher loss risk out of sample."
 - **Hedge test.** The stress-conditioned hedge did not reduce five-session tail
   loss relative to a static hedge matched to the conditioned hedge's average
   development notional.
-- **Downside model.** No incremental skill over the volatility-only benchmark.
+- **Downside model.** No better than a simple baseline of recent volatility.
 
 ## Reading limits
 

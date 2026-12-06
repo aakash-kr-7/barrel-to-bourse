@@ -36,9 +36,9 @@ export const CHAPTERS: readonly Chapter[] = [
       "How do crude, the rupee and Indian equities move together, and is the relationship stable enough to act on?",
     answer: "",
     meaning:
-      "The rupee relationship is useful for reviewing exposure. The tests on unseen dates support keeping the equity allocation in place.",
+      "The rupee relationship is useful for reviewing exposure. The tests on 2024–26 data we had not looked at support keeping the equity allocation in place.",
     certainty:
-      "The interval is conditional on the fitted model. The two markets can move together in response to the same news.",
+      "The likely range (95% confidence interval) is shown below. The two markets can move together in response to the same news.",
     facts: [FX_BETA],
     source: "results/q5_models.json and results/decision_shock.json",
     next: ["metrics", "See the market snapshot"],
@@ -57,7 +57,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Check the frequency you use to review exposure. The direction and strength of the relationship can change when returns are grouped over longer periods.",
     certainty:
-      "These intervals describe daily returns. Financial-year estimates have a small sample and are descriptive.",
+      "These likely ranges describe daily returns. Financial-year estimates have a small sample and are descriptive.",
     facts: [DAILY_FX, DAILY_OIL],
     source: "results/q1_corr.json and returns_daily.json",
     next: ["rolling", "See how the relationship changed"],
@@ -73,7 +73,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Use the window history to tell a recent move from a persistent exposure. Treat the event labels as context for what coincided with an unusual window.",
     certainty:
-      "The interval below is for the latest Brent–Nifty 500 window. Adjacent windows share observations, so the curve is smoother than a series of independent tests.",
+      "The likely range below is for the latest Brent–Nifty 500 window. Adjacent windows share observations, so the curve is smoother than a series of independent tests.",
     facts: [LATEST_OIL],
     source: "results/q2_rolling.json, results/q2_anomalies.json and events.json",
     next: ["leadlag", "Check which market moved first"],
@@ -90,7 +90,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "A same-date association is evidence about exposure. The clocks and availability of the public Brent observation limit its use as a timing signal.",
     certainty:
-      "The interval below describes the same-day rupee estimate. The wider reference band adjusts for checking many timings together.",
+      "The likely range below describes the same-day rupee estimate. The wider reference band adjusts for checking many timings together.",
     facts: [LAG_ZERO],
     source: "results/q3_leadlag.json and results/q3_tz_split.json",
     next: ["spread", "Compare broad-market and large-cap exposure"],
@@ -107,7 +107,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "The historical evidence gives little basis to choose a different currency rule for broad-market and large-cap exposure.",
     certainty:
-      "The difference uses the same dates for both indices. Its interval includes small differences in either direction.",
+      "The difference uses the same dates for both indices. Its likely range includes small differences in either direction.",
     facts: [SPREAD_FX],
     source: "results/q4_spread.json",
     next: ["rupees", "Compare crude in rupees and dollars"],
@@ -122,7 +122,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Keep the oil and currency exposures separate. The rupee carries the stronger daily association with equities.",
     certainty:
-      "The oil coefficient below holds the currency move fixed. Its interval includes zero. The variance split describes the fitted sample.",
+      "The oil coefficient below holds the currency move fixed. Its likely range includes zero. The variance split describes the fitted sample.",
     facts: [USD_BETA],
     source: "results/q5_models.json and results/q5_variance.json",
     next: ["regimes", "See when the exposures changed"],
@@ -139,15 +139,15 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Pay closer attention to currency exposure in turbulent markets. Oil’s link varied with market conditions, so its average alone is a poor guide to stress.",
     certainty:
-      "The interval is for high minus low volatility. Brent–VIX direction uses the later US close and describes conditions after the fact.",
+      "The likely range is for high minus low volatility. Brent–VIX direction uses the later US close and describes conditions after the fact.",
     facts: [VOL_GAP],
     source: "results/regimes.json",
-    next: ["decisions", "Review the tests on unseen dates"],
+    next: ["decisions", "Review the tests on 2024–26 data we had not looked at"],
     hypotheses: ["H3", "H6"],
   },
   {
     id: "decisions",
-    nav: "Decision tests (unseen 2024–26)",
+    nav: "Decision tests (2024–26 data)",
     question:
       "Would a shock trigger, a switched hedge or an added forecast improve the committee’s decision?",
     answer:
@@ -155,7 +155,7 @@ export const CHAPTERS: readonly Chapter[] = [
       SHOCK +
       "} change in next-week loss probability, with uncertainty spanning lower and higher risk.",
     meaning:
-      "The shock comparison gives limited grounds for a trade. The switched hedge cost more and had worse tail losses than the fixed hedge, and the forecast gained no skill over recent volatility.",
+      "The shock comparison gives limited grounds for a trade. The switched hedge cost more and had worse tail losses than the fixed hedge, and the forecast was no better than a simple baseline of recent volatility.",
     certainty:
       "The shock estimate compares trigger and ordinary weeks. Overlapping episodes and a small sample leave substantial uncertainty about the risk difference.",
     facts: [SHOCK],
@@ -170,7 +170,7 @@ export const CHAPTERS: readonly Chapter[] = [
       "Monitor rupee stress and keep the equity allocation in place when rupee-priced crude crosses the daily {protocol.threshold.daily.brent_inr.q95}% trigger.",
     meaning: "Use a trip to check portfolio exposure, then take the evidence to the next committee review.",
     certainty:
-      "The trigger was fixed before the test. The interval covers the possible change in next-week loss risk following a trip.",
+      "The trigger was fixed before the test. The likely range covers the possible change in next-week loss risk following an alert.",
     facts: [SHOCK],
     source: "docs/playbook.md and docs/ai/commentary_edit_diff.md",
   },
@@ -208,7 +208,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Use the source clock and unit to reproduce an observation. Use the dictionary to trace a dataset field back to its inputs.",
     certainty:
-      "The common cutoff is a coverage date. Publisher observation and release times, few episodes on unseen dates and an index-based hedge proxy limit the trading conclusions.",
+      "The common cutoff is a coverage date. Publisher observation and release times, few episodes on 2024–26 data we had not looked at and an index-based hedge proxy limit the trading conclusions.",
     source: "docs/data_sources.md, docs/data_dictionary.md and docs/limitations.md",
     next: ["dictionary", "Search the data dictionary"],
   },
@@ -223,7 +223,7 @@ export const CHAPTERS: readonly Chapter[] = [
       "}, against its typical historical window.",
     meaning:
       "Treat today’s correlation as an exposure check. A native price release can be newer than the last common trading date.",
-    certainty: "The interval applies to the latest matched window for dollar Brent and the Nifty 500.",
+    certainty: "The likely range applies to the latest matched window for dollar Brent and the Nifty 500.",
     facts: [LATEST_OIL],
     source: "results/q2_kpi.json and results/q5_models.json",
     next: ["heatmap", "Compare returns at other frequencies"],
@@ -292,6 +292,7 @@ export function decorate(node: HTMLElement, context: Context): void {
   const headline = node.querySelector<HTMLElement>(".headline__sentence");
   const answer = headline ?? answerText(facts, entry);
   answer.classList.add("detail-answer");
+  if (context.explore) answer.prepend(el("span", "", "Signed-off full-sample answer: "));
   if (headline) {
     const recommendation = body.querySelector(".action-card__chip");
     if (recommendation) answer.after(recommendation);

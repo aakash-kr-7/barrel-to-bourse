@@ -37,8 +37,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Title:** The Nifty 500 tended to fall when the rupee weakened
 - **Body:**
   - For every 1% the rupee weakened, the Nifty 500 moved {{ f(B) }}% on the same trading date with Brent in dollars held fixed.
-  - Descriptive association over {{ nobs(B) }} trading days.
-  - No trade. Keep the allocation. Review exposure at the next meeting if a monitoring trigger is met.
+  - Descriptive association over {{ nobs(B) }} trading days. Likely range means the 95% confidence interval. Big rupee days are rare: before 2024, about one day in twenty reached {{ f("protocol.threshold.daily.usdinr.q95") }}%.
+  - Keep the equity allocation and make no trade unless a fresh test clears its threshold, reviewing exposure at the next meeting if the rupee weakens {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% over twenty sessions or rupee-priced Brent rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% in a day within five sessions.
 - **Figure:** none; editable interval bar.
 - **Seconds:** 60
 
@@ -49,7 +49,7 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
   - Mumbai midday|RBI and FBIL set the USD/INR reference rate.
   - 15:30 IST|NSE records the Indian equity close.
   - Later in Europe|Brent’s daily spot assessment follows the NSE close.
-  - Brent date vs next equity date|Correlation {{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }} ({{ ci("q3.leadlag.daily.brent_usd__n500_tri.lag1") }}, {{ nobs("q3.leadlag.daily.brent_usd__n500_tri.lag1") }} pairs). Consistent with different market clocks. The public Brent release time is unverified.
+  - Brent date vs next equity date|Correlation {{ f("q3.leadlag.daily.brent_usd__n500_tri.lag1") }} ({{ ci("q3.leadlag.daily.brent_usd__n500_tri.lag1", "likely range") }}, {{ nobs("q3.leadlag.daily.brent_usd__n500_tri.lag1") }} pairs). Consistent with different market clocks. The public Brent release time is unverified.
   - Equity date vs later Brent date|The larger Brent correlations put equities about three trading weeks earlier. The negative-lag pattern is descriptive and offers no Brent-first trading rule.
 - **Figure:** none; editable observation sequence.
 - **Seconds:** 55
@@ -60,7 +60,7 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Body:**
   - Both slopes use the same {{ nobs(B) }} trading days and hold the other factor fixed.
   - On its own, Brent explains {{ f("q5.r2.daily.n500_tri.brent_usd_only") }} of daily variation in dollars and {{ f("q5.r2.daily.n500_tri.brent_inr_only") }} in rupees. The rupee alone explains {{ f("q5.r2.daily.n500_tri.usdinr_only") }}.
-  - Monthly two-factor check: Brent in dollars {{ f("q5.beta.monthly.n500_tri.brent_usd_two_factor") }} ({{ ci("q5.beta.monthly.n500_tri.brent_usd_two_factor") }}) alongside USD/INR {{ f("q5.beta.monthly.n500_tri.usdinr_two_factor") }} ({{ ci("q5.beta.monthly.n500_tri.usdinr_two_factor") }}), across {{ nobs("q5.beta.monthly.n500_tri.brent_usd_two_factor") }} months. Exploratory, outside the pre-registered trading tests.
+  - Monthly two-factor check: Brent in dollars {{ f("q5.beta.monthly.n500_tri.brent_usd_two_factor") }} ({{ ci("q5.beta.monthly.n500_tri.brent_usd_two_factor", "likely range") }}) alongside USD/INR {{ f("q5.beta.monthly.n500_tri.usdinr_two_factor") }} ({{ ci("q5.beta.monthly.n500_tri.usdinr_two_factor", "likely range") }}), across {{ nobs("q5.beta.monthly.n500_tri.brent_usd_two_factor") }} months. Exploratory, outside the pre-registered trading tests.
 - **Figure:** none; editable daily slope intervals.
 - **Seconds:** 65
 
@@ -69,8 +69,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Title:** Brent looks more tied to equities over longer periods
 - **Body:**
   - Daily co-movement is small. Monthly evidence is uncertain. Ten fiscal years are too few to trade on.
-  - Daily and monthly: block-bootstrap intervals. Annual: Fisher interval; n = 10 years; |r| must exceed 0.63 to be significant at 5%.
-  - On days Brent and US VIX moved in opposite directions, daily Brent–Nifty 500 correlation was {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }} ({{ ci("h3.corr.daily.brent_usd__n500_tri.demand") }}, {{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }} days). When they moved together, it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }} ({{ ci("h3.corr.daily.brent_usd__n500_tri.supply") }}, {{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }} days).
+  - Daily and monthly likely ranges account for returns clustered in time. Fiscal years: n = 10 years; |r| must exceed 0.63 to be significant at 5%.
+  - On days Brent and US VIX moved in opposite directions, daily Brent–Nifty 500 correlation was {{ f("h3.corr.daily.brent_usd__n500_tri.demand") }} ({{ ci("h3.corr.daily.brent_usd__n500_tri.demand", "likely range") }}, {{ nobs("h3.corr.daily.brent_usd__n500_tri.demand") }} days). When they moved together, it was {{ f("h3.corr.daily.brent_usd__n500_tri.supply") }} ({{ ci("h3.corr.daily.brent_usd__n500_tri.supply", "likely range") }}, {{ nobs("h3.corr.daily.brent_usd__n500_tri.supply") }} days).
 - **Figure:** none; editable horizon interval chart.
 - **Seconds:** 55
 
@@ -79,7 +79,7 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 - **Title:** We found no clear difference between the indices
 - **Body:**
   - Daily slope difference: Nifty 500 minus Nifty 50, across {{ nobs("q4.beta_diff.daily.n500_minus_n50.usdinr") }} common trading days.
-  - Both intervals cross zero. Small differences remain possible.
+  - Both likely ranges cross zero. Small differences remain possible.
 - **Figure:** none; editable paired-difference intervals.
 - **Seconds:** 40
 
@@ -87,20 +87,20 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** Follow the decision from headline to evidence
 - **Body:**
-  - Answer and recommendation|Read the estimate and range, then point to the committee decision.
+  - Answer and recommendation|Read the estimate and likely range, then point to the committee decision.
   - Q5 Crude in rupees vs dollars|Compare the two factors. Open Method for the model and the data behind it.
-  - Decision tests|Check the trading rules against unseen data. Open Monitoring playbook to show who reviews a trigger.
+  - Decision tests|Check the trading rules against 2024–26 data we had not looked at. Open Monitoring playbook to show who reviews an alert.
 - **Figure:** none; editable walk-through cards double as the offline fallback.
 - **Seconds:** 85
 
-### 7. Decision tests on unseen data
+### 7. Decision tests on 2024–26 data we had not looked at
 
 - **Title:** None of the trading tests cleared its threshold
 - **Body:**
   - Crude shock|Change in next-week loss risk across {{ f(H ~ "shock_episodes.n500.primary") }} shock episodes.|Lower bound must exceed {{ f("protocol.gate_min_rd.holdout.n500.primary") }}.
-  - Rupee-stress hedge|Extra tail loss versus a static hedge of matched average development size.|The interval must be below zero.
-  - Loss forecast|Forecast skill versus recent volatility alone.|The lower bound must be above zero.
-  - The thresholds were set before running the tests on 2024–26 data.
+  - Rupee-stress hedge|Extra tail loss versus a static hedge of matched average development size.|The likely range must be below zero.
+  - Loss forecast|Improvement over recent volatility alone.|The lower bound must be above zero.
+  - We set three trading tests in advance on 2024–26 data we had not looked at.
 - **Figure:** none; editable intervals and preset thresholds.
 - **Seconds:** 65
 
@@ -108,8 +108,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** Every event claim had to pass a source check
 - **Body:**
-  - AI proposed|{{ f(E ~ "proposed") }}|event candidates
-  - Code gates|{{ f(E ~ "accepted") }}|claims with primary evidence after review
+  - ChatGPT proposed|{{ f(E ~ "proposed") }}|event candidates
+  - Source checks|{{ f(E ~ "accepted") }}|claims with primary evidence after review
   - Human reads|{{ f(E ~ "displayed") }}|verified events shown as coincident with moves
   - Relevance check|A real inauguration had no specific link to the tracked markets and was left out.
   - Coverage check|The proposal missed a fuel-duty announcement that the reference list contained.
@@ -131,10 +131,8 @@ rendered deck text must pass `crn verify numcheck`. Never type a number into a s
 
 - **Title:** Keep the equity allocation and monitor rupee stress
 - **Body:**
-  - No trade. Keep the allocation. Review exposure at the next meeting if a monitoring trigger is met.
-  - Rupee trigger: 20-session USD/INR log return reaches {{ f("protocol.stress_fx20.daily.usdinr.q90") }}%.
-  - Crude trigger: rupee-priced Brent’s daily log return reaches {{ f("protocol.threshold.daily.brent_inr.q95") }}% on any of the last five common sessions.
-  - The risk team checks after the FBIL fixing and uses published Brent data.
+  - Keep the equity allocation and make no trade unless a fresh test clears its threshold, reviewing exposure at the next meeting if the 20-session rupee return reaches {{ f("protocol.stress_fx20.daily.usdinr.q90") }}% or rupee-priced Brent rises {{ f("protocol.threshold.daily.brent_inr.q95") }}% on any of the last five trading sessions.
+  - The risk team checks the rupee alert after the daily FBIL fixing and sets the crude alert from published Brent data.
   - A change in allocation would need a fresh registered test that clears its threshold.
 - **Figure:** none.
 - **Seconds:** 30

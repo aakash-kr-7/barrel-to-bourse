@@ -103,6 +103,11 @@ test("mode and hash reset while the headline and commentary remain frozen", asyn
 
   document.querySelector<HTMLAnchorElement>('.explore-bar__jump[href*="heatmap"]')!.click();
   expect(document.querySelector(".explore-bar__status")?.textContent).toContain("updated below");
+  expect(document.querySelector("#heatmap .detail-answer")?.textContent).toContain(
+    "Signed-off full-sample answer",
+  );
+  expect(document.querySelector("#heatmap-frequency")).toBeNull();
+  expect(document.querySelector("#heatmap-crude")).toBeNull();
 
   await fn.setFilters({ start: "2022-01-03", end: "2022-01-03" });
   expect(document.querySelector("#heatmap [data-insufficient]")?.textContent).toMatch(/Not enough data/);

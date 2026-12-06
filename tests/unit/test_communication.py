@@ -62,6 +62,10 @@ def test_ci_and_n_render_with_part_sentinels(store: F.FactStore) -> None:
     src = f'{{{{ f("{HEAD}") }}}} ({{{{ ci("{HEAD}") }}}}; n {{{{ nobs("{HEAD}") }}}})'
     plain = templating.render_string(src, store)
     assert plain == "-1.14 (95% CI -1.44 to -0.84; n 2,524)"
+    custom = templating.render_string(f'{{{{ ci("{HEAD}", "likely range") }}}}', store)
+    assert custom == "likely range -1.44 to -0.84"
+    bare = templating.render_string(f'{{{{ ci("{HEAD}", "") }}}}', store)
+    assert bare == "-1.44 to -0.84"
     checked = templating.render_string(src, store, check_mode=True)
     assert f"⟦F:{HEAD}#ci_low⟧-1.44⟦/F⟧" in checked
     res = numcheck.scan_text(checked, store=store)
@@ -313,3 +317,13 @@ def test_brief_prints_on_one_page() -> None:
     if result.skipped:
         pytest.skip(result.message)
     assert result.ok, result.message
+
+
+def test_error_table_neutralizes_historical_tool_and_stage_labels() -> None:
+    """Historical ledger entries stay untouched while reader labels are neutral."""
+    assert errors_table._clean("Claude Opus 5.5 and GPT 6.2 Sol in P08") == (
+        "Claude and ChatGPT in event-intelligence stage"
+    )
+    assert errors_table._clean("GPT Astra and Codex in P23") == (
+        "ChatGPT and ChatGPT in later review stage"
+    )

@@ -34,9 +34,12 @@ export function fact(facts: Facts, id: string | null | undefined, interval = fal
   const entry = facts.get(id);
   const display = interval ? formatCI(entry) : entry.display;
   if (display === null) return el("span", "", "—");
-  const node = el("span", "fact", interval ? "95% CI " + display : readingDisplay(display));
+  const node = el("span", "fact", interval ? display : readingDisplay(display));
   node.dataset.factId = id;
-  if (interval) node.dataset.factPart = "ci";
+  if (interval) {
+    node.dataset.factPart = "ci";
+    return el("span", "", "likely range ", node);
+  }
   return node;
 }
 
