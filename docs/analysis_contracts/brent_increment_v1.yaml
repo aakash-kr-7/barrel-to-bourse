@@ -2,7 +2,7 @@
 # Versioned and hashed before any new outcome table was computed. Do not edit after the
 # first run; changes need a new version file (brent_increment_v2.yaml) and a stated reason.
 version: brent-increment-v1
-recorded: 2026-12-06T21:10+05:30
+recorded: 2026-12-06T20:59+05:30   # git commit 85d9a4c, before any new outcome table
 status: exploratory           # no fresh data exist after the cutoff; see evidence_status
 
 question: >
