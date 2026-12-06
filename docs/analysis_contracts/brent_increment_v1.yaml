@@ -1,0 +1,107 @@
+# Analysis contract: Brent increment to Indian equity downside risk
+# Versioned and hashed before any new outcome table was computed. Do not edit after the
+# first run; changes need a new version file (brent_increment_v2.yaml) and a stated reason.
+version: brent-increment-v1
+recorded: 2026-12-06T21:10+05:30
+status: exploratory           # no fresh data exist after the cutoff; see evidence_status
+
+question: >
+  Does a Brent jump add useful Indian equity downside information once the rupee move and
+  recent equity volatility are known, and does switching between Nifty 50 and Nifty 500
+  change the response?
+
+disclosure_before_contract: >
+  Already seen before this contract: the released frozen shock-study secondary triggers
+  (build/results/decision/{development,holdout}/shock_study.json), including the 'joint'
+  Brent-USD and USD/INR trigger counts and loss rates (dev 11 days / 10 episodes; holdout
+  5 days / 4 episodes), Q4/Q5 results, the frozen decision tests (D-103) and the 2024-26
+  committee comparison. Not yet computed: the four-cell partition, FX-only comparison cell,
+  volatility-matched baselines, crisis exclusions and the release-lag sensitivity.
+
+data:
+  aligned_panel: data/final/dataset_daily.parquet    # trigger returns, in_sample flag
+  native_panel: data/final/dataset_daily_native_nse.parquet   # outcomes and volatility
+  sample: {start: 2016-04-01, end: common_cutoff}      # common_cutoff must equal 2026-11-27
+  common_cutoff_rule: min over brent_usd, usdinr, n50_tri, n500_tri of each native latest date [D-031]
+  development_rows: {start: 2016-04-01, end: 2023-12-31}   # thresholds and terciles only
+  seen_period: {start: 2024-01-01, end: 2026-11-27}        # never independent confirmation
+
+thresholds:                    # frozen D-060 development P95; recomputed and asserted (abs tol 1e-9)
+  r_brent_usd: 3.8529169205137896
+  r_usdinr: 0.505947085991868
+  direction: up                # Brent up; USD/INR up = rupee weaker
+
+cells:                         # on each eligible day t, from returns dated t (D-060 secondaries)
+  dual:     {brent_jump: true,  fx_stress: true}
+  fx_only:  {brent_jump: false, fx_stress: true}
+  oil_only: {brent_jump: true,  fx_stress: false}
+  neither:  {brent_jump: false, fx_stress: false}
+
+volatility_state:
+  feature: equity_rvol_20      # frozen D-065: std of native n500 TRI log returns, 20 sessions to t
+  index: n500                  # one state for both indices so dates stay matched
+  cut_points: development terciles of equity_rvol_20 over eligible development days
+  matching: direct standardisation of the comparison cell to the dual cell's tercile mix
+
+eligibility: frozen eligible_days [D-073] - aligned in-sample day, native outcome windows
+  complete for BOTH indices and ending on or before the cutoff (identical dates for pairing).
+
+outcome:
+  primary: simple % PRICE-index return open(t+1) -> close(t+5) on native NSE sessions [D-060]
+  label: "Nifty 50 / Nifty 500 price return (PRI), not total return"
+  loss_event: outcome <= -2.0
+  descriptive_only: TRI close(t) -> close(t+5) loss rate (same-date TRI; no entry possible at close)
+
+estimand:
+  primary: RD_pp(n500) = 100 * [P(loss | dual) - P(loss | fx_only)]
+  secondary: [RD_pp(n50), paired index difference RD_pp(n500) - RD_pp(n50)]
+  context: [P(loss | oil_only), P(loss | neither), dual vs volatility-matched fx_only,
+            dual vs volatility-matched neither]
+  positive_means: the Brent jump adds loss risk beyond the rupee move
+
+decision_rules:
+  minimum_useful_difference_pp: 10.0          # frozen gate min_rd_pp [D-062]
+  minimum_episodes_per_cell: 15               # frozen gate min_episodes, for dual AND fx_only
+  precision_max_ci_half_width_pp: 10.0
+  interval: >
+    95% percentile interval, 5000 reps, seed 20261204. Trigger days are chained into
+    episodes within each cell (native start gap <= 4 sessions, D-061); episodes are
+    resampled independently within each cell; both indices use the same draws, so episodes
+    and both index outcomes stay together.
+  acceptance:
+    A1_coverage: dual and fx_only each have >= 15 episodes
+    A2_precision: CI half-width of the primary estimand <= 10 pp
+    supported_increment: A1 and A2 and point >= 10 and CI lower > 0
+    precise_little_increment: A1 and A2 and CI upper < 10
+    no_demonstrated_increment: any other result with A1 and A2
+    exploratory_fallback: A1 or A2 fails; keep the primary as exploratory and run fallback
+  promotion_rule: >
+    No hedge or rebalance can be promoted from this contract. Promotion needs genuinely
+    fresh data, improvement over the volatility-only baseline and net benefit against the
+    matched static hedge. 2024-26 cannot serve as confirmation.
+
+timing:
+  daily_next_open: retrospective timing scenario unless first public availability of each
+    Brent observation and the next eligible NSE open are established
+  weekly_release_sensitivity: >
+    Entry at the first native NSE session dated after the first ALFRED DCOILBRENTEU vintage
+    date that is later than t (a lower bound on public availability); outcome open(entry) to
+    close(entry + 4 sessions); same loss rule and cells. Descriptive.
+
+sensitivity:                   # point estimates and intervals, fixed in advance; no re-selection
+  crisis_exclusions:
+    covid_2020: [2020-02-20, 2020-06-30]
+    russia_ukraine_2022: [2022-02-24, 2022-06-30]
+  leave_one_year_out: point RD per excluded calendar year
+  period_split: development rows vs seen period (descriptive; the seen period is not confirmation)
+
+fallback:                      # run whenever the primary is exploratory
+  - existing Q5 variance anatomy of Brent-INR returns (q5/variance_anatomy.parquet)
+  - separate Brent-USD and USD/INR terms of the two-factor model vs the Brent-INR single factor (q5 facts)
+  - paired Nifty 500 minus Nifty 50 sensitivity differences (q4 facts)
+  - frozen decision tests (D-103): shock gate, stress-switched hedge, downside model vs volatility-only
+  - classify each as no demonstrated increment vs precise evidence of little increment using the same 10 pp
+    (risk) or the fact's own 95% interval (sensitivities)
+
+comparators: existing frozen answers for the FX-only (usdinr), USD Brent (brent_usd), INR Brent (primary)
+  triggers and the two-factor beta (q5.beta.daily.n500_tri.usdinr_two_factor and brent term)
