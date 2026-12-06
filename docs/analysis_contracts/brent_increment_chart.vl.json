@@ -1,0 +1,69 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": {
+    "text": "A Brent jump on a rupee-stress day did not show a clear rise in next-week loss risk",
+    "subtitle": [
+      "Change in the share of 5-session windows losing 2% or more, percentage points, 95% interval. Exploratory: 2016-04 to 2026-11, 2024-26 already seen.",
+      "Price index, entry at the next NSE open after the Brent date. USD/INR is INR per 1 USD; a positive return means the rupee weakens.",
+      "Dashed line: the 10 pp minimum useful difference fixed in contract brent-increment-v1 before the run."
+    ]
+  },
+  "data": {
+    "url": "../../build/results/brent_increment/evidence.json",
+    "format": {"type": "json", "property": "chart_rows"}
+  },
+  "width": 520,
+  "facet": {
+    "row": {
+      "field": "comparison",
+      "type": "nominal",
+      "sort": {"field": "order"},
+      "header": {"labelAngle": 0, "labelAlign": "left", "title": null, "labelLimit": 260}
+    }
+  },
+  "spec": {
+    "height": 34,
+    "layer": [
+      {
+        "mark": {"type": "rule", "strokeDash": [4, 3], "color": "#8a8a8a"},
+        "encoding": {"x": {"datum": 10}}
+      },
+      {
+        "mark": {"type": "rule", "color": "#c8c8c8"},
+        "encoding": {"x": {"datum": 0}}
+      },
+      {
+        "mark": {"type": "rule", "strokeWidth": 2},
+        "encoding": {
+          "y": {"field": "index", "type": "nominal", "title": null},
+          "x": {
+            "field": "ci_low",
+            "type": "quantitative",
+            "title": "Loss-risk difference (pp)",
+            "scale": {"domain": [-30, 40]}
+          },
+          "x2": {"field": "ci_high"},
+          "color": {"field": "index", "type": "nominal", "legend": {"title": null, "orient": "top"}}
+        }
+      },
+      {
+        "mark": {"type": "point", "filled": true, "size": 70},
+        "encoding": {
+          "y": {"field": "index", "type": "nominal"},
+          "x": {"field": "rd_pp", "type": "quantitative"},
+          "color": {"field": "index", "type": "nominal"},
+          "tooltip": [
+            {"field": "comparison"},
+            {"field": "index"},
+            {"field": "rd_pp", "title": "Difference (pp)", "format": ".1f"},
+            {"field": "ci_low", "title": "95% low", "format": ".1f"},
+            {"field": "ci_high", "title": "95% high", "format": ".1f"},
+            {"field": "a_episodes", "title": "Episodes in first cell"}
+          ]
+        }
+      }
+    ]
+  },
+  "resolve": {"scale": {"x": "shared"}},
+  "description": "Forest plot from build/results/brent_increment/evidence.json chart_rows. Aggregates only; the evidence file stays in the private package (restricted inputs). Do not overlay events or causal labels."
+}

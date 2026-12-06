@@ -191,3 +191,6 @@ Desktop.ini
 
 # Local ownership review derived from private decision records
 /OWNERSHIP.md
+
+# Brent increment study (contract brent-increment-v1): aggregates of restricted series [D-027, D-085]
+/build/results/brent_increment/
