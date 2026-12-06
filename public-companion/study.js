@@ -140,6 +140,54 @@ renderPeriod(periods[controls.querySelector(':checked').value]);
 controls.hidden = false;
 chart.hidden = false;
 
+// The compact chart beside the headline: the same two published estimates and ranges.
+const proof = document.querySelector('#proof-chart');
+const proofKey = element('div', '', 'chart-key');
+proofKey.append(element('span', '−1'), element('span', '0'), element('span', '+1'));
+for (const period of [periods.current, periods.earlier]) {
+  const row = element('div', '', 'chart-row');
+  row.append(element('span', period.title), intervalMark(period.estimates[0]));
+  proof.append(row);
+}
+proof.append(proofKey);
+proof.hidden = false;
+
+// Illustrative simulation: a reader's choice against the published aggregate results.
+const feedback = {
+  keep: 'You chose the study’s recommendation. Across the test, alerts were not reliably followed by more losses than ordinary days, so the committee keeps the allocation and reviews exposure at its next meeting.',
+  hedge: 'A stress hedge cushions a fall, but across the test the switched hedge had deeper worst-case losses than a fixed hedge once costs were counted. The study did not support switching on a hedge when an alert fires.',
+  cut: 'Cutting exposure costs money on every alert. Across the test, alerts were not reliably followed by more losses than ordinary days, so the cut would usually have been a cost without a matching benefit.',
+};
+const simForm = document.querySelector('#sim-form');
+const simReveal = document.querySelector('#sim-reveal');
+const simHint = document.querySelector('#sim-hint');
+const simOutcome = document.querySelector('#sim-outcome');
+const simChoices = [...simForm.querySelectorAll('input[name="sim-choice"]')];
+simForm.addEventListener('change', () => {
+  simReveal.disabled = false;
+  simHint.textContent = 'The study’s results stay hidden until you continue.';
+});
+simForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const choice = simChoices.find((input) => input.checked);
+  if (!choice) return;
+  document.querySelector('#sim-choice-text').replaceChildren(element('strong', 'You chose: '), `${choice.nextElementSibling.textContent}.`);
+  document.querySelector('#sim-feedback').textContent = feedback[choice.value];
+  for (const input of simChoices) input.disabled = true;
+  simReveal.disabled = true;
+  simHint.textContent = 'Decision recorded. Reset the simulation to choose again.';
+  simOutcome.hidden = false;
+  simOutcome.focus();
+});
+document.querySelector('#sim-reset').addEventListener('click', () => {
+  for (const input of simChoices) { input.checked = false; input.disabled = false; }
+  simReveal.disabled = true;
+  simHint.textContent = 'Choose one option to continue.';
+  simOutcome.hidden = true;
+  simChoices[0].focus();
+});
+simForm.hidden = false;
+
 const dialog = document.querySelector('#source-dialog');
 const sourceBody = document.querySelector('#source-body');
 const sourceTitle = document.querySelector('#source-title');

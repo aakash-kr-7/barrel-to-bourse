@@ -4,6 +4,8 @@ Open [the built HTML](../dashboard/dist/index.html) directly in a browser. It co
 
 The overview compares the same-date Nifty 500 and USD/INR correlation of **−0.46 in 2026 through 27 November** with **−0.27 in 2024–25**. Keep the allocation, monitor the rupee and review exposure at the next meeting if an existing alert fires. The uncertainty on the change and the three trading tests are available next to the recommendation.
 
+The file has three routes in the app bar: **Overview** (`#dashboard`, the decision and one compact chart), **Detailed analysis** (`#analysis`, one section rail, the filters, an output map of the assignment's expected elements and the five answers) and **Run a simulation** (`#replay`, a guided, retrospective replay of the recorded 2026-03-12 alert that hides the outcome until a review decision is recorded). Each analysis section is labelled with its assignment output and with **Follows filters** or **Fixed result**.
+
 ## Find the five answers
 
 | Assignment question | HTML destination | Evidence record |

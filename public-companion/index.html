@@ -16,7 +16,7 @@
   <header class="mast wrap">
     <a class="brand" href="#top">Barrel to Bourse</a>
     <nav aria-label="On this page">
-      <a href="#compare">Compare</a><a href="#answers">Study answers</a><a href="#decision">Decision</a>
+      <a href="#compare">Detailed analysis</a><a href="#answers">Study answers</a><a href="#simulate">Run a simulation</a><a href="#decision">Decision</a><a href="#access">Evidence and access</a>
     </nav>
   </header>
   <main id="main">
@@ -30,7 +30,10 @@
         <p>Should sharp moves in Brent or the rupee change the Indian equity allocation?</p>
         <p><strong>Keep the allocation. Monitor the rupee.</strong></p>
         <p>April 2016 to 27 November 2026</p>
-        <a class="action" href="#compare">Compare periods <span aria-hidden="true">↓</span></a>
+        <div class="actions">
+          <a class="action" href="#compare">Detailed analysis <span aria-hidden="true">↓</span></a>
+          <a class="action action-quiet" href="#simulate">Run a simulation <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
     </section>
 
@@ -40,6 +43,8 @@
           <div><strong>−0.46</strong><span>2026 through 27 November · 213 sessions</span></div>
           <div><strong>−0.27</strong><span>2024–2025 · 472 sessions</span></div>
           <p>Daily correlation · USD/INR and Nifty 500</p>
+          <div class="proof-chart" id="proof-chart" hidden aria-hidden="true"></div>
+          <p class="proof-note">Bars show each 95% range on a −1 to +1 scale · fixed study results</p>
         </div>
         <div>
           <h2 id="why">What to do when an alert fires</h2>
@@ -163,6 +168,50 @@
         </div>
       </div>
     </section>
+    <section class="wrap chapter simulate" id="simulate" aria-labelledby="simulate-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="simulate-title">Run a simulation</h2>
+          <p class="badge">Illustrative scenario · aggregate study results only</p>
+        </div>
+        <div>
+          <p>Play the committee for one alert. The scenario has no date, prices or returns. It stands for any alert in the 2024–26 test, and the outcome you see is the study’s published aggregate result across those alerts.</p>
+          <p class="note">This is not a dated market episode. The private offline study adds a guided replay of one recorded 2026 alert; <a href="#access">see how to open it</a>.</p>
+        </div>
+      </div>
+      <div class="sim" data-ui>
+        <div class="sim-step">
+          <h3><span class="step">1</span> The signal</h3>
+          <p>Brent priced in rupees jumps past the study’s pre-set alert after the Indian market has closed. The rupee has also weakened. The committee can act at the next open.</p>
+        </div>
+        <form class="sim-step" id="sim-form" hidden>
+          <fieldset>
+            <legend><span class="step">2</span> Your decision at the next open</legend>
+            <label><input type="radio" name="sim-choice" value="keep"><span>Keep the allocation and review exposure at the next committee meeting</span></label>
+            <label><input type="radio" name="sim-choice" value="hedge"><span>Switch on the stress hedge</span></label>
+            <label><input type="radio" name="sim-choice" value="cut"><span>Cut equity exposure</span></label>
+          </fieldset>
+          <div class="sim-actions">
+            <button class="action" type="submit" id="sim-reveal" disabled>Show what the study found</button>
+            <p class="note" id="sim-hint" aria-live="polite">Choose one option to continue.</p>
+          </div>
+        </form>
+        <div class="sim-step" id="sim-outcome" hidden tabindex="-1">
+          <h3><span class="step">3</span> What followed alerts in the 2024–26 test</h3>
+          <ul class="decision-list">
+            <li><strong>Next-week loss risk.</strong> −3.1 percentage points versus ordinary days without an alert, with a 95% range of −18.0 to +13.8 points, over 23 independent episodes.</li>
+            <li><strong>Switched hedge.</strong> Its worst five-session outcomes averaged 0.72 percentage points deeper than a comparable fixed hedge after costs (95% range +0.37 to +0.94).</li>
+            <li><strong>Loss forecast.</strong> Adding oil and currency inputs did no better than using recent equity volatility alone.</li>
+          </ul>
+          <div class="sim-verdict"><p id="sim-choice-text"></p><p id="sim-feedback"></p><p><strong>Study recommendation:</strong> keep the allocation, monitor the rupee and review exposure at the next meeting if an existing alert fires.</p></div>
+          <div class="sim-actions">
+            <button class="source" type="button" id="sim-reset">Reset the simulation</button>
+            <button class="source" type="button" data-source="decision" hidden>Check source<span class="sr"> for the simulation results</span></button>
+          </div>
+        </div>
+        <noscript><p>With scripts enabled you can choose a decision and compare it with the study’s results. The results are listed under Decision below.</p></noscript>
+      </div>
+    </section>
   </main>
 
   <footer id="publishers" class="wrap chapter">
@@ -174,6 +223,16 @@
       <div><dt>Additional study series</dt><dd>The U.S. dollar index and VIX were used in broader study checks. Their histories are available from their publishers. <a href="https://www.federalreserve.gov/releases/h10/">Open the Federal Reserve Board’s H.10</a>. <a href="https://www.cboe.com/tradable-products/vix/vix-historical-data">Open Cboe’s VIX history</a>.</dd></div>
     </dl>
     <p><a href="https://github.com/aakash-kr-7/barrel-to-bourse/blob/main/docs/HUMAN_DOWNLOADS.md">Read the publisher download instructions on GitHub</a>. A full study rebuild requires the original publisher files and the applicable access rights.</p>
+    <div class="access" id="access">
+      <div>
+        <h3>Shareable evidence</h3>
+        <p>Share this page’s address. It opens without an account and shows rounded study estimates, their 95% ranges and the publisher routes. Each <strong>Check source</strong> button gives the method, limits and publishers for that result.</p>
+      </div>
+      <div>
+        <h3>Private offline study</h3>
+        <p>Evaluators receive a private package under the publishers’ terms. Open <code>START_HERE.md</code> in the package, then the offline dashboard it links. The dashboard is one HTML file that runs in a current browser without sign-in, keys or a network connection. It adds the full exhibits, filters, data notes and the guided replay of a recorded alert.</p>
+      </div>
+    </div>
     <div class="footer-end"><a class="brand" href="#top">Barrel to Bourse</a><span>Study through 27 November 2026</span></div>
   </footer>
 
