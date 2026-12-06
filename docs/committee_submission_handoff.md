@@ -1,88 +1,88 @@
-# Committee submission handoff: Brent increment study
+# Committee submission handoff: dashboard routes, analysis rail and guided replay
 
-Working record, 2026-12-06 IST, branch `v2-interactive`. It is not evaluator material. Exclude it from the next ZIP, since `docs/**` is packaged. Nothing was pushed or shared. Frozen protocol, sealed outputs, ledgers and the released ZIP are unchanged. `CRN_UNSEAL` was never set, and the holdout guard was not used. The previous pass's inventory is in `reference/v2_provenance/evidence_inventory.md`.
+Working record, 2026-12-06 IST, branch `v2-interactive` (worktree `crude-rupee-nifty-v2`, HEAD `a12efeb`). Not evaluator material: exclude it from the next ZIP. Nothing was committed, pushed, published, deployed or shared.
 
-## Question and answer
+**Previous pass.** The Brent brief and talk record that this file held is preserved verbatim at [`docs/handoffs/2026-12-06_committee_brief_and_talk.md`](handoffs/2026-12-06_committee_brief_and_talk.md) (`053b03d931b0`). Its uncommitted working-tree files are untouched.
 
-Does a Brent jump add useful Indian equity downside information once the rupee move and recent equity volatility are known, and would switching between Nifty 50 and Nifty 500 change the response?
-
-- **Answer:** no demonstrated increment, with too few episodes to rule one out. Dual stress (Brent and rupee jump together) versus rupee-only stress, Nifty 500 next-week loss risk: +0.5 pp (−18.5 to +22.1). Nifty 50: +10.6 pp (−10.5 to +33.3). Paired Nifty 500 minus Nifty 50: −10.1 pp (−25.3 to −0.9).
-- **Primary test:** failed the contract's coverage rule (14 dual-stress episodes, against 15 required) and its precision rule (±20.3 pp, against ±10). Result: `exploratory_fallback`.
-- **Fallback:** the rupee term carries the information that the blended INR oil price hides. The Brent term includes zero. Frozen tests found no shock effect, a worse switched hedge, and no skill beyond volatility.
-- **Decision:** keep the allocation and the existing rupee-led monitoring. Add no Brent trigger, make no index switch, and promote no hedge. The full reasoning and counterargument are in [brent_increment_decision.md](brent_increment_decision.md).
+**Preserved.** The frozen protocol, fact registry and lock, holdout seal, ledgers, sealed decision outputs, `submission/*` and the Brent evidence record are unchanged (hashes below). `CRN_UNSEAL` was not set. No new hypothesis was tested; 2024–26 stays treated as already seen. The replay reuses the existing `results/decision_replay.json` export and registered facts and is labelled retrospective.
 
 ## Inputs
 
-| Input | SHA-256 (prefix) | Note |
+| Input | SHA-256 (prefix) | Use |
 |---|---|---|
-| `data/final/dataset_daily.parquet` / `.csv` | `70dd8b60` / `868b799e` | Aligned panel; triggers |
-| `data/final/dataset_daily_native_nse.parquet` | `e308993d` | Native NSE outcomes and volatility |
-| `data/final/crude_rupee_nifty_dataset.xlsx` | `1a393a8f` | Workbook and dictionary (audited in the previous pass) |
-| `data/raw/manifest.csv` | `94003cec` | Raw trace |
-| `build/facts/facts.json` | `19a2f818` | Q4/Q5 and frozen decision facts used by the fallback |
-| `build/results/decision/{development,holdout}/shock_study.json` | unchanged | Released frozen secondary triggers, read before the contract (disclosed in it) |
-| `data/interim/local/clock_evidence/` (local, ignored, package-excluded) | `55a38b4e` ALFRED page, `a7d3acb2` 811 vintage dates, `45ce41fe` EIA page | Fetched 2026-12-06 for publication clocks. No FRED payload is stored. |
+| `Downloads/Assignment.docx` (read only; copied to the scratchpad) | — | Expected output list and the six scoring categories |
+| `build/dashboard_data/` (private; as-used bundle) incl. `results/decision_replay.json` | `a175b2c9174d` (replay) | Every offline number; no re-export |
+| `build/facts/facts.json` / `facts.lock.json` | `19a2f818644a` / `fa51a208b356` | Replay facts (`decision.holdout.replay_*`, shock, hedge, thresholds) |
+| `docs/public_evidence_inventory.md` | before edit | Limits for what the public page may carry |
+
+## What changed
+
+**Offline Vite app (private; `dashboard/`).**
+- Three routes in the app bar: **Overview** `#dashboard`, **Detailed analysis** `#analysis`, **Run a simulation** `#replay`. One view shows at a time; every chapter stays mounted, so filters and charts keep their state.
+- Overview: the decision, the two headline numbers and one compact chart (USD/INR–Nifty 500 correlation with 95% intervals in the four fixed periods, from `committee.json#daily`), plus two visible entry-point links.
+- Detailed analysis: one rail, grouped Start / Key metrics / Five study answers / Decision / Data notes (the old jump bar and question bar are removed). An output map table links each assignment element (headline; latest and YTD; 60-session vs 10-year; betas; heatmap; annotated rolling; lead–lag; drill-down filters; commentary; data notes) to its section and states **Follows filters / date range / index** or **Fixed result**. The same label sits above every section heading. Filters now sit inside this view. Section order follows the assignment: metrics, betas, Q1–Q5, regimes, decision tests, commentary, data notes.
+- Run a simulation (`src/sections/replay.ts`): (1) eligibility (test period, alert rule fixed earlier, signal 12.27% vs 3.88% alert, chosen as the largest alert after the period ended, "retrospective example, not a live call", not same-date) and signal timing with availability tags (timing uncertain / decision point / after the decision) plus a source-availability panel; (2) keep / hedge / cut decision with the model probability (13.2%) and the ordinary-day loss frequency (14.5%, n = 636); (3) only after the decision, the recorded five-session outcome (Nifty 500 −2.5%, Nifty 50 −2.0%), the ordinary-day 90% range (−3.4% to +3.2%), the path chart, per-choice comparison and the study recommendation. Reset clears the choice and returns focus to the title. All numbers are registered facts; paths come from the export. The axis says the path starts at the signal-day NSE close and the text says the overnight move was not avoidable at the open.
+- `src/styles/views.css` (new). QA scripts `a11y.py`, `screens.py`, `torture.py` and `crn verify parity` now open the analysis route before using the rail; `screens.py` also captures the replay. `QA_SPEC.md` §2.3: after Reset the hash carries no filter state but keeps the route.
+
+**Public companion (`public-companion/`, aggregates only).** Hero has two entry points (Detailed analysis, Run a simulation); the headline block gains a compact interval chart of the same two published estimates; a new **Run a simulation** section is a dateless illustrative scenario whose reveal shows only the three published aggregate test results; a new **Evidence and access** block (`#access`) gives the shareable route and the private-offline instructions. No new numbers. Inventory updated.
+
+**Streamlit (`app.py`).** Unchanged; still optional behind `uv run streamlit run app.py`. Not run this pass.
 
 ## Outputs
 
-| Output | SHA-256 | Note |
-|---|---|---|
-| [`analysis_contracts/brent_increment_v1.yaml`](analysis_contracts/brent_increment_v1.yaml) | `5d072757e8a2e409dcc3dc84421bad2b022d9e5e1229acbf015ae8ff98d68277` | Committed `85d9a4c` (timestamp fix `7c70a01`) before any new outcome table; pinned in code |
-| `src/crn/analysis/brent_increment.py` | `039ff40b…f4a7ff` | Executable analysis. `python -m crn.analysis.brent_increment [out_dir]` |
-| `tests/unit/test_brent_increment.py` | `5d87f157…26ef180` | 15 unit checks |
-| `build/results/brent_increment/evidence.json` (ignored; private package) | `ca0bf71fcc6a12703ebfc4f2b5fcb702a1c2ac821b0518f25e445ff2ed861ef3` | Machine-readable record: coverage, cutoff, clocks, estimates, fallback, `chart_rows` |
-| [`analysis_contracts/recompute_brent_increment_v1.py`](analysis_contracts/recompute_brent_increment_v1.py) | `acb6b9e9…5499b8` | Independent recompute (stdlib plus pyarrow; no `crn`) |
-| [`analysis_contracts/brent_increment_chart.vl.json`](analysis_contracts/brent_increment_chart.vl.json) | `466a22d6…95e24960` | One Vega-Lite forest-plot spec reading `chart_rows` |
-| [`brent_increment_decision.md`](brent_increment_decision.md) | `75a91530…f46f53` | Decision, why it won, counterargument, clocks, sources |
-| `.gitignore` | edited | Appended `/build/results/brent_increment/` (aggregates of restricted series) |
-
-## Commands and receipts
-
-| Command (from the v2 root) | Receipt |
+| Output | SHA-256 (prefix) |
 |---|---|
-| `.venv/Scripts/python.exe -m pytest -q tests/unit/test_brent_increment.py` | 15 passed |
-| `.venv/Scripts/python.exe -m pytest tests/unit -q` | 276 passed, 0 failed, 0 skipped (96 s) |
-| `ruff check src tests app.py`; `ruff format --check` and `mypy` on the new module | Clean |
-| `python -m crn.analysis.brent_increment build/results/brent_increment`, then the same into a scratch folder | Both `ca0bf71f…61ef3`; byte-identical (seed 20261204, 5,000 reps) |
-| `python -I docs/analysis_contracts/recompute_brent_increment_v1.py` | MATCH: thresholds, all four cells' days and losses, both risk differences and the paired point |
-| Trace of 2016-11-15 (first dual-stress day) | EIA workbook row 6598 = 44.15; RBI archive row 34 = 67.7173; NSE TRI rows 35: Nifty 50 10,935.99, Nifty 500 9,997.98. All four raw files match the manifest; log returns match the panel exactly. |
-| Cutoff check | Common cutoff 2026-11-27 (USD/INR binding). Native latest: Brent 2026-12-01; Nifty 50 and 500 TRI 2026-12-03. Native NSE panel ends 2026-11-27; last eligible day 2026-11-19. |
-| Development thresholds recomputed | Equal to frozen D-060 to 1e-9 (Brent 3.8529, USD/INR 0.5059) |
-| Frozen-input hashes after the run | Workbook, CSV, both parquets, manifest, facts, seal, three ledgers, `methodology_frozen.md` and the v2 ZIP are unchanged |
+| `dashboard/dist/index.html` (ignored; private; 5.21 MB) — previous build replaced | `04cd515e09e4` |
+| `dashboard/src/sections/replay.ts` (new) / `src/styles/views.css` (new) | `26afc158e52b` / `9708a3b445e4` |
+| `src/components/app.ts` / `nav.ts` / `chapters.ts` | `6d1f6751b349` / `44d2a3a3cfd1` / `dcd256ab42d3` |
+| `src/story/committee.ts` / `story.ts`, `tests/app.test.ts` | `1142d099cba3` / `108c99c84ae2`, `60b7aa8b1353` |
+| `public-companion/index.html` / `study.js` / `style.css` (fonts and OFL files unchanged) | `3de3476000de` / `27e2486ec906` / `c42d8525df70` |
+| `dashboard/scripts/views.py` (new browser check); `domtext.py` (reveals all three routes before reading text) | `98fb42cea6e7`; `1b54a43920f6` |
+| `.gitignore` (adds `/build/qa/`, which now holds private screenshots and QA reports) | `2a2cf86663dd` |
+| `docs/public_evidence_inventory.md`, `docs/evaluator_dashboard_handoff.md`, `dashboard/QA_SPEC.md` | `3bd732f6a9e3`, `a36e3ce213d1`, `5feed3cab15a` |
+| Evidence: `build/qa/views_20261206/` (ignored; private screenshots of landing, analysis, replay before/after reveal, public landing/simulation/access at 1440 and 390; `report.json` `096d6996f9dd`; `receipts/` with every command output and the QA JSON reports) | — |
 
-## Implementation corrections after the first run (contract unchanged)
+## Commands and receipts (v2 root; all on the final build)
 
-1. The `neither` baseline had been chained like trigger days, which turned 2,281 contiguous days into 8 "episodes". It now uses the frozen 5-day baseline blocks [D-061]. This affected context rows only; the primary numbers are identical across runs.
-2. An uncontracted ±0.1 %/% "precise" band for the Brent beta was removed. The beta is now reported as an implied-move bound with the label "no demonstrated increment".
-3. JSON rounding switched to 12 significant digits, so the Wald p-value of 6.9e-14 is no longer written as 0.
+| Command | Receipt |
+|---|---|
+| `npm --prefix dashboard test` | 50 passed (48 before; two new: routes and labels, replay hide/reveal/reset) |
+| `npm --prefix dashboard run typecheck` | clean |
+| `npm --prefix dashboard run lint` | eslint clean; Prettier clean |
+| `npm --prefix dashboard run build` | validate, tsc, vite single file; budget HTML 5,212,639 / 8,000,000, data 4,599,093 / 6,000,000, JS 813,193 / 1,200,000 |
+| `python dashboard/scripts/views.py dashboard/dist/index.html http://127.0.0.1:5181 <out>` (Playwright Chromium; offline file with `set_offline` and every non-`file:` request aborted; public served by `python -m http.server 5181` from `public-companion/`, non-local requests aborted) | 0 failures at 1440 and 390 on the final build (four clean runs after a test-timing fix, see below) |
+| `python dashboard/scripts/a11y.py` | PASS, 0 serious or critical axe violations |
+| `python -m crn.cli verify parity` | 852 elements, 465 facts, 21/21 cases |
+| `python dashboard/scripts/domtext.py` | PASS, numcheck exit 0, 0 banned phrases, 0 FX gaps |
+| `python dashboard/scripts/torture.py` | PASS, 416/416 states, 20/20 recomputes |
+| `python dashboard/scripts/screens.py` | PASS, 65 files, 59 PDF pages |
+| `ruff check` / `ruff format --check` on edited Python | clean |
+| Public token scan | no ISO dates, episode ID, replay values or numeric runs in `public-companion/*`; "replay" appears only in prose |
 
-The first-run record (`125f5253…`) was superseded and not used.
+Verified at both widths: landing shows only the overview with two entry points; Tab + Enter reaches Detailed analysis and focuses its title; arrow key on the frequency radiogroup enters explore and Reset returns to signed-off; Check source opens with Enter and Escape returns focus; rail (desktop) and picker (phone) reach a section; one rail; replay outcome hidden and empty before a decision, keyboard Space/Enter reveal moves focus to the outcome, keyboard Reset clears and refocuses the title; direct links `#replay`, `#heatmap`, `#dictionary`, `#decision-shock`, `#dashboard` and a filtered `#p=…&v=…` open the right view; no horizontal overflow; no network requests or console errors. Public: two hero entries, keyboard simulation, reveal, source dialog focus return, reset, all five anchors, no external requests.
 
-## Evidence status and clocks
+**Public vs private, verified.** Public: rounded aggregates, a dateless illustrative scenario, no dates or episode values, no filters, served over HTTP. Private offline: full exhibits, filters, data notes and the dated retrospective replay of the 2026-03-12 alert from row-level-derived exports; runs from `file://` with networking disabled, no sign-in or keys.
 
-- **Exploratory throughout.** No data exist after the cutoff; 2016–23 built the protocol, and 2024–26 is seen (dual-stress days there: 5 days in 4 episodes, reported as a split, not as confirmation).
-- **Clocks:**
-  - The NSE outcome clock and the RBI/FBIL publication clock are proven.
-  - The EIA Brent observation minute is unverified. Publication is weekly (EIA release 2026-12-02, next 2026-12-09; ALFRED shows 571 mostly-Wednesday vintages since December 2015).
-  - Per-observation first release is not proven, because the ALFRED per-vintage CSV requests timed out. The daily next-open result is therefore a retrospective scenario.
-  - The weekly lower-bound entry delays by a median of 4 sessions (90th percentile 6, maximum 11).
+## Six-category audit (this pass)
+
+| Category | Status after this pass |
+|---|---|
+| Value of the insight (25) | Decision and compact chart lead the overview; the replay shows the decision against one recorded alert and points to the aggregate tests. |
+| Dataset compilation (20) | Unchanged; data notes now labelled and one click from the output map. |
+| Analytical (15) | Unchanged results; every exhibit states whether it follows filters or is fixed. |
+| Use of AI (15) | Unchanged (AI section and question box kept). `docs/ai_usage_note.md` still needs this pass added. |
+| Dashboard design (15) | Headline first, one rail, filters in the analysis view, expected output mapped, keyboard and phone verified. |
+| Communication (10) | Public page gains clear routes and an access block; brief and deck untouched. |
 
 ## Checks failed or skipped
 
-- **Failed:** none. The primary test failed its own coverage and precision rules; that is a finding, not a check failure.
-- **Skipped:**
-  - Integration tests, dashboard tests and `crn verify numcheck`: no dashboard, brief or deck change.
-  - The ALFRED per-vintage coverage download, which timed out twice; the fetch was stopped.
-  - Kilian and Park (2009), which remains secondary only [R-016].
+- **Failed, then fixed:** first `views.py` run failed public 390 Reset once; cause was the test pressing Enter before the dialog's queued `close` handler returned focus. The script now waits; three clean runs. First torture run failed `reset_ok` because Reset keeps `#analysis` in the hash; check and QA_SPEC updated to "no filter state". Initial path label said "since the open"; corrected after reading the runner (path starts at the signal-day close). First `domtext.py` run timed out (it waited for the overview heading while opening an analysis link) and, once fixed, failed the number gate on new labels ("10-year", uppercase "60-SESSION", bare step digits, the episode ID, "2%", publisher clock notes) and two FX labels. All were reworded or traced (`meta.json#sources`); no whitelist pattern was added.
+- **Known limit:** the replay chart keeps light-theme series colours if the theme is toggled after reveal; Reset and reveal again redraws it.
+- **Skipped:** Streamlit launch (no change); `offline.py` (Edge and timing) run; real-device mobile (Chromium emulation only); deployment of the public companion (not authorised; GitHub Pages still serves the previous version); ZIP repackaging; ledger entries.
 
-## Next pass needs
+## What the next pass needs
 
-1. An owner decision. Record this study as a new D-entry (D-153), with R-entries for the RBI OPEC study, Kilian (2009), the EIA release page and ALFRED vintages. Append only, by owner instruction. This pass left the ledgers untouched.
-2. The previous pass's open items are still open:
-   - Owner approval for leading with the 2026 vs 2024–25 comparison instead of D-112.
-   - The AI usage note does not cover the v2 AI Analyst.
-   - Repackage the ZIP with the 38 `build/results/` traces and this new evidence, and exclude this handoff.
-   - The D-054 row defect in `OWNERSHIP.md`.
-   - Confirming owner-review statuses before release.
-3. Presentation (only after item 1): one forest plot from the chart spec, with the decision text unchanged. Do not show the crisis-excluded estimate as a headline.
-4. If per-observation EIA availability becomes provable (ALFRED vintage coverage), re-run only the contract's weekly sensitivity. Do not change thresholds or direction.
+1. Owner review of the routes and replay wording; decide whether to commit this pass together with or apart from the Brent brief pass.
+2. If approved, republish `public-companion/` to `gh-pages` and repeat the inventory's release checks on the live site.
+3. Repackage the evaluator ZIP with the new `dashboard/dist/index.html` (and the brief/deck items from the previous pass); update the 10-minute talk's dashboard demo to Overview → Detailed analysis → Run a simulation.
+4. Add this pass to `docs/ai_usage_note.md`; run `offline.py` before release.
