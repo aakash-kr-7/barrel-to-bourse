@@ -74,7 +74,7 @@ const records = {
   indices: () => ({
     title: 'Compare the Nifty indices', dates: sample(periods.full), sources: core,
     method: 'Estimate both indices’ sensitivity to oil and the rupee on the same dates. Resample the two indices together to calculate a range for each difference.',
-    results: ['The estimated daily difference in oil sensitivity rounded to zero. The difference in rupee sensitivity was −0.02 percentage points of equity return for a 1% rise in USD/INR. Both 95% ranges include zero.', '2026 through 27 November. Nifty 500: ' + estimate(periods.current.estimates[0]) + '. Nifty 50: ' + estimate(periods.current.estimates[1]) + '.'],
+    results: ['For a 1% rise in Brent, the difference was −0.002 percentage points of equity return (95% range −0.007 to +0.002). For a 1% rise in USD/INR it was −0.017 (95% range −0.050 to +0.017).', '2026 through 27 November. Nifty 500: ' + estimate(periods.current.estimates[0]) + '. Nifty 50: ' + estimate(periods.current.estimates[1]) + '.'],
     limit: 'The two correlation ranges describe the individual indices. The separate sensitivity comparison tests the difference directly.',
   }),
   oil: () => ({

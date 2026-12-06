@@ -108,6 +108,9 @@ legend { margin-bottom: .6rem; font-weight: 700; }
 .frequency caption { text-align: left; font-weight: 700; padding-bottom: .55rem; }
 .frequency th, .frequency td { padding: .55rem .65rem; background: var(--paper); border-bottom: 2px solid var(--mist); }
 .frequency tbody th { font-weight: 400; }
+.index-exhibit { padding: clamp(.65rem, 2vw, 1.25rem); background: var(--soft); }
+.index-exhibit table { margin: 0 0 .75rem; }
+.index-exhibit p { margin-bottom: 0; }
 .volatility { padding: clamp(1rem, 3vw, 1.8rem); background: var(--paper); }
 .volatility .source { background: var(--soft); }
 .vol-bars { margin: 1.2rem 0; }
