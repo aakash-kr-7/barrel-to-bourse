@@ -67,6 +67,7 @@ exclude:
   - data/raw/brent/RBRTEd_*.xls
   - data/raw/nifty/**
   - data/raw/fx/fbil/**
+  - data/raw/fx/fred/**
   - data/raw/fx/rbi/**     # may contain third-party FBIL values
   - data/interim/local/**
   - data/final/local/**
@@ -79,10 +80,8 @@ exclude:
   # Keep the templates for rebuilding. The dashboard and deck cover these rendered copies.
   - docs/rendered/headline.md
   - docs/rendered/commentary.md
-  - docs/rendered/results_q1_q3.md
-  - docs/rendered/results_q4_q5_regimes.md
-  - docs/rendered/results_decision.md
   - docs/rendered/model_card_downside.md
+  - slides/out/checks.json
   - data/raw/.manifest.lock
   - data/raw/.fetch.lock
   # Private learning material: never leaves this machine.

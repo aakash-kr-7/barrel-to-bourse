@@ -5,12 +5,17 @@ from __future__ import annotations
 import fnmatch
 import hashlib
 import json
+import posixpath
+import re
 import shutil
 import tempfile
+from html import escape
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import yaml
+from markdown_it import MarkdownIt
 
 from crn import paths
 from crn.logging_utils import now_ist
@@ -20,8 +25,7 @@ COMPILED_MANIFEST = "data/final/manifest.sha256"
 RELEASE_FILES = {
     "brief/out/brief.pdf": "brief.pdf",
     "brief/out/brief.numbers.txt": "brief.numbers.txt",
-    "dashboard/index.html": "dashboard/source/index.html",
-    "dashboard/dist/index.html": "dashboard/index.html",
+    "dashboard/dist/index.html": "dashboard/dist/index.html",
     "slides/out/deck.pptx": "deck.pptx",
     "slides/out/deck.pdf": "deck.pdf",
     "slides/out/deck.numbers.txt": "deck.numbers.txt",
@@ -40,6 +44,7 @@ REQUIRED = (
     "build_control/holdout_seal.json",
     "build_control/fix_queue.md",
     "build/dashboard_data/meta.json",
+    "build/dashboard_data/committee.json",
     "build/facts/facts.json",
     "build/facts/facts.lock.json",
     "data/final/crude_rupee_nifty_dataset.xlsx",
@@ -47,6 +52,9 @@ REQUIRED = (
     "data/raw/manifest.csv",
     "docs/HUMAN_DOWNLOADS.md",
     "docs/rendered/ai_usage_note.md",
+    "docs/rendered/results_q1_q3.md",
+    "docs/rendered/results_q4_q5_regimes.md",
+    "docs/rendered/results_decision.md",
     "dashboard/package-lock.json",
     "notebooks/explore_results.ipynb",
 )
@@ -66,6 +74,57 @@ API_METADATA = {
     "authorization",
     "access_token",
 }
+READING_PAGES = {
+    "START_HERE.md",
+    "LICENSING.md",
+    "data/interim/validation_report.md",
+    "docs/HUMAN_DOWNLOADS.md",
+    "docs/committee_evidence.md",
+    "docs/data_dictionary.md",
+    "docs/data_sources.md",
+    "docs/p07_runbook.md",
+    "docs/source_timing.md",
+    "docs/rendered/ai_usage_note.md",
+    "docs/rendered/playbook.md",
+    "docs/rendered/results_decision.md",
+    "docs/rendered/results_q1_q3.md",
+    "docs/rendered/results_q4_q5_regimes.md",
+    "speaker_notes.md",
+}
+
+
+def reader_html(name: str, markdown: str) -> str:
+    """Make the guide and its evidence readable in a browser straight from disk."""
+    renderer = MarkdownIt("commonmark", {"html": True}).enable("table")
+    tokens = renderer.parse(markdown)
+    title = name
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open":
+            heading = tokens[index + 1].content
+            token.attrSet("id", re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-"))
+            if token.tag == "h1":
+                title = heading
+    for block in tokens:
+        for token in block.children or []:
+            if token.type != "link_open":
+                continue
+            link = urlsplit(str(token.attrGet("href") or ""))
+            if link.scheme or not link.path:
+                continue
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), link.path))
+            if target in READING_PAGES:
+                token.attrSet("href", urlunsplit(link._replace(path=link.path[:-3] + ".html")))
+    body = renderer.renderer.render(tokens, renderer.options, {})
+    return (
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{escape(title)}</title><style>"
+        "body{max-width:69rem;margin:2rem auto;padding:0 1rem;color:#16232f;"
+        "font:1rem/1.55 system-ui,sans-serif}a{color:#1b4f72}h1,h2{line-height:1.2}"
+        "td,th{padding:.45rem .65rem;border:1px solid #d3dfe7;text-align:left}"
+        "table{border-collapse:collapse}pre{overflow:auto;background:#eef4f7;padding:1rem}"
+        "</style><main>" + body + "</main></html>"
+    )
 
 
 def sanitized(value: object) -> object:
@@ -129,11 +188,16 @@ def build() -> tuple[Path, Path, int]:
         with ZipFile(temp_zip, "w", compression=ZIP_DEFLATED) as zip_file:
             for name, file in by_name.items():
                 arcname = RELEASE_FILES.get(name, name)
-                if name in ("README.md", "START_HERE.md"):
+                if arcname in READING_PAGES or name == "README.md":
                     text = file.read_text(encoding="utf-8")
-                    for original, shipped in RELEASE_FILES.items():
-                        text = text.replace(f"]({original})", f"]({shipped})")
+                    if name in ("README.md", "START_HERE.md"):
+                        for original, shipped in RELEASE_FILES.items():
+                            text = text.replace(f"]({original})", f"]({shipped})").replace(
+                                f"]({original}#", f"]({shipped}#"
+                            )
                     zip_file.writestr(arcname, text)
+                    if arcname in READING_PAGES:
+                        zip_file.writestr(arcname[:-3] + ".html", reader_html(arcname, text))
                 elif name.startswith("docs/ai/cache/") and file.suffix == ".json":
                     data = sanitized(json.loads(file.read_text(encoding="utf-8")))
                     zip_file.writestr(
@@ -158,8 +222,14 @@ def build() -> tuple[Path, Path, int]:
                 raise ValueError("The evaluator package failed its integrity or exclusion check")
             if not set(RELEASE_FILES.values()).issubset(entries):
                 raise ValueError("The evaluator package is missing release outputs")
-        tmp_brief = Path(temp) / brief.name
-        shutil.copyfile(root / "brief/out/brief.pdf", tmp_brief)
+        standalone = [
+            ("brief/out/brief.pdf", brief),
+            ("slides/out/deck.pptx", out / "deck.pptx"),
+            ("slides/out/deck.pdf", out / "deck.pdf"),
+        ]
+        for source, target in standalone:
+            shutil.copyfile(root / source, Path(temp) / target.name)
         temp_zip.replace(archive)
-        tmp_brief.replace(brief)
+        for _, target in standalone:
+            (Path(temp) / target.name).replace(target)
     return archive, brief, len(entries)
