@@ -15,7 +15,10 @@ zip_name_pattern: "crude_rupee_nifty_{date}.zip"
 include:
   - START_HERE.md
   - README.md
+  - README_V2.md
+  - V2_INVARIANTS.md
   - LICENSING.md
+  - app.py
   - reproduce_headline.py
   - pyproject.toml
   - uv.lock

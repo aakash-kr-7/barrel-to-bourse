@@ -186,6 +186,8 @@ Desktop.ini
 /brief/out/
 /slides/out/
 /submission/brief.pdf
+/submission/deck.pptx
+/submission/deck.pdf
 
 # Local ownership review derived from private decision records
 /OWNERSHIP.md

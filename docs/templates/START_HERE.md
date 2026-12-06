@@ -15,7 +15,9 @@
 For questions, use the [one-page Q&A sheet](slides/out/qa_cheat_sheet.pdf)
 or the [full question bank](docs/rendered/qa_bank.md). For an individual number,
 start at the [fact trace sheet](docs/rendered/explain_every_number.md) and follow
-its source table and the [raw-file manifest](data/raw/manifest.csv).
+its source table and the [raw-file manifest](data/raw/manifest.csv). For the
+optional live Streamlit workbench and AI Analyst, run `uv run streamlit run app.py`
+and see the interactive workbench readme at the package root.
 
 ## Verify in one minute
 
