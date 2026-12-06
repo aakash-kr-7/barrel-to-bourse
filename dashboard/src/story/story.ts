@@ -114,12 +114,10 @@ function decisions(data: DataBundle, facts: Facts) {
 
 export interface Story {
   node: HTMLElement;
-  activate(): void;
-  deactivate(): void;
   sync(context: Context): void;
 }
 
-export function story(context: Context, toDetailed: (id: string) => void): Story {
+export function story(context: Context): Story {
   const { data, facts } = context;
   const meta = data["meta.json"];
   const header = el(
@@ -134,11 +132,6 @@ export function story(context: Context, toDetailed: (id: string) => void): Story
   const detail = (id: string, label: string) => {
     const link = el("a", "pv-evidence", label + " →");
     link.href = "#" + id;
-    link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      toDetailed(id);
-    });
     return link;
   };
   const exhibit = (render: () => HTMLElement | null) => {
@@ -158,6 +151,8 @@ export function story(context: Context, toDetailed: (id: string) => void): Story
   const refreshMatrix = () => {
     if (matrixDrawer.open) matrix.replaceChildren(exhibit(() => frequencyTile(context)) ?? el("div"));
   };
+  matrixDrawer.open = true;
+  refreshMatrix();
   matrixDrawer.addEventListener("toggle", refreshMatrix);
   const evidence = el(
     "div",
@@ -259,8 +254,7 @@ export function story(context: Context, toDetailed: (id: string) => void): Story
     el("label", "pv-picker", "Jump to", picker),
     el("div", "pv-layout", rail, el("article", "pv-article", ...chapters)),
   );
-  node.setAttribute("role", "main");
-  node.hidden = true;
+  node.id = "dashboard";
   const current =
     typeof IntersectionObserver === "undefined"
       ? null
@@ -278,22 +272,12 @@ export function story(context: Context, toDetailed: (id: string) => void): Story
           },
           { rootMargin: "-35% 0px -48% 0px" },
         );
-  let overviewScroll = 0;
+  chapters.forEach((chapter) => current?.observe(chapter));
   return {
     node,
     sync(next) {
       context = next;
       refreshMatrix();
-    },
-    activate() {
-      node.hidden = false;
-      chapters.forEach((chapter) => current?.observe(chapter));
-      if (scrollY !== overviewScroll) scrollTo({ top: overviewScroll });
-    },
-    deactivate() {
-      if (!node.hidden) overviewScroll = scrollY;
-      node.hidden = true;
-      current?.disconnect();
     },
   };
 }

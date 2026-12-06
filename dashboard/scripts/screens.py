@@ -46,7 +46,7 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 requests,
                 errors,
             ):
-                page.get_by_role("button", name="Dashboard", exact=True).click()
+                page.locator('.report-jumps a[href="#dashboard"]').click()
                 page.evaluate("document.fonts.ready")
                 for name, full_page in (("overview", False), ("overview_full", True)):
                     overview = figures / f"{width}_{name}.png"
@@ -54,7 +54,6 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                     files.append(overview)
                 if page.evaluate("document.documentElement.scrollWidth") > width:
                     issues.append(f"Overview overflow at {width}px")
-                page.get_by_role("button", name="Detailed analysis", exact=True).click()
                 page.evaluate("window.__crn.prepare(true)")
                 page.evaluate("document.fonts.ready")
                 if page.locator("[data-event-pin]").count() != expected_events:
@@ -76,8 +75,8 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                         page.locator(f'.rail__link[data-target="{section}"]').click()
                     else:
                         page.locator(".rail__picker select").select_option(section)
-                    if page.locator("main > .section-slot:visible").count() != 1:
-                        issues.append(f"More than one chapter is open in {section} at {width}px")
+                    if not page.locator(f"section#{section}").is_visible():
+                        issues.append(f"Missing {section} at {width}px")
                     if page.evaluate("document.documentElement.scrollWidth") > width:
                         issues.append(f"Horizontal overflow in {section} at {width}px")
                     page.evaluate("window.__crn.prepare(true)")

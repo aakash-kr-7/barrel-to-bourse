@@ -51,23 +51,14 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.get_by_role("button", name="Dark mode").click()
         scan("dark_dashboard_overview")
         page.get_by_role("button", name="Dark mode").click()
-        page.get_by_role("button", name="Detailed analysis", exact=True).click()
-        chapters = page.locator(".rail__link").evaluate_all(
-            "links => links.map(n => n.dataset.target)"
-        )
-        for chapter in chapters:
-            navigate(chapter)
-            scan(f"signed_off_{chapter}")
-
         navigate("headline")
         page.locator("#headline a[href='#decision-shock']:visible").first.click()
-        if (
-            not page.locator("#decision-shock").is_visible()
-            or page.locator("#headline").is_visible()
+        if not page.locator("#decision-shock").is_visible() or not page.url.endswith(
+            "#decision-shock"
         ):
-            issues.append("A finding link did not open its decision test")
+            issues.append("A finding link did not reach its decision test")
         page.go_back()
-        if not page.locator("#headline").is_visible():
+        if not page.url.endswith("#headline"):
             issues.append("Browser Back did not restore the finding")
         navigate("audit")
         page.locator("#audit a[href='#dictionary']:visible").first.click()
@@ -134,9 +125,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         )
         page.wait_for_function("""[...document.querySelectorAll('.chart details')]
           .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
-        for chapter in chapters:
-            navigate(chapter)
-            scan(f"tables_expanded_{chapter}")
+        scan("tables_expanded")
         navigate("heatmap")
         checks = page.evaluate("""() => {
           const charts = [...document.querySelectorAll('.chart:has(.plot)')];

@@ -228,6 +228,8 @@ def chart(figure: go.Figure, key: str, *, height: int = 360, alt: str) -> None:
 
 STYLE = """
 <style>
+.ic-jump { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .5rem 0 1rem; }
+.ic-jump a { font-size: .875rem; }
 .stApp { --ic-ink:#142540; --ic-teal:#147a73; }
 .stAppDeployButton, [data-testid="stAppDeployButton"] { display:none; }
 [data-testid="stMainBlockContainer"] { max-width: 1320px; padding-top: 2.2rem; }

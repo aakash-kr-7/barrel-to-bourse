@@ -9,6 +9,10 @@
 *.yml  text eol=lf
 *.toml text eol=lf
 *.lock text eol=lf
+dashboard/*.html text eol=lf
+dashboard/*.js text eol=lf
+dashboard/**/*.mjs text eol=lf
+dashboard/**/*.css text eol=lf
 
 # Binary reference and raw formats: never touch line endings.
 *.pdf  binary

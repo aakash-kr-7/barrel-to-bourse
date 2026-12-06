@@ -16,7 +16,7 @@ import streamlit as st
 from crn import paths
 from crn.ingest.fetch_public import fetch_public
 from crn.interactive.data_access import study_config
-from crn.interactive.tools import preview_monitoring
+from crn.interactive.tools import HOLDOUT, preview_monitoring
 from crn.interactive.ui.common import (
     FREQUENCIES,
     Filters,
@@ -190,7 +190,95 @@ def _simulator() -> None:
     )
 
 
+def _spread(filters: Filters) -> None:
+    st.subheader("Nifty 500 vs Nifty 50 return spread")
+    basis = filters.index.rsplit("_", 1)[-1]
+    broad, large = f"r_n500_{basis}", f"r_n50_{basis}"
+    result = call("get_data", **filters.returns, columns=[broad, large])
+    pairs = [
+        (row["date"], row[broad] - row[large])
+        for row in result["data"]
+        if row[broad] is not None and row[large] is not None
+    ]
+    st.caption(
+        f"{FREQUENCIES[filters.freq]} · {basis.upper()} · "
+        "Nifty 500 minus Nifty 50 on common observations, using log returns × 100."
+    )
+    for warning in result["warnings"]:
+        st.caption(warning)
+    if not pairs:
+        st.info("No paired returns for this selection.")
+        return
+    dates, spread = zip(*pairs, strict=True)
+    st.metric(
+        "Average return spread",
+        f"{number(sum(spread) / len(spread), signed=True)} pp",
+        f"{len(spread):,} paired observations",
+        delta_color="off",
+    )
+    figure = go.Figure(
+        go.Bar(
+            x=dates,
+            y=spread,
+            marker_color="#147a73",
+            hovertemplate="%{x}<br>%{y:+.2f} percentage points<extra></extra>",
+        )
+    )
+    figure.update_yaxes(title="Return spread, percentage points")
+    chart(
+        figure,
+        "nifty_return_spread",
+        height=260,
+        alt="Nifty 500 minus Nifty 50 log returns for the selected periods.",
+    )
+
+
+def _audited_decisions() -> None:
+    st.caption("Published out-of-sample tests on the fixed holdout.")
+    shock, model = st.columns(2)
+    with shock, st.container(border=True):
+        st.subheader("Shock study")
+        path = HOLDOUT / "shock_study.json"
+        if path.is_file():
+            result = json.loads(path.read_text(encoding="utf-8"))
+            gate = result["gate"]
+            values = gate["values"]
+            risk = {"ci_lo": values["rd_ci_lo"], "ci_hi": values["rd_ci_hi"]}
+            st.metric(
+                "Next-week loss-risk difference", f"{number(values['rd_pp'], signed=True)} pp"
+            )
+            st.caption(
+                f"95% likely range {interval(risk)} pp · {values['n_episodes']} trigger episodes · "
+                f"{result['eval_start']} to {result['eval_end']}"
+            )
+            st.write(gate["language"])
+        else:
+            st.info("The published shock study is unavailable locally.")
+    with model, st.container(border=True):
+        st.subheader("Downside model")
+        path = HOLDOUT / "downside_model.json"
+        if path.is_file():
+            results = json.loads(path.read_text(encoding="utf-8"))
+            st.caption(
+                "Nifty total returns · incremental Brier skill over equity volatility alone."
+            )
+            for index, result in results.items():
+                evaluation = result["evaluations"]["holdout"]
+                estimate = evaluation["estimates"]["bss_vs_vol"]
+                verdict = evaluation["verdict"].replace("_", " ").capitalize()
+                st.write(f"**{name(index + '_tri')}** · {verdict}")
+                st.caption(
+                    f"Brier skill {number(estimate['point'] * 100, signed=True)}% · "
+                    f"95% likely range {interval(estimate, scale=100, suffix='%')} · "
+                    f"n = {estimate['n']:,}"
+                )
+        else:
+            st.info("The published downside model is unavailable locally.")
+
+
 def hedge_view(filters: Filters) -> None:
+    _spread(filters)
+    _audited_decisions()
     with st.spinner("Loading hedge evidence…"):
         _comparison(filters)
     _simulator()
@@ -248,7 +336,7 @@ def _refresh() -> None:
     )
 
 
-def data_view(filters: Filters) -> None:
+def _aligned_data(filters: Filters) -> None:
     st.subheader("Aligned market data")
     st.caption(
         f"{FREQUENCIES[filters.freq]} · raw levels, log returns × 100 and source file/row "
@@ -286,6 +374,14 @@ def data_view(filters: Filters) -> None:
         )
     else:
         st.info(result["summary"])
+
+
+def data_view(filters: Filters) -> None:
+    st.caption("Inspect aligned observations, verify source files, or refresh public inputs.")
+    aligned = st.expander("Aligned market data and download", key="aligned_data", on_change="rerun")
+    if aligned.open:
+        with aligned:
+            _aligned_data(filters)
     with st.expander("Source files and SHA-256 fingerprints"):
         compiled = [paths.FINAL_DIR / f"dataset_daily.{ext}" for ext in ("parquet", "csv")]
         files = [path for path in compiled if path.is_file()]
@@ -297,4 +393,5 @@ def data_view(filters: Filters) -> None:
             lock = json.loads(paths.FACTS_LOCK_JSON.read_text(encoding="utf-8"))
             st.code(f"Facts SHA-256  {lock['sha256']}", language=None, wrap_lines=True)
         st.caption("The dataset excludes positioning, intraday volume, and foreign flows / FPI.")
-    _refresh()
+    with st.expander("Public refresh and manual NSE inspection"):
+        _refresh()

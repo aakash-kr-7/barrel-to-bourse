@@ -13,6 +13,10 @@ function fixture(): DataBundle {
   ) as unknown as DataBundle;
 }
 
+function host() {
+  return document.body.appendChild(document.createElement("div"));
+}
+
 afterEach(() => {
   disposeCharts(document.body);
   document.body.replaceChildren();
@@ -23,7 +27,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("opens one chapter at a time and gives the dictionary its own view", () => {
+test("keeps the overview and every chapter mounted while navigating", () => {
   vi.stubGlobal(
     "IntersectionObserver",
     class {
@@ -31,21 +35,41 @@ test("opens one chapter at a time and gives the dictionary its own view", () => 
       disconnect() {}
     },
   );
-  mountApp(document.body, fixture()).prepare();
+  mountApp(host(), fixture()).prepare();
   const visible = () =>
     [...document.querySelectorAll(".section-slot:not([hidden])")].map(
       (node) => (node as HTMLElement).dataset.slot,
     );
-  expect(visible()).toEqual(["headline"]);
+  const sections = visible();
+  expect(sections).toEqual([
+    "headline",
+    "decisions",
+    "commentary",
+    "metrics",
+    "heatmap",
+    "rolling",
+    "leadlag",
+    "spread",
+    "rupees",
+    "regimes",
+    "compile",
+    "ai",
+    "audit",
+    "dictionary",
+  ]);
+  expect(document.querySelector("main > #dashboard")).not.toBeNull();
+  expect(document.querySelectorAll("main")).toHaveLength(1);
+  const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
+  expect(ids).toEqual([...new Set(ids)]);
   document.querySelector<HTMLAnchorElement>('.rail a[href="#audit"]')!.click();
   document.querySelector<HTMLAnchorElement>('#audit a[href="#dictionary"]')!.click();
-  expect(visible()).toEqual(["dictionary"]);
+  expect(visible()).toEqual(sections);
   expect(location.hash).toBe("#dictionary");
   expect(document.activeElement?.id).toBe("dictionary-title");
   expect(document.querySelector("#dictionary-query")).not.toBeNull();
   document.querySelector<HTMLButtonElement>(".theme-toggle")!.click();
   expect(document.documentElement.dataset.theme).toBe("dark");
-  expect(visible()).toEqual(["dictionary"]);
+  expect(visible()).toEqual(sections);
 });
 
 test("only date and frequency changes enter explore", () => {
@@ -64,8 +88,7 @@ test("mode and hash reset while the headline and commentary remain frozen", asyn
       disconnect() {}
     },
   );
-  const host = document.body.appendChild(document.createElement("div"));
-  const fn = mountApp(host, fixture(), "#headline");
+  const fn = mountApp(host(), fixture(), "#headline");
   fn.prepare();
   const headline = fn.headlineText();
   const commentary = document.querySelector("#commentary");
@@ -133,7 +156,7 @@ test("shows all decision placeholders when the holdout exports are pending", () 
   for (const name of ["shock", "hedge", "model", "replay"] as const)
     bundle[`results/decision_${name}.json`].status = "pending";
   bundle["narrative.json"].headline.action = "PENDING";
-  const fn = mountApp(document.body, bundle);
+  const fn = mountApp(host(), bundle);
   fn.prepare();
   expect(fn.headlineText()).toContain("Headline pending");
   expect(document.querySelector("#headline .interval-glyph")).toBeNull();
@@ -187,7 +210,7 @@ test("chart wrapper disposes the SVG and both observers", () => {
   expect(intersection).toHaveBeenCalled();
 });
 
-test("story view switches on and off and shows only registered fact text", async () => {
+test("overview and detail share filter changes and retain registered findings", async () => {
   vi.stubGlobal(
     "IntersectionObserver",
     class {
@@ -197,15 +220,11 @@ test("story view switches on and off and shows only registered fact text", async
   );
   vi.stubGlobal("scrollTo", () => {});
   const data = fixture();
-  const app = mountApp(document.body, data);
-  const [present, detailed] = [...document.querySelectorAll<HTMLButtonElement>(".view-switch button")];
-  expect(present!.textContent).toBe("Dashboard");
-  expect(present!.getAttribute("aria-pressed")).toBe("true");
-  present!.click();
+  const app = mountApp(host(), data);
   const view = document.querySelector<HTMLElement>(".pv")!;
-  expect(view.hidden).toBe(false);
-  expect(document.documentElement.dataset.view).toBe("story");
-  expect(location.hash).toBe("#dashboard");
+  const matrix = () => view.querySelector(".pv-heat")!;
+  const initialMatrix = matrix();
+  const initialDetail = document.querySelector("#heatmap");
   const question = document.querySelector<HTMLInputElement>("#reviewer-question")!;
   question.value = "Which AI mistakes were caught?";
   question.form!.requestSubmit();
@@ -233,8 +252,15 @@ test("story view switches on and off and shows only registered fact text", async
   monthly.click();
   expect(app.mode()).toBe("explore");
   expect(location.hash).toContain("&v=dashboard");
-  detailed!.click();
-  expect(view.hidden).toBe(true);
-  expect(document.documentElement.dataset.view).toBe("detailed");
+  expect(matrix()).not.toBe(initialMatrix);
+  expect(view.querySelector(".pv-heat-scroll")?.parentElement?.textContent).toContain(EXPLORE_LABEL);
+  expect(document.querySelector("#heatmap")).not.toBe(initialDetail);
+  await app.setFilters({ crude: "inr", index: "n50" });
+  expect(matrix().textContent).toContain("Oil INR");
+  expect(matrix().textContent).not.toContain("Nifty 500");
+  document.querySelector<HTMLAnchorElement>('.report-jumps a[href*="analysis"]')!.click();
+  expect(location.hash).toContain("&v=analysis");
+  expect(document.activeElement?.id).toBe("analysis");
+  expect(view.hidden).toBe(false);
   expect(monthly.getAttribute("aria-checked")).toBe("true");
 });

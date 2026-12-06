@@ -313,7 +313,11 @@ export function renderDecisions(context: Context): HTMLElement {
   if (hedge.status === "pending") pending(overview, "Hedge test", hedge._meta.notes);
   else {
     overview.append(testHead(hedgeVerdict!, "two"));
-    const panel = el("div", "span-all", el("h3", "", "Hedge comparison on 2024–26 data we had not looked at"));
+    const panel = el(
+      "div",
+      "span-all",
+      el("h3", "", "Hedge comparison on 2024–26 data we had not looked at"),
+    );
     panel.append(
       el(
         "div",

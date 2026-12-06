@@ -1,21 +1,35 @@
 # Investment Committee Workbench
 
-The `v2-interactive` branch adds a Streamlit workbench and a live AI Analyst to the
-crude, rupee, and Nifty study. `main` remains the offline submission baseline.
+## Zero-setup offline dashboard
 
-## Run locally
+Open [dashboard/dist/index.html](dashboard/dist/index.html) in a browser. The single
+self-contained file opens with the Executive Dashboard and continues into Detailed
+Analysis and Audit & Data. Use the jump links or scroll through the report. Date,
+frequency, crude unit and index filters update the exploratory exhibits throughout
+the report. The signed-off findings remain tied to their published samples.
 
-From a `v2-interactive` checkout with `uv` installed:
+The private distribution includes the ready-to-open HTML. A source checkout can build
+the same deliverable with the private compiled bundle in `build/dashboard_data/` and
+`npm ci && npm run build` from `dashboard/`.
+
+## Optional Live Workbench & AI Analyst
+
+From the repository root, with `uv` installed:
 
 ```shell
-uv sync
 uv run streamlit run app.py
 ```
 
-The workbench reads the licensed aligned panel locally from
-`data/final/dataset_daily.parquet` or `data/final/dataset_daily.csv`. Use the private
-compiled dataset or rebuild it using the existing pipeline. The Data & provenance tab
-explains public refresh and how to supply manually downloaded NSE files.
+The default **Combined Dashboard & Detailed Analysis** view uses one sidebar for live
+date, frequency, index and factor selection. The report runs from the committee answer
+through rolling evidence, timing, hedge and decision tests, and data provenance. Expand
+**Public refresh and manual NSE inspection** to check for public data updates or inspect
+a manually downloaded NSE file. The **AI Analyst** tab supports local Guided questions
+and tool-calling chat with a configured provider.
+
+The workbench reads the licensed aligned panel from `data/final/dataset_daily.parquet`
+or `data/final/dataset_daily.csv`. Use the private compiled dataset or rebuild it using
+the existing pipeline.
 
 ## Ask the AI Analyst
 
@@ -53,7 +67,10 @@ monthly periods limit precision, especially in smaller or incomplete samples.
 
 ## Verification
 
-`uv run pytest` — 289 passed, 10 skipped, 1 xfailed.
+`uv run pytest` local result with compiled data and Chromium available: 290 passed, 9 skipped, 1 xfailed.
+`uv run ruff check src tests app.py` and `uv run mypy src` check lint and types.
+Provider protocol tests use mocked service responses. The smoke check exercises Guided
+mode against the local compiled panel.
 
-`uv run ruff check src tests app.py` and `uv run mypy src` pass. Provider protocol tests
-use mocked service responses. The no-key smoke check runs against the real compiled panel.
+From `dashboard/`, run `npm run validate:data`, `npm test`, `npm run typecheck`,
+`npm run lint` and `npm run build` to verify the offline report.

@@ -53,17 +53,52 @@ with reset_button:
     st.button("Reset to default", on_click=reset, args=(first, last), width="stretch")
 st.html(f'<p class="ic-fx">{escape(FX_NOTE)}</p>')
 
-views = {
-    "Committee answer": committee.render,
-    "Rolling, regimes & events": evidence.rolling_view,
-    "Lead–lag & timing": evidence.timing_view,
-    "Hedge & decision": operations.hedge_view,
-    "Data & provenance": operations.data_view,
-    "AI Analyst": chat.render,
-}
-for label, tab in zip(
-    views, st.tabs(tuple(views), key="workbench_tab", on_change="rerun"), strict=True
-):
-    if tab.open:
-        with tab:
-            views[label](filters)
+report, analyst = st.tabs(
+    ["Combined Dashboard & Detailed Analysis", "AI Analyst"],
+    key="workbench_tab",
+    on_change="rerun",
+)
+if report.open:
+    sections = (
+        (
+            "committee-answer",
+            "Committee answer & key metrics",
+            "Committee answer",
+            committee.render,
+        ),
+        (
+            "rolling-evidence",
+            "Rolling stability, regimes & verified events",
+            "Rolling & regimes",
+            evidence.rolling_view,
+        ),
+        (
+            "timing-models",
+            "Lead–lag, three clocks & factor models",
+            "Timing & models",
+            evidence.timing_view,
+        ),
+        (
+            "hedge-decisions",
+            "Hedge, shock study & decisions",
+            "Hedge & decisions",
+            operations.hedge_view,
+        ),
+        (
+            "data-provenance",
+            "Data, provenance & refresh",
+            "Data & provenance",
+            operations.data_view,
+        ),
+    )
+    with report:
+        links = " ".join(
+            f'<a href="#{anchor}">{escape(label)}</a>' for anchor, _, label, _ in sections
+        )
+        st.html(f'<nav class="ic-jump" aria-label="Jump to workbench section">{links}</nav>')
+        for anchor, title, _, render in sections:
+            st.header(title, anchor=anchor, divider="gray")
+            render(filters)
+if analyst.open:
+    with analyst:
+        chat.render(filters)

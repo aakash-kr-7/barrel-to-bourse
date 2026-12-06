@@ -12,6 +12,14 @@ from crn import paths
 from crn.interactive.ui import operations
 
 APP = str(paths.ROOT / "app.py")
+REPORT = "Combined Dashboard & Detailed Analysis"
+HEADINGS = [
+    "Committee answer & key metrics",
+    "Rolling stability, regimes & verified events",
+    "Lead–lag, three clocks & factor models",
+    "Hedge, shock study & decisions",
+    "Data, provenance & refresh",
+]
 
 
 @pytest.fixture
@@ -32,6 +40,14 @@ def _tab(app: AppTest, label: str) -> None:
     assert next(tab for tab in app.get("tab") if tab.label == label).children
 
 
+def _assert_report(app: AppTest) -> None:
+    assert not app.exception
+    assert [header.value for header in app.main.header] == HEADINGS
+    assert _html(app, 'href="#data-provenance"')
+    chart_ids = [element.proto.id for element in app.get("plotly_chart")]
+    assert chart_ids and len(chart_ids) == len(set(chart_ids))
+
+
 def test_landing_updates_with_frequency_dates_and_reset(workbench: AppTest) -> None:
     app = workbench
     assert not app.exception
@@ -39,11 +55,15 @@ def test_landing_updates_with_frequency_dates_and_reset(workbench: AppTest) -> N
     assert _html(app, "USD/INR is INR per 1 USD")
     assert _html(app, "Mixed")
     assert any(metric.label == "Brent USD sensitivity" for metric in app.metric)
-    assert len(app.get("plotly_chart")) == 1
-    assert not _html(app, "SHA-256")
-
+    _assert_report(app)
+    assert len(app.get("plotly_chart")) >= 7
+    assert [tab.label for tab in app.get("tab")] == [REPORT, "AI Analyst"]
+    for title in ("Nifty 500 vs Nifty 50 return spread", "Shock study", "Downside model"):
+        assert any(heading.value == title for heading in app.subheader)
+    assert not app.multiselect
     app.selectbox(key="frequency").select("monthly").run()
     assert not app.exception
+    _assert_report(app)
     assert _html(app, "Monthly") and _html(app, "95% likely range")
     app.selectbox(key="date_preset").select("Post-2023 (2024–2026)").run()
     assert _html(app, "Out-of-sample")
@@ -56,14 +76,13 @@ def test_landing_updates_with_frequency_dates_and_reset(workbench: AppTest) -> N
     assert app.selectbox(key="date_preset").value == "Custom"
     assert _html(app, "31 Dec 2025")
     assert not any(item.proto.body == prior_answer for item in app.get("html"))
-
     app.selectbox(key="equity").select("n50_pri")
     app.selectbox(key="crude").select("Side-by-side")
     app.checkbox(key="control").check().run()
     assert not app.exception
+    _assert_report(app)
     assert _html(app, "Nifty 50 PRI") and _html(app, "Broad USD")
     assert any(metric.label == "Brent INR sensitivity" for metric in app.metric)
-
     next(button for button in app.button if button.label == "Reset to default").click().run()
     assert not app.exception
     assert app.selectbox(key="frequency").value == "daily"
@@ -71,24 +90,25 @@ def test_landing_updates_with_frequency_dates_and_reset(workbench: AppTest) -> N
     assert not app.checkbox(key="control").value
 
 
-def test_tabs_render_and_scenario_changes(workbench: AppTest) -> None:
+def test_combined_scenario_and_guided_starters(workbench: AppTest) -> None:
     app = workbench
     app.date_input(key="date_range").set_value((date(2024, 1, 1), date(2024, 10, 31)))
     app.slider(key="window").set_value(40).run()
-
-    for title, charts in (
-        ("Rolling, regimes & events", 3),
-        ("Lead–lag & timing", 2),
-        ("Hedge & decision", 1),
-        ("Data & provenance", 0),
-        ("AI Analyst", 0),
-    ):
-        _tab(app, title)
-        assert len(app.get("plotly_chart")) >= charts
-    _tab(app, "Hedge & decision")
+    _assert_report(app)
+    assert len(app.get("plotly_chart")) >= 7
     app.number_input(key="scenario_fx").set_value(4.0).run()
-    assert not app.exception
+    _assert_report(app)
     assert any("Alert triggered" in item.value for item in app.markdown)
+    _tab(app, "AI Analyst")
+    assert not app.main.header
+    app.selectbox(key="analyst_provider").select("guided").run()
+    for starter in range(4):
+        app.button(key=f"analyst_starter_{starter}").click().run()
+        assert not app.exception
+        assert len(app.chat_message) == 2 * (starter + 1)
+        assert any("Audit trace" in expander.label for expander in app.expander)
+    _tab(app, REPORT)
+    _assert_report(app)
 
 
 def test_refresh_is_explicit_and_shows_publisher_fingerprint(
@@ -104,9 +124,13 @@ def test_refresh_is_explicit_and_shows_publisher_fingerprint(
 
     monkeypatch.setattr(operations, "fetch_public", fake_fetch)
     app = workbench
-    _tab(app, "Data & provenance")
+    _assert_report(app)
     assert not calls
     assert app.get("file_uploader")
+    app.session_state["aligned_data"] = True
+    app.run()
+    assert not app.exception
+    assert app.multiselect
     app.button(key="fetch_public").click().run()
     assert not app.exception
     assert calls == [False]

@@ -13,7 +13,7 @@ import { renderRegimes } from "../sections/regimes";
 import { renderRolling } from "../sections/rolling";
 import { renderRupees } from "../sections/rupees";
 import { renderSpread } from "../sections/spread";
-import { story as buildStory, type Story } from "../story/story";
+import { story as buildStory } from "../story/story";
 import { verdicts } from "../sections/verdicts";
 import { presetFor, readHash, writeHash, type PresetId } from "../state/hash";
 import { defaultFilters, isExplore, type Filters } from "../state/mode";
@@ -47,29 +47,33 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     meta = data["meta.json"],
     facts = new Facts(data["facts.json"]);
   const defaults = defaultFilters(meta.analysis_start, meta.analytical_cutoff);
-  const destinations = new Map<string, number>(sections.map(({ id }, index) => [id, index]));
-  const decisionIndex = sections.findIndex(({ id }) => id === "decisions");
-  for (const { anchor } of verdicts(data)) destinations.set(anchor, decisionIndex);
+  const destinations = new Set([
+    "dashboard",
+    "analysis",
+    ...sections.map(({ id }) => id),
+    ...verdicts(data).map(({ anchor }) => anchor),
+  ]);
+  const sectionFor = (id: string) =>
+    sections.find((entry) => entry.id === id || (entry.id === "decisions" && id.startsWith("decision-")));
   function viewId(raw: string) {
-    return raw.startsWith("p=") ? (new URLSearchParams(raw).get("v") ?? "headline") : raw;
+    const id = raw.startsWith("p=") ? new URLSearchParams(raw).get("v") : raw;
+    return id === "story" ? "dashboard" : (id ?? "dashboard");
   }
   function route(hash: string) {
     const raw = hash.slice(1);
     const id = viewId(raw);
     return {
-      id: destinations.has(id) ? id : "headline",
-      ...readHash(destinations.has(raw) || ["story", "dashboard"].includes(raw) ? "" : hash, defaults),
+      id: destinations.has(id) ? id : "dashboard",
+      ...readHash(raw.startsWith("p=") ? hash : "", defaults),
     };
   }
   const initial = route(initialHash);
-  const isOverviewHash = (hash: string) => ["story", "dashboard"].includes(viewId(hash.slice(1)));
   let filters = initial.filters,
     preset = initial.preset;
   let explore = isExplore(filters, defaults);
   let selection = createSelection(data, filters);
   let printState: { filters: Filters; preset: PresetId } | undefined;
-  let active = 0;
-  let activeId = "headline";
+  let activeId = initial.id;
   let printing = false;
   let dark = false;
   // Local-file storage can be disabled by the browser.
@@ -81,11 +85,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   const context = (): Context => ({ data, facts, filters, explore, selection });
   document.querySelector(".skip-link")?.addEventListener("click", (event) => {
     event.preventDefault();
-    const opening = storyOn && storyView?.node.querySelector<HTMLElement>("h1");
-    if (opening) {
-      opening.tabIndex = -1;
-      opening.focus();
-    } else focusView(sections[active]!.id);
+    focusView("dashboard");
   });
   renderBanners(root, meta);
   const bar = shell(
@@ -104,73 +104,50 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   main.id = "main";
   main.tabIndex = -1;
   const nav = chapterNav(navigate);
-  const layout = el("div", "layout", nav.node, main);
-  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
-  root.append(bar.node, bar.evidenceBar, notice, layout);
-  const nodes = sections.map((entry) => {
+  const storyView = buildStory(context());
+  const jumps = el("nav", "report-jumps");
+  jumps.setAttribute("aria-label", "Jump to report area");
+  for (const [id, label] of [
+    ["dashboard", "Overview"],
+    ["analysis", "Detailed Analysis"],
+    ["audit", "Audit & Data"],
+  ] as const) {
+    const link = el("a", "", label);
+    link.href = "#" + id;
+    jumps.append(link);
+  }
+  const analysisTitle = el("h2", "report-analysis-title", "Detailed Analysis");
+  analysisTitle.id = "analysis";
+  const callout = el(
+    "aside",
+    "report-callout",
+    el("strong", "", "Offline report"),
+    el(
+      "p",
+      "",
+      "Open this file directly in your browser. For live filters and AI Analyst, run ",
+      el("code", "", "uv run streamlit run app.py"),
+      " locally.",
+    ),
+  );
+  const nodes = sections.map(({ id }) => {
     const slot = el("div", "section-slot");
-    slot.dataset.slot = entry.id;
-    slot.hidden = true;
+    slot.dataset.slot = id;
     return slot;
   });
-  main.append(...nodes);
-
-  // Build the committee overview on first use. Both views use the same filter state.
-  let storyView: Story | undefined;
-  let storyOn = false;
-  const switchDetailed = el("button", "", "Detailed analysis");
-  const switchStory = el("button", "", "Dashboard");
-  for (const button of [switchDetailed, switchStory]) button.type = "button";
-  const viewSwitch = el("div", "view-switch", switchStory, switchDetailed);
-  viewSwitch.setAttribute("role", "group");
-  viewSwitch.setAttribute("aria-label", "Dashboard view");
-  bar.node.querySelector(".appbar__state")?.prepend(viewSwitch);
-  function setView(next: boolean, write = true) {
-    // Capture overview scroll before switching the layout above it.
-    if (!next) storyView?.deactivate();
-    storyOn = next;
-    switchStory.setAttribute("aria-pressed", String(next));
-    switchDetailed.setAttribute("aria-pressed", String(!next));
-    document.documentElement.dataset.view = next ? "story" : "detailed";
-    if (next) {
-      if (!storyView) {
-        storyView = buildStory(context(), (id) => {
-          setView(false, false);
-          navigate(id);
-        });
-        root.append(storyView.node);
-      }
-      storyView.activate();
-      bar.syncSection({ id: "dashboard", inputs: "filters" });
-      syncLinks(bar.evidenceBar);
-    } else {
-      show(activeId);
-      if (write) scrollTo({ top: 0 });
-    }
-    if (write) {
-      try {
-        localStorage.setItem("crn-view", next ? "story" : "detailed");
-      } catch {
-        /* The current page still switches. */
-      }
-      const url = new URL(location.href);
-      url.hash = viewHash(next ? "dashboard" : activeId, true);
-      if (url.href !== location.href) history.replaceState(null, "", url.href);
-      (next ? switchStory : switchDetailed).focus({ preventScroll: true });
-    }
-  }
-  switchStory.addEventListener("click", () => setView(true));
-  switchDetailed.addEventListener("click", () => setView(false));
-  const rendered = new Set<number>();
+  const detail = el("div", "report-detail", ...nodes);
+  main.append(storyView.node, jumps, callout, analysisTitle, el("div", "layout", nav.node, detail));
+  bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
+  root.append(bar.node, bar.evidenceBar, notice, main);
   const motion = () =>
     typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function viewHash(id: string, link = false) {
     const filtered =
       explore || filters.crude !== defaults.crude || filters.index !== defaults.index || preset !== "full";
-    if (!filtered) return id === "headline" && !link ? "" : "#" + id;
+    if (!filtered) return id === "dashboard" && !link ? "" : "#" + id;
     const hash = writeHash(filters, preset);
-    return id === "headline" ? hash : hash + "&v=" + id;
+    return hash + "&v=" + id;
   }
 
   function syncLinks(root: HTMLElement) {
@@ -181,14 +158,14 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   }
 
   function focusView(id: string) {
-    const target = document.getElementById(id) ?? nodes[active]!.firstElementChild;
+    const target = document.getElementById(id);
     if (target) {
       for (let parent = target.parentElement; parent && parent !== main; parent = parent.parentElement)
         if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
-    const heading = target?.querySelector<HTMLElement>(":scope > .section-heading > h2, :scope > h3");
+    const heading = target?.querySelector<HTMLElement>(".section-heading > h2, h1, h3");
     (target ?? main).scrollIntoView?.({ block: "start" });
-    const focus = heading ?? main;
+    const focus = heading ?? target ?? main;
     focus.tabIndex = -1;
     focus.focus({ preventScroll: true });
   }
@@ -205,11 +182,8 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
 
   function show(id: string, focus = false) {
     activeId = id;
-    active = destinations.get(id) ?? 0;
-    if (!rendered.has(active)) render(active);
-    for (const [index, slot] of nodes.entries()) slot.hidden = index !== active;
-    const current = sections[active]!;
-    bar.syncSection({ id: current.id, inputs: current.inputs });
+    const current = sectionFor(id) ?? ({ id: "dashboard", inputs: "filters" } as const);
+    bar.syncSection(current);
     syncLinks(bar.evidenceBar);
     nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
     if (focus) focusView(id);
@@ -230,9 +204,9 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
     bar.syncTheme(darkMode);
     // ECharts resolves the token colours into SVG paint when the sections render.
-    for (const index of rendered) {
-      if (nodes[index]!.querySelector(".plot, .forest")) render(index);
-    }
+    nodes.forEach((slot, index) => {
+      if (slot.querySelector(".plot, .forest")) render(index);
+    });
   }
 
   function toggleTheme() {
@@ -257,7 +231,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     } catch (error) {
       target.replaceChildren(errorBox(error));
     }
-    rendered.add(index);
     // A short fade on the chapters a filter change recomputed, so the eye can follow
     // what moved (D-131). Skipped entirely under prefers-reduced-motion.
     if (refreshed && motion()) {
@@ -277,30 +250,24 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const freqChanged = old.freq !== filters.freq;
     const indexChanged = old.index !== filters.index;
     const crudeChanged = old.crude !== filters.crude;
-    if (rangeChanged || freqChanged || indexChanged || crudeChanged)
+    const changed = rangeChanged || freqChanged || indexChanged || crudeChanged;
+    if (changed) {
       selection = createSelection(data, filters);
-    const current = sections[active]!;
-    bar.sync(
-      filters,
-      preset,
-      invalid,
-      storyOn ? { id: "dashboard", inputs: "filters" } : { id: current.id, inputs: current.inputs },
-    );
-    nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
-    syncLinks(bar.evidenceBar);
+      storyView.sync(context());
+    }
+    bar.sync(filters, preset, invalid);
+    show(activeId);
     syncLinks(main);
-    if (rangeChanged || freqChanged || indexChanged || crudeChanged) storyView?.sync(context());
     if (write) {
       const url = new URL(location.href);
-      url.hash = viewHash(storyOn ? "dashboard" : activeId);
+      url.hash = viewHash(activeId);
       if (url.href !== location.href) history.replaceState(null, "", url.href);
     }
     if (oldMode !== explore)
       for (const note of main.querySelectorAll<HTMLElement>("[data-frozen-note]")) note.hidden = !explore;
-    for (const index of rendered) {
-      const kind = sections[index]!.inputs;
+    for (const [index, { inputs: kind }] of sections.entries()) {
       if (
-        (kind === "filters" && (freqChanged || rangeChanged || indexChanged || crudeChanged)) ||
+        (kind === "filters" && changed) ||
         (kind === "range" && (rangeChanged || oldMode !== explore)) ||
         (kind === "index" && (indexChanged || oldMode !== explore))
       )
@@ -308,18 +275,13 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     }
   }
   function prepare(allCharts = false) {
-    for (const [index] of sections.entries()) if (!rendered.has(index)) render(index);
-    if (allCharts) for (const slot of nodes) if (!slot.hidden) prepareCharts(slot);
+    if (allCharts) prepareCharts(main);
   }
   updateTheme();
-  show(initial.id, initial.id !== "headline");
-  let preferOverview = true;
-  try {
-    preferOverview = localStorage.getItem("crn-view") !== "detailed";
-  } catch {
-    /* No stored preference. */
-  }
-  setView(isOverviewHash(initialHash) || (!initialHash && preferOverview), false);
+  sections.forEach((_, index) => render(index));
+  syncLinks(main);
+  show(initial.id);
+  if (initialHash) focusView(initial.id);
   root.addEventListener("click", (event) => {
     if (
       event.defaultPrevented ||
@@ -334,7 +296,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const id = viewId(link?.hash.slice(1) ?? "");
     if (!destinations.has(id)) return;
     event.preventDefault();
-    if (storyOn) setView(false, false);
     navigate(id);
   });
   // The sticky header grows when the explore band shows; the rail and the scroll offset
@@ -346,41 +307,29 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
         getComputedStyle(bar.evidenceBar).position === "sticky" ? bar.evidenceBar.offsetHeight : 0;
       const style = document.documentElement.style;
       style.setProperty("--brand-h", brand + "px");
+      style.setProperty("--jumps-h", jumps.offsetHeight + "px");
       style.setProperty("--header-h", brand + filtersHeight + "px");
     });
     observer.observe(bar.node);
     observer.observe(bar.evidenceBar);
+    observer.observe(jumps);
   }
   const renderMs = performance.now() - t0;
   const restore = () => {
-    if (isOverviewHash(location.hash) || (!location.hash && preferOverview)) {
-      if (!storyOn) setView(true, false);
-      const input = route(location.hash);
-      apply(input.filters, input.preset, false, input.invalid);
-      return;
-    }
-    if (storyOn) setView(false, false);
     const input = route(location.hash);
     const newView = input.id !== activeId;
     apply(input.filters, input.preset, false, input.invalid);
     if (newView) show(input.id, true);
   };
   window.addEventListener("hashchange", restore);
-  let printOverview = false;
   window.addEventListener("beforeprint", () => {
-    printOverview = storyOn;
-    if (storyOn) setView(false, false);
     printing = true;
     if (explore) {
       printState = { filters, preset };
       apply(defaults, "full", false);
       notice.hidden = false;
     }
-    for (const slot of nodes) {
-      if (slot.dataset.slot !== "dictionary") slot.hidden = false;
-    }
     if (dark) updateTheme();
-    prepare();
     for (const drawer of main.querySelectorAll<HTMLDetailsElement>(
       ".detail-fold:not([open]), .print-audit:not([open])",
     )) {
@@ -402,7 +351,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     if (dark) updateTheme();
     show(activeId);
     notice.hidden = true;
-    if (printOverview) setView(true, false);
   });
 
   return {

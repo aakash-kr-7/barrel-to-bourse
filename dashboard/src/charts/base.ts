@@ -117,7 +117,7 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
     let disposed = false;
     let failed = false;
     const ensure = () => {
-      if (chart || disposed || failed || !plot.isConnected) return;
+      if (chart || disposed || failed || !plot.isConnected || !plot.clientWidth) return;
       io?.disconnect();
       try {
         chart = init(plot, chartTheme(), { renderer: "svg", useDirtyRect: false });

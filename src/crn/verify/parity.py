@@ -298,7 +298,6 @@ def verify_parity(html: Path, out: Path, *, fixture: bool = False) -> dict[str, 
         sync_playwright() as pw,
         offline_page(pw.chromium, url) as (page, requests, errors),
     ):
-        page.get_by_role("button", name="Detailed analysis", exact=True).click()
         page.evaluate("window.__crn.prepare()")
         page.locator("details[data-chart-data]").evaluate_all(
             "nodes => nodes.forEach(n => n.open = true)"

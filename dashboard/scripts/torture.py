@@ -227,7 +227,6 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         offline_page(pw.chromium, url + "#headline") as (page, requests, errors),
     ):
         page.evaluate("window.__crn.prepare()")
-        page.locator(".section-slot").evaluate_all("nodes => nodes.forEach(n => n.hidden = false)")
         headline = page.evaluate("window.__crn.headlineText()")
         commentary = page.locator("#commentary").text_content()
         for i, filters in enumerate(grid):

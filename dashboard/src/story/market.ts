@@ -4,7 +4,7 @@ import { chartValue } from "../format/chart";
 import type { Facts } from "../format/facts";
 import { EXPLORE_LABEL } from "../state/mode";
 import type { Context } from "../sections/context";
-import { factors, FX_LABEL, seriesLabels, seriesOrder } from "../state/selection";
+import { factors, FX_LABEL, indices, seriesLabels, seriesOrder } from "../state/selection";
 import type { DataBundle, LevelColumn, PairId } from "../types/contract";
 
 export function svg<K extends keyof SVGElementTagNameMap>(
@@ -165,8 +165,8 @@ export function frequencyTile(context: Context) {
     return panel;
   }
   const selection = explore && freq !== "annual_fy" ? context.selection : null;
-  const active = factors(filters);
-  const shown = seriesOrder.filter((id) => id === "n50" || id === "n500" || active.includes(id));
+  const active = [...factors(filters), ...indices(filters)];
+  const shown = seriesOrder.filter((id) => active.includes(id));
   const registered = results[freq];
   const cells = shown.map((y) => [
     heatLabels[y],

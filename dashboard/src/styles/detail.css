@@ -1,5 +1,5 @@
 /* Detailed analysis follows the assignment order and the same reading pattern on every page. */
-html[data-view="detailed"] {
+:root {
   --rail-w: 232px;
 }
 
@@ -180,7 +180,7 @@ html[data-view="detailed"] {
   min-width: fit-content;
   padding: 3px 8px;
 }
-html[data-view="detailed"] .rail__link {
+.layout .rail__link {
   margin-block-end: 2px;
   display: flex;
   align-items: center;

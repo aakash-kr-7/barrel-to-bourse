@@ -142,12 +142,7 @@ function monitorDay(context: Context): HTMLElement | null {
   try {
     const body = el("div", "monitor-day__body");
     for (const line of MONITOR_DAY) body.append(say(context.facts, line));
-    const box = el(
-      "details",
-      "monitor-day",
-      el("summary", "", "Worked example: 27 November 2026"),
-      body,
-    );
+    const box = el("details", "monitor-day", el("summary", "", "Worked example: 27 November 2026"), body);
     return box;
   } catch (error) {
     if (error instanceof FactLookupError) return null;

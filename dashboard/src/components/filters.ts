@@ -269,7 +269,7 @@ export function shell(
     const currentUpdated = section.inputs === "filters" || (section.inputs === "range" && customRange);
     const statusText =
       section.id === "dashboard"
-        ? "The overview matrix updated. Open it under Evidence."
+        ? "The overview matrix and detailed evidence follow these filters."
         : section.inputs === "fixed"
           ? "This page stays fixed on the signed-off study."
           : section.inputs === "index"

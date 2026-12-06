@@ -45,7 +45,6 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         offline_page(pw.chromium, url + "#headline") as (page, requests, errors),
     ):
         page.evaluate("window.__crn.prepare()")
-        page.locator(".section-slot").evaluate_all("nodes => nodes.forEach(n => n.hidden = false)")
         page.locator("details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
         page.wait_for_function("""[...document.querySelectorAll('.chart details')]
           .every(n => n.querySelector('table') || n.querySelector('.error-box'))""")
@@ -60,10 +59,8 @@ def check(html: Path, out: Path, fixture: bool) -> int:
               if (full.split(phrase).length !== 2 || legend?.textContent !== phrase
                   || !['fixed','sticky'].includes(getComputedStyle(legend.parentElement).position))
                 fx.push('Expected exactly one full sticky FX sentence');
-              const view = document.documentElement.dataset.view === 'story' ? '.pv' : 'main';
               const labels = document.querySelectorAll(
-                view + ' th, ' + view + ' .metric h3, ' + view + ' .pv-series, '
-                + view + ' .pv-lag-panel h3, ' + view + ' [role="img"]'
+                'main th, main .metric h3, main .pv-series, main .pv-lag-panel h3, main [role="img"]'
               );
               for (const label of labels) {
                 if (!label.getClientRects().length) continue;
@@ -107,25 +104,18 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                 },
             )
 
-        render = inspect()
-        page.get_by_role("button", name="Dashboard", exact=True).click()
-        page.locator(".pv details").evaluate_all("nodes => nodes.forEach(n => n.open = true)")
         page.locator(".pv-heat").wait_for()
-        overview = inspect()
+        render = inspect()
         for example in page.locator(".question-box__examples button").all():
             example.click()
             answer = inspect()
             for name in ("full", "text"):
-                overview[name] += "\n" + answer[name]
+                render[name] += "\n" + answer[name]
         page.locator("#story-act").scroll_into_view_if_needed()
         if not page.locator(".fx-legend").evaluate(
             "n => n.getBoundingClientRect().bottom > 0 && n.getBoundingClientRect().top >= 0"
         ):
-            overview["fx"].append("FX legend scrolled out of view")
-        for name in ("fx", "invalidProvenance"):
-            render[name].extend(overview[name])
-        render["text"] += "\n" + overview["text"]
-        render["full"] += "\n" + overview["full"]
+            render["fx"].append("FX legend scrolled out of view")
         mismatches, _, _ = fact_mismatches(page, registry)
         browser_errors = [*requests, *errors, *page.locator(".error-box").all_text_contents()]
     out.mkdir(parents=True, exist_ok=True)
