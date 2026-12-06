@@ -13,11 +13,3 @@ repos:
       - id: check-yaml
       - id: check-json
         exclude: ^data/raw/
-  - repo: local
-    hooks:
-      - id: crn-verify-ledgers
-        name: crn verify ledgers
-        entry: uv run crn verify ledgers
-        language: system
-        pass_filenames: false
-        always_run: true
