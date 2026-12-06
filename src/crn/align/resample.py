@@ -83,8 +83,10 @@ def resample(
     analysis_start: dt.date,
     cutoff: dt.date,
     levels: tuple[str, ...] = RETURN_LEVELS,
+    *,
+    retain_initial_period: bool = False,
 ) -> Resampled:
-    """End-of-period levels and log returns for one frequency (pure function)."""
+    """End-of-period levels and log returns, optionally retaining the initial base row."""
     p = panel.sort_values("date").reset_index(drop=True)
     keys = period_keys(p["date"], freq)
     g = pd.concat([p[["date", *levels]], keys], axis=1)
@@ -106,7 +108,8 @@ def resample(
     # CY: only whole years after analysis_start; others: the first period ending
     # on or after analysis_start, whose base is the seed level.
     first_ok = (t["period_start"] if freq == "annual_cy" else t["period_end_date"]) >= a
-    t = t.loc[first_ok & t["base_date"].notna()].reset_index(drop=True)
+    if not retain_initial_period:
+        t = t.loc[first_ok & t["base_date"].notna()].reset_index(drop=True)
     t["in_sample"] = t["period_complete"] & (t["period_end_date"] <= c)
     t = t.drop(columns=["complete_by"])
     cols = [

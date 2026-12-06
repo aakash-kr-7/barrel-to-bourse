@@ -133,6 +133,14 @@ def wald_equal(res: RegResult, a: str, b: str) -> Estimate:
     return Estimate(d, d - z * se, d + z * se, res.n, "wald_hac_chi2_1", {"chi2": chi2, "p": p})
 
 
+def ols_r2(y: np.ndarray, X: np.ndarray) -> float:
+    """R² of an intercept OLS fit on finite rows, without covariance estimation."""
+    design = sm.add_constant(X, has_constant="add")
+    if np.linalg.matrix_rank(design) < design.shape[1] or np.ptp(y) == 0:
+        return math.nan
+    return float(sm.OLS(y, design).fit().rsquared)
+
+
 def nested_f_lr(restricted: RegResult, unrestricted: RegResult) -> dict[str, float]:
     """Classical F and LR statistics from the two SSRs (same sample required)."""
     if restricted.n != unrestricted.n:
@@ -222,11 +230,13 @@ def rolling_betas(
     window: int = 252,
     lags: int | None = None,
     level: float = 0.95,
+    skip_singular: bool = False,
 ) -> pd.DataFrame:
     """Rolling-window OLS betas with HAC bands; row t uses rows t-window+1..t.
 
     Returns columns ``<name>``, ``<name>_lo``, ``<name>_hi`` per regressor and
     ``n``; rows before a full window are NaN (point-in-time: no future rows).
+    With ``skip_singular``, constant targets and rank-deficient designs yield NaN.
     """
     yy, XX = _clean(y, X)
     names = list(XX.columns)
@@ -237,7 +247,13 @@ def rolling_betas(
     z = float(sps.norm.ppf(0.5 + level / 2.0))
     L = nw_lags(window) if lags is None else lags
     for end in range(window, len(yy) + 1):
-        r = ols_hac(yy.iloc[end - window : end], XX.iloc[end - window : end], lags=L)
+        segment = slice(end - window, end)
+        target, design = yy.iloc[segment], XX.iloc[segment]
+        if skip_singular:
+            matrix = sm.add_constant(design.to_numpy(), has_constant="add")
+            if target.nunique() < 2 or np.linalg.matrix_rank(matrix) < matrix.shape[1]:
+                continue
+        r = ols_hac(target, design, lags=L)
         for c in names:
             b, s = r.params[c], r.se[c]
             cols[c][end - 1] = b

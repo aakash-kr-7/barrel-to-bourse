@@ -11,11 +11,12 @@ decision-layer metrics) and is tested against the geometric mean block length.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import numpy as np
 from arch.bootstrap import optimal_block_length
 
-from crn.stats._base import as_float_array
+from crn.stats._base import as_float_array, percentile_ci
 
 
 def pw_block_length(*series: np.ndarray, minimum: int = 1, maximum: int | None = None) -> int:
@@ -67,3 +68,23 @@ def stationary_indices(n: int, block: float, reps: int, rng: np.random.Generator
 def block_indices(n_blocks: int, reps: int, rng: np.random.Generator) -> np.ndarray:
     """``reps`` x ``n_blocks`` iid draws of block (cluster) labels with replacement."""
     return rng.integers(0, n_blocks, size=(reps, n_blocks))
+
+
+def stationary_intervals(
+    rows: np.ndarray,
+    statistic: Callable[[np.ndarray], dict[str, float]],
+    *,
+    block: int,
+    reps: int,
+    seed: int,
+    level: float = 0.95,
+) -> dict[str, tuple[float, float]]:
+    """Percentile intervals for named statistics on jointly resampled rows."""
+    rng = np.random.default_rng(seed)
+    draws: dict[str, list[float]] = {}
+    for offset in range(0, reps, 250):
+        indices = stationary_indices(len(rows), block, min(250, reps - offset), rng)
+        for sample in indices:
+            for key, value in statistic(rows[sample]).items():
+                draws.setdefault(key, []).append(value)
+    return {key: percentile_ci(np.asarray(values), level) for key, values in draws.items()}

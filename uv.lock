@@ -499,7 +499,7 @@ requires-dist = [
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "scipy", specifier = "==1.18.1" },
     { name = "statsmodels", specifier = "==0.15.0" },
-    { name = "streamlit", specifier = ">=1.40.0" },
+    { name = "streamlit", specifier = ">=1.68.0" },
     { name = "typer", specifier = "==0.29.3" },
     { name = "xlrd", specifier = "==2.0.2" },
 ]

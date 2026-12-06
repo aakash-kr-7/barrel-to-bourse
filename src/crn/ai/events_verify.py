@@ -98,7 +98,10 @@ def join_reviews(
     return joined
 
 
-def _display(rows: list[dict[str, str]], windows: list[dict[str, Any]]) -> list[dict[str, str]]:
+def select_timeline(
+    rows: list[dict[str, str]], windows: list[dict[str, Any]]
+) -> list[dict[str, str]]:
+    """Select the audited events shown on the timeline."""
     by_id = {row["window_id"]: row for row in windows}
 
     def rank(row: dict[str, str]) -> tuple[int, int, str, str]:
@@ -268,7 +271,7 @@ def rebuild(
 ) -> tuple[int, int]:
     """Replay the parsed cache with local verdicts, without loading data or a transcript."""
     rows, anchors, windows = audit_context(docs)
-    selected = _display(rows, windows)
+    selected = select_timeline(rows, windows)
     entries = _event_facts(rows, windows, anchors, selected)
     store = facts.FactStore(entries)
     rendered = {}
