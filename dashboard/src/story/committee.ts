@@ -282,6 +282,19 @@ export function committeeAnswer(
         ),
         el(
           "p",
+          "committee-insight",
+          "The clearer signal is the rupee itself. For every 1% the rupee weakened, the Nifty 500 moved ",
+          fact(facts, "q5.beta.daily.n500_tri.usdinr_two_factor"),
+          "% the same day (",
+          fact(facts, "q5.beta.daily.n500_tri.usdinr_two_factor", true),
+          "). Brent priced in rupees explained almost none of the daily moves (R² ",
+          fact(facts, "q5.r2.daily.n500_tri.brent_inr_only"),
+          ", against ",
+          fact(facts, "q5.r2.daily.n500_tri.usdinr_only"),
+          " for the rupee). This is an association, not proof of cause.",
+        ),
+        el(
+          "p",
           "committee-action",
           primary
             ? chartData(

@@ -41,7 +41,9 @@ export function renderMetrics(context: Context): HTMLElement {
       : "Fixed snapshot: each card shows the series' latest published value and its change this year. Filters do not change these cards.",
   );
   if (explore) cardScope.dataset.mode = "explore";
-  const cards = el("div", "level-grid detail-exhibit");
+  const cards = el("div", "level-grid");
+  // One exhibit, so levels, correlations and betas are all visible without opening anything.
+  const exhibit = el("div", "detail-exhibit");
   for (const { label, key, unit } of levels) {
     cards.append(
       el(
@@ -69,7 +71,8 @@ export function renderMetrics(context: Context): HTMLElement {
       ),
     );
   }
-  view.body.append(
+  view.body.append(exhibit);
+  exhibit.append(
     el("h3", "", "Latest levels"),
     cardScope,
     cards,
@@ -82,7 +85,7 @@ export function renderMetrics(context: Context): HTMLElement {
     ),
   );
   const picks = factorPairs(filters);
-  if (explore && !selection.frame) view.body.append(insufficient(ANNUAL_MESSAGE));
+  if (explore && !selection.frame) exhibit.append(insufficient(ANNUAL_MESSAGE));
   else if (explore) {
     const strip = chartData(el("div", "table-scroll"), "returns_daily.json#columns", true);
     strip.append(
@@ -109,7 +112,7 @@ export function renderMetrics(context: Context): HTMLElement {
         }),
       ),
     );
-    view.body.append(strip);
+    exhibit.append(strip);
   } else {
     const list = el("div", "kpi-strip");
     for (const pair of picks) {
@@ -151,7 +154,7 @@ export function renderMetrics(context: Context): HTMLElement {
         ),
       );
     }
-    view.body.append(list);
+    exhibit.append(list);
   }
   const betas = el("div", "small-grid");
   for (const y of indices(filters)) {
@@ -206,7 +209,7 @@ export function renderMetrics(context: Context): HTMLElement {
       betas.append(card);
     }
   }
-  view.body.append(
+  exhibit.append(
     el("h3", "", "Equity sensitivity to crude and the rupee"),
     betas,
     explore

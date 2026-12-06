@@ -5,7 +5,7 @@ import { chartData, el, fact } from "../components/dom";
 import { horizonChart } from "../components/horizons";
 import { section } from "../components/section";
 import { chartValue } from "../format/chart";
-import { ANNUAL_MESSAGE, factors, pairLabel, seriesOrder } from "../state/selection";
+import { ANNUAL_MESSAGE, pairLabel, seriesOrder } from "../state/selection";
 import type { CorrCell, PairId } from "../types/contract";
 import { source, type Context } from "./context";
 
@@ -35,7 +35,7 @@ export function renderHeatmap(context: Context): HTMLElement {
     "Each tile compares one pair. Hatched cells have intervals that include zero or fail the annual threshold. Open the data table for intervals and observations.",
   );
   const target = el("div");
-  const { freq, crude } = filters;
+  const { freq } = filters;
   const meta = data["meta.json"];
   const customRange = filters.start !== meta.analysis_start || filters.end !== meta.analytical_cutoff;
   view.body.append(el("div", "detail-exhibit", target, horizonChart(facts, meta.annual_caveat)));
@@ -45,8 +45,7 @@ export function renderHeatmap(context: Context): HTMLElement {
     const chartSource = recompute ? "returns_daily.json#columns" : "results/q1_corr.json#frequencies." + freq;
     const caption = source(context, chartSource, true);
     const graph = el("div");
-    const active = [...factors({ ...filters, crude }), "n50", "n500"];
-    const series = seriesOrder.filter((id) => active.includes(id));
+    const series = seriesOrder;
     const cells: Cell[] = [];
     for (let b = 1; b < series.length; b++)
       for (let a = 0; a < b; a++) {
@@ -190,12 +189,23 @@ export function renderHeatmap(context: Context): HTMLElement {
             },
           }
         : {}),
-      headers: ["Pair", "Pearson", "Fisher interval", "Spearman", "Observations", "Significance"],
+      headers: [
+        "Pair",
+        "Pearson",
+        "Simple (Fisher) range",
+        "Clustered range",
+        "Spearman",
+        "Observations",
+        "Simple test",
+      ],
       rows: () =>
         cells.map(({ pair, cell }) => [
           pairLabel(pair),
           cell?.fact_id ? fact(facts, cell.fact_id) : chartValue("correlation", cell?.r),
           cell ? chartValue("correlation", cell.ci_lo) + " to " + chartValue("correlation", cell.ci_hi) : "—",
+          cell && cell.boot_lo !== null
+            ? chartValue("correlation", cell.boot_lo) + " to " + chartValue("correlation", cell.boot_hi)
+            : "—",
           chartValue("correlation", cell?.spearman),
           chartValue("count", cell?.n),
           cell ? (cell.sig ? "Significant" : "(n.s.)") : "—",
@@ -240,6 +250,13 @@ export function renderHeatmap(context: Context): HTMLElement {
     }
     legend.append(el("span", "", el("small", "", "+1")));
     graph.append(legend);
+    graph.append(
+      el(
+        "p",
+        "source",
+        "All five series are shown for either crude choice. Hatching follows the simple test, which treats each period as independent. The data table also gives ranges that allow for clustering where available.",
+      ),
+    );
     if (freq === "annual_fy" && !recompute)
       graph.append(chartData(el("p", "source", "⚠ " + data["meta.json"].annual_caveat), chartSource));
     disposeCharts(target);

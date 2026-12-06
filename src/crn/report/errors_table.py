@@ -47,6 +47,7 @@ def _clean(text: str) -> str:
     text = re.sub(r"Claude\s+Opus(?:\s+[\d.]+)?", "Claude", text, flags=re.I)
     text = re.sub(r"GPT\s+6(?:\.[\d.]+)?\s+Sol|GPT\s+Astra|Codex", "ChatGPT", text, flags=re.I)
     text = re.sub(r"\bpass[- ]prompts?\b", "stage brief", text)
+    text = re.sub(r"\bstage stage\b", "stage", text)
     return " ".join(text.replace("|", "\\|").split())
 
 

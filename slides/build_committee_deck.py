@@ -30,9 +30,9 @@ Box, Slide, panel, interval = BASE["Box"], BASE["Slide"], BASE["panel"], BASE["i
 plain, blocks = BASE["plain"], BASE["blocks"]
 SIGN = BASE["SIGN"]
 OUT = paths.SLIDES_DIR / "out" / "committee"
-MAIN = [str(i) for i in range(1, 8)]
+MAIN = [str(i) for i in range(1, 9)]
 APPENDIX = ["A1", "A2", "A3", "A4"]
-MAIN_SECONDS = 520
+MAIN_SECONDS = 580
 MIN_MAIN_PT = 16
 CORE = "EIA Brent spot · RBI and FBIL · NSE Indices"
 SOURCES = {key: CORE for key in MAIN + APPENDIX}
@@ -111,6 +111,7 @@ def layout(
             ]
         )
         card(6.85, 1.90, 5.92, 2.62)
+        add([Box(0.55, 1.34, 12.22, 0.42, b[6], 18, "ink-2")])
         add(
             [
                 Box(7.10, 1.98, 5.5, 0.92, value(rd), 50, "accent", True),
@@ -293,6 +294,22 @@ def layout(
                 ]
             )
     elif key == "7":
+        for i, name in enumerate(("overview", "heatmap")):
+            x = 0.55 + i * 6.20
+            card(x, 1.82, 6.02, 3.38)
+            image = paths.SLIDES_DIR / "assets" / f"dashboard_{name}.png"
+            add([BASE["image_box"](image, x + 0.12, 1.99, 5.78, 3.10)])
+        for i, row in enumerate(b[:4]):
+            label, detail = row.split("|", 1)
+            x = 0.55 + i * 3.08
+            card(x, 5.36, 2.92, 1.32, "accent-wash")
+            add(
+                [
+                    Box(x + 0.14, 5.45, 2.66, 0.34, f"{i + 1}. {label}", 17, "accent", True),
+                    Box(x + 0.14, 5.82, 2.66, 0.82, detail, 16),
+                ]
+            )
+    elif key == "8":
         for i, row in enumerate(b[:2]):
             rule, origin = row.split("|", 1)
             rule = rule.replace(" over ", "\nover ").replace(" on any ", "\non any ")

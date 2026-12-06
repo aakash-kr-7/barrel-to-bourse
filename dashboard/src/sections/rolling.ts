@@ -220,11 +220,12 @@ export function renderRolling(context: Context): HTMLElement {
             formatter: narrow ? String(i + 1) : (annotation?.label ?? event.label),
             width: narrow ? 94 : 180,
             overflow: "break",
-            distance: 5,
+            // Labels sit above the plot so they never cover the line; the second one is raised.
+            distance: annotation && event.event_id === "EV019" ? 22 : 4,
             backgroundColor: token("surface"),
             color: token("accent"),
-            padding: [3, 5],
-            position: annotation && event.event_id === "EV019" ? "insideEndBottom" : "insideEndTop",
+            padding: [2, 5],
+            position: "end",
             fontWeight: 600,
           },
         };
@@ -248,15 +249,20 @@ export function renderRolling(context: Context): HTMLElement {
     };
     const motion =
       typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const options = curves.length
+    const base = curves.length
+      ? lineOptions(dates, curves, "Correlation", "correlation", {
+          correlation: true,
+          zoom: true,
+          time: true,
+          areas,
+          marks: buildMarks(selectedEvent),
+        })
+      : undefined;
+    const options = base
       ? {
-          ...lineOptions(dates, curves, "Correlation", "correlation", {
-            correlation: true,
-            zoom: true,
-            time: true,
-            areas,
-            marks: buildMarks(selectedEvent),
-          }),
+          ...base,
+          // Room for the event labels above the plot.
+          grid: { ...base.grid, top: 56 },
           // Only updates move (the pin highlight); the first draw is immediate.
           animation: motion,
           animationDuration: 0,

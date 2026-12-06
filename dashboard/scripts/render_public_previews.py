@@ -12,7 +12,7 @@ from crn import paths
 def main() -> None:
     site = paths.ROOT / "public-companion"
     out = paths.ensure_dir(site / "previews")
-    for filename, count in (("brief", 1), ("deck", 11)):
+    for filename, count in (("brief", 1), ("deck", 12)):
         with pypdfium2.PdfDocument(site / f"{filename}.pdf") as pdf:
             if len(pdf) != count:
                 raise ValueError(f"Expected {count} public pages for {filename}")

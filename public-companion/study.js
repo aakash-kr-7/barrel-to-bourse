@@ -145,7 +145,8 @@ chart.hidden = false;
 const slideTitles = [
   'Keep the allocation and monitor the rupee', 'Separate the rupee from oil',
   'Five-session loss risk for both indices', 'When Brent becomes available',
-  'The three trading checks', 'How AI claims were checked', 'When to review exposure',
+  'The three trading checks', 'How AI claims were checked', 'Checking it in the offline dashboard',
+  'When to review exposure',
   'Five research questions', 'Study assumptions', 'Results across alternative checks',
   'Who owns each decision',
 ];

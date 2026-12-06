@@ -35,7 +35,7 @@ The [public presentation site](https://aakash-kr-7.github.io/barrel-to-bourse/) 
 | Code to rebuild from raw sources | [Publisher downloads and build commands](HUMAN_DOWNLOADS.md), [ingestion pipeline](../src/crn/ingest/pipeline.py), [alignment pipeline](../src/crn/align/pipeline.py), [Python lock](../uv.lock), and [Node lock](../dashboard/package-lock.json) |
 | One-page insight brief | [A4 PDF](../brief/out/committee_brief.pdf) |
 | AI usage note with prompts and verification | [AI verification note](rendered/ai_usage_note.md), [event prompt](ai/prompts/events_propose_v1.md) and [event checks](rendered/event_verification.md) |
-| Ten-minute presentation | [PDF](../slides/out/committee/deck.pdf), [PowerPoint](../slides/out/committee/deck.pptx) and [timed notes](rendered/committee_speaker_notes.md). The 8:40 plan includes the dashboard walkthrough and leaves time for Q&A. |
+| Ten-minute presentation | [PDF](../slides/out/committee/deck.pdf), [PowerPoint](../slides/out/committee/deck.pptx) and [timed notes](rendered/committee_speaker_notes.md). The 9:40 plan includes a two-minute dashboard walkthrough; it has not been rehearsed aloud, and Q&A is separate. |
 
 ## Six scoring categories
 

@@ -42,7 +42,7 @@
   body {
     margin: 0;
     color: #16232f;
-    font: 10.5pt/1.25 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+    font: 9.8pt/1.2 "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
     font-variant-numeric: tabular-nums;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -53,24 +53,24 @@
   a { color: #184e70; text-underline-offset: 2px; }
   .eyebrow { color: #445769; font-weight: 700; font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; }
   .question { font-size: 11pt; }
-  .mechanism { font-size: 11pt; }
+  .mechanism { font-size: 10.5pt; }
   .key { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 2.6mm; margin: 2.4mm 0 0; }
   .key > div { background: #eef4f7; border-top: .55mm solid #1b4f72; padding: 1.8mm 2.6mm 2mm; }
   .key dt { font-size: 9pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #1b4f72; }
-  .key dd { font-size: 10pt; line-height: 1.3; }
-  .key .number { display: block; font-size: 23pt; line-height: 1.08; font-weight: 700; color: #16232f; margin: .6mm 0 .4mm; }
+  .key dd { font-size: 9.5pt; line-height: 1.24; }
+  .key .number { display: block; font-size: 20pt; line-height: 1.08; font-weight: 700; color: #16232f; margin: .6mm 0 .4mm; }
   .nowrap { white-space: nowrap; }
-  .section { margin-top: 2.2mm; padding-top: 1.2mm; border-top: .4mm solid #c5ced7; break-inside: avoid; }
+  .section { margin-top: 1.6mm; padding-top: 1mm; border-top: .4mm solid #c5ced7; break-inside: avoid; }
   ul { padding-left: 4.6mm; }
   li + li { margin-top: .8mm; }
   figure { margin: 0; }
-  svg { display: block; width: 100%; height: 48mm; }
+  svg { display: block; width: 100%; height: 43mm; }
   svg text { font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; font-size: 3.15px; fill: #16232f; }
   svg .h { font-weight: 700; font-size: 3.3px; fill: #1b4f72; }
   svg .s { fill: #445769; font-size: 2.95px; }
   svg .v { font-weight: 600; }
-  figcaption { font-size: 9pt; color: #445769; margin-top: .6mm; }
-  footer { border-top: 1px solid #d3dfe7; margin-top: 2mm; padding-top: 1mm; font-size: 8.5pt; line-height: 1.25; color: #445769; break-inside: avoid; }
+  figcaption { font-size: 8.5pt; color: #445769; margin-top: .6mm; }
+  footer { border-top: 1px solid #d3dfe7; margin-top: 2mm; padding-top: 1mm; font-size: 8pt; line-height: 1.2; color: #445769; break-inside: avoid; }
   footer p + p { margin-top: .6mm; }
   @media screen { body { max-width: 180mm; margin: 6mm auto; padding: 0 3mm; } }
 </style>
@@ -79,7 +79,8 @@
 <header>
   <p class="eyebrow">Investment committee brief · exploratory finding · data to <span style="text-transform:none">{{ f("data.analytical_cutoff.daily.core") }}</span></p>
   <h1>Keep the equity allocation and monitor the rupee</h1>
-  <p class="mechanism">When the rupee weakened sharply, did a jump in Brent crude give the committee another reason to cut or hedge Indian equities? The study found no clear increase in five-session loss risk for either Nifty index. Keep the existing alerts, hedge and index mix.</p>
+  <p class="mechanism">When the rupee weakened sharply, did a Brent jump give a further reason to cut or hedge Indian equities? Neither Nifty index showed a clear increase in five-session loss risk. Keep the existing alerts, hedge and index mix.</p>
+  <p class="mechanism"><strong>The clearer signal is the rupee itself.</strong> Brent priced in rupees explained almost none of daily equity moves. Association, not proof of cause.</p>
 </header>
 
 <dl class="key" aria-label="Decision summary">
@@ -91,7 +92,7 @@
 
 <section class="section">
   <h2>Next-week loss risk by stress state, on identical dates for both indices</h2>
-  <p>Each bar shows the share of days followed by a loss. The dot is the estimated difference between two groups. The line around it shows the uncertainty. Both indices’ ranges cross zero in the main comparison.</p>
+  <p>Bars show the share of days followed by a loss. Dots show differences between groups, with uncertainty lines. Both main ranges cross zero.</p>
   <figure>
   <svg viewBox="0 0 180 55" role="img" aria-labelledby="exhibit-title">
     <title id="exhibit-title">Loss rates by Brent and rupee stress state, and the added risk from a Brent jump, for the Nifty 50 and Nifty 500</title>
@@ -127,10 +128,11 @@
 </section>
 
 <section class="section">
-  <h2>What oil and currency moves tell us</h2>
+  <h2>What oil and currency moves tell us, and when the link breaks down</h2>
   <ul>
     <li>For every 1% the rupee weakened, the Nifty 500 moved {{ f(FX) }}% ({{ ci(FX, "95% CI") }}, {{ nobs(FX) }} days) with Brent held fixed. Brent’s slope was {{ f(OILB) }} ({{ ci(OILB, "") }}); a threshold-sized jump implies {{ ci(JUMP, "") }}, small beside the {{ f(LOSS) }} loss line.</li>
     <li>Oil accounts for {{ f("q5.var.daily.brent_inr.share_oil") }} of the variation in Brent priced in rupees. The share of daily Nifty 500 variation explained (R²) was {{ f("q5.r2.daily.n500_tri.brent_inr_only") }} for Brent in rupees and {{ f("q5.r2.daily.n500_tri.usdinr_only") }} for the rupee alone.</li>
+    <li>The rupee link was negative in {{ f("kpi.corr60.shareneg.usdinr__n500_tri") }} of 60-day windows; the Brent link in only {{ f("kpi.corr60.shareneg.brent_usd__n500_tri") }}, swinging from {{ f("q2.rolling60_min.daily.brent_usd__n500_tri.full") }} to {{ f("q2.rolling60_max.daily.brent_usd__n500_tri.full") }}. Do not rely on an average oil correlation. In volatile markets the rupee slope was {{ f("regime.beta.vol_hi.usdinr__n500.hac") }}. High minus low volatility was {{ f("regime.diff.vol.usdinr__n500.beta") }} ({{ ci("regime.diff.vol.usdinr__n500.beta", "95% CI") }}).</li>
   </ul>
 </section>
 
@@ -145,6 +147,7 @@
 
 <footer>
   <p>USD/INR is INR per 1 USD; a positive return means the rupee weakens. Thresholds were set on 2016–2023 data. The exploratory comparison uses the already-seen 2024–26 data. A new test needs observations after <span class="nowrap">{{ f("data.analytical_cutoff.daily.core") }}</span>.</p>
+  <p>Co-movement uses total-return indices (dividends included); the loss test uses price indices. FRED’s software-use terms mean Brent comes from EIA; Cboe’s terms keep VIX out of the loss model.</p>
   <p><a href="https://aakash-kr-7.github.io/barrel-to-bourse/#analysis">Explore the dashboard and detailed analysis</a> · <a href="https://www.eia.gov/dnav/pet/hist/RBRTEd.htm">EIA Brent spot</a> · <a href="https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx">RBI</a> · <a href="https://www.fbil.org.in/">FBIL</a> · <a href="https://www.niftyindices.com/reports/historical-data">NSE Indices</a> · Evidence sha256 {{ evidence_sha }} · facts sha256 {{ facts_sha }}</p>
 </footer>
 </body>

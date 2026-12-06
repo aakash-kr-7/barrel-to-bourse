@@ -10,7 +10,7 @@
 
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
-Build spec for `slides/build_committee_deck.py`. Seven main slides, one question each, for
+Build spec for `slides/build_committee_deck.py`. Eight main slides, one question each, for
 a ten-minute talk, then four appendix slides. The same evidence record feeds the A4 brief
 (`brief/committee_brief.html.j2`): contract brent-increment-v1, `evidence.json` and
 the frozen registry. Fact tokens render through
@@ -28,7 +28,7 @@ the frozen registry. Fact tokens render through
 - **Thresholds**: the shock gate is a risk-difference estimate of at least the useful
   difference with a lower confidence bound above zero. The monitoring thresholds are the
   signed ones from the original monitoring policy and appear only on the review rule.
-- **Timing**: the main talk totals five hundred and twenty seconds, including a one-minute dashboard check on the review slide, leaving a buffer
+- **Timing**: the main talk totals five hundred and eighty seconds, including a two-minute dashboard walkthrough, leaving a short buffer
   inside ten minutes. The script is `slides/committee_notes.md`.
 
 ## Main slides
@@ -44,6 +44,7 @@ the frozen registry. Fact tokens render through
   - 95% CI {{ ci(RD5, "") }} · {{ f("brent.days.h5.cell.dual") }} days in {{ nobs(RD5) }} episodes against {{ f("brent.days.h5.cell.fx_only") }} rupee-only days
   - Review|At the next meeting if either existing alert fires
   - Main limit|Few episodes leave room for up to {{ f("brent.rd_hi.h5.n500.dual_vs_fx_only") }} for the Nifty 500
+  - For every 1% the rupee weakened, the Nifty 500 moved {{ f(FX) }}% the same day: the clearer signal.
 - **Seconds:** 75
 
 ### 2. Signals
@@ -103,7 +104,18 @@ the frozen registry. Fact tokens render through
   - Source corrected|The supplied NSE archive link for the October 2024 derivatives tax change failed; the claim stood only after NSE’s alternate archive confirmed it.
 - **Seconds:** 55
 
-### 7. Review rule
+### 7. Dashboard
+
+- **Question:** How does the committee check this for itself?
+- **Title:** The offline dashboard answers each question and shows its source
+- **Body:**
+  - Overview|The finding, its range and the review trigger
+  - Heatmap|All five series; switch daily, weekly, monthly or financial year
+  - Rolling and lead–lag|Where the link broke down, and which market moved first
+  - Simulation|Decide on a recorded alert, then see the outcome
+- **Seconds:** 120
+
+### 8. Review rule
 
 - **Question:** When does the committee look again?
 - **Title:** Review exposure when an existing rupee alert fires; re-test Brent only on fresh data
@@ -112,7 +124,7 @@ the frozen registry. Fact tokens render through
   - Rupee-priced Brent up {{ f("protocol.threshold.daily.brent_inr.q95") }}% or more on any of the last five sessions|Signed threshold from the original monitoring policy
   - The risk team checks each alert when its inputs are available. The committee reviews exposure at its next meeting.
   - Re-test the Brent increment only on fresh dual-stress episodes, under the unchanged contract. The data end {{ f("data.analytical_cutoff.daily.core") }}; the test needs {{ f("brent.contract.h5.n500.min_episodes") }} episodes and the whole history held {{ nobs(RD5) }}.
-- **Seconds:** 100
+- **Seconds:** 40
 
 ## Appendix
 

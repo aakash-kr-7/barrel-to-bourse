@@ -16,8 +16,16 @@ function link(href: string, label: string): HTMLAnchorElement {
   return node;
 }
 
+// The submission folder holds the dashboard in 1_dashboard/ and the project in 6_code/.
+const SUBMITTED: Record<string, string> = {
+  "docs/rendered/ai_usage_note.md": "5_ai_usage/AI_usage_note.html",
+  "data/interim/validation_report.md": "6_code/data/interim/validation_report.html",
+};
+
 function packageLink(path: string, label: string): HTMLAnchorElement {
-  // The private ZIP places the standalone dashboard one level above the local build path.
+  if (/\/1_dashboard\//i.test(location.pathname))
+    return link("../" + (SUBMITTED[path] ?? "6_code/" + path), label);
+  // Otherwise the standalone dashboard sits one level above the local build path.
   const prefix = /\/dashboard\/dist\//i.test(location.pathname) ? "../../" : "../";
   return link(prefix + path, label);
 }

@@ -57,7 +57,7 @@ export const CHAPTERS: readonly Chapter[] = [
     meaning:
       "Check the frequency you use to review exposure. The direction and strength of the relationship can change when returns are grouped over longer periods.",
     certainty:
-      "These likely ranges describe daily returns. Financial-year estimates have a small sample and are descriptive.",
+      "These likely ranges describe daily returns and treat each day as independent. The data table adds ranges that allow for clustered days; where one includes zero, read that link as unclear. Financial-year estimates have a small sample and are descriptive.",
     facts: [DAILY_FX, DAILY_OIL],
     source: "results/q1_corr.json and returns_daily.json",
     next: ["rolling", "See how the relationship changed"],
@@ -221,7 +221,7 @@ export const CHAPTERS: readonly Chapter[] = [
     answer:
       "The latest 60-day oil correlation with the Nifty 500 was {" +
       LATEST_OIL +
-      "}, against its typical historical window.",
+      "}, against a historical average of {kpi.corr60.histmean.brent_usd__n500_tri}.",
     meaning:
       "Treat today’s correlation as an exposure check. A native price release can be newer than the last common trading date.",
     certainty: "The likely range applies to the latest matched window for dollar Brent and the Nifty 500.",
@@ -390,7 +390,7 @@ export function decorate(node: HTMLElement, context: Context): void {
       el("div", "detail-note", el("h3", "", "What it means for the committee"), el("p", "", entry.meaning)),
       certainty,
     ),
-    deep,
+    ...(detailGroup.childElementCount ? [deep] : []),
     method,
   );
   if (entry.id === "headline") {

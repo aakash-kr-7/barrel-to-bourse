@@ -11,8 +11,8 @@
 USD/INR is INR per 1 USD; a positive return means the rupee weakens.
 
 Use the elapsed clock in Presenter View and advance at the end of each interval. The main
-talk ends at 8:40, leaving a buffer inside ten minutes for one question. Timing was
-recorded with a synthetic voice reading this script; no presenter rehearsal has taken place. The appendix
+talk ends at 9:40, which leaves little spare time, so skip the simulation if running late. Slide times
+are planned: this version has not been timed aloud and no presenter rehearsal has taken place. The appendix
 answers specification, assumption, robustness and ownership questions.
 
 ## 1. Decision (0:00–1:15)
@@ -99,7 +99,32 @@ cut on 27 March 2026. We use verified events as context for the market charts.
 date but showed no market link. A third claim kept its status only after we replaced a dead
 NSE link with NSE’s own archive.
 
-## 7. Review rule (7:00–8:40)
+## 7. Dashboard (7:00–9:00)
+
+[Open the dashboard file from the extracted folder. It works without internet.]
+This is the working dashboard. The first screen gives the decision, both index estimates with
+their ranges, the rupee link and the review trigger.
+
+[Choose Detailed analysis, then Q1 · Correlation heatmap.] All five series are here. The rupee
+and Nifty 500 correlation is {{ f("q1.corr.daily.usdinr__n500_tri.pearson") }} daily.
+[Switch the frequency to Monthly.] Monthly it is
+{{ f("q1.corr.monthly.usdinr__n500_tri.pearson") }}. [Switch back to Daily.]
+
+[Choose Q2 · Rolling and events.] The oil link swung from
+{{ f("q2.rolling60_min.daily.brent_usd__n500_tri.full") }} to
+{{ f("q2.rolling60_max.daily.brent_usd__n500_tri.full") }}, so its average is a poor guide.
+The marked events are context, not causes.
+
+[Choose Q3 · Lead–lag.] The clearest rupee link is on the same trading date. We found no
+dependable early warning.
+
+[Choose Run a simulation. Choose Keep the allocation, then Record decision and reveal the
+outcome.] This replays one recorded alert. It is a single example, picked afterwards, and
+not evidence on its own.
+
+[Return to the slides by 8:55.]
+
+## 8. Review rule (9:00–9:40)
 
 When does the committee look again? Keep the two signed alerts from the original monitoring
 policy. The risk team checks each when its inputs are available. If either fires, review
@@ -108,10 +133,5 @@ exposure at the next meeting.
 Re-test Brent only on fresh data after {{ f("data.analytical_cutoff.daily.core") }}, under
 the same contract. It needs {{ f("brent.contract.h5.n500.min_episodes") }} episodes, and
 the whole study had {{ nobs(RD5) }}.
-
-**At 7:40, open the public dashboard.** [Point to the finding and the wide range.
-Choose Detailed analysis, then select Run a simulation. Choose Keep and reveal the
-outcome.] The simulation illustrates the existing alert and shows the aggregate trading checks.
-[Return to the slide by 8:25.]
 
 Until a fresh test says otherwise: keep the allocation, watch the rupee. Thank you.
