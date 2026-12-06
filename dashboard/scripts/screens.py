@@ -64,8 +64,10 @@ def check(html: Path, out: Path, figures: Path, fixture: bool) -> int:
                 page.screenshot(path=full, full_page=True)
                 files.append(full)
                 for section in SECTIONS:
-                    if section in {"metrics", "dictionary"}:
-                        owner = "headline" if section == "metrics" else "audit"
+                    if section == "metrics":
+                        page.locator('.report-jumps a[href="#metrics"]').click()
+                    elif section == "dictionary":
+                        owner = "audit"
                         if width > 950:
                             page.locator(f'.rail__link[data-target="{owner}"]').click()
                         else:

@@ -1,5 +1,6 @@
 import { chartData, el, estimate, fact, insufficient, table } from "../components/dom";
 import { historyGlyph, interval } from "../components/interval";
+import { checkSource } from "../components/evidence";
 import { section } from "../components/section";
 import { chartValue } from "../format/chart";
 import {
@@ -58,6 +59,13 @@ export function renderMetrics(context: Context): HTMLElement {
           "source",
           "Simple change since 2026-03-30, the last common date of the previous financial year",
         ),
+        checkSource({
+          key: "metrics",
+          title: label + " level and year-to-date changes",
+          factIds: ["kpi.level.native.", "kpi.level.native_date.", "kpi.ytd.cy2026.", "kpi.ytd.fy27."].map(
+            (prefix) => prefix + key,
+          ),
+        }),
       ),
     );
   }
@@ -133,6 +141,13 @@ export function renderMetrics(context: Context): HTMLElement {
           glyph,
           el("span", "", "Percentile ", estimate(facts, row.pctile)),
           el("span", "", "History mean ", estimate(facts, hist_mean)),
+          checkSource({
+            key: "rolling",
+            title: pairLabel(pair) + " recent and historical correlations",
+            factIds: [latest.fact_id, hist_mean.fact_id, row.pctile.fact_id].filter(
+              (id): id is string => id !== null,
+            ),
+          }),
         ),
       );
     }
@@ -178,6 +193,16 @@ export function renderMetrics(context: Context): HTMLElement {
           ),
         );
       card.append(el("p", "source", "% move in the index per one percent move in the factor"));
+      const factId = row?.coefs.find((entry) => entry.term === x)?.fact_id;
+      card.append(
+        checkSource({
+          key: "sensitivity",
+          title: seriesLabels[y] + " sensitivity to " + seriesLabels[x],
+          filtered: explore,
+          factIds: factId && !explore ? [factId] : [],
+          sample: observations ? chartValue("count", observations) + " return periods" : undefined,
+        }),
+      );
       betas.append(card);
     }
   }

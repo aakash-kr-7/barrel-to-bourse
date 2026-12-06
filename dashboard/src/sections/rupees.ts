@@ -29,7 +29,7 @@ export function renderRupees(context: Context): HTMLElement {
   if (monthly) view.body.append(monthly);
   const models = data["results/q5_models.json"];
   const modelPath = "results/q5_models.json#models";
-  const modelGrid = el("div", "split-grid");
+  const modelGrid = el("div", "split-grid detail-exhibit");
   const frequency = explore || filters.freq === "annual_fy" ? "daily" : filters.freq;
   for (const y of indices(filters)) {
     const rows = models.models.filter((entry) => entry.y === y && entry.freq === frequency);
@@ -52,7 +52,8 @@ export function renderRupees(context: Context): HTMLElement {
         observations.dataset.factPart = "n";
       }
       return [
-        modelNames[row.spec] + (row.aic.value !== null && row.aic.value === best ? " · ✓ lowest AIC" : ""),
+        modelNames[row.spec] +
+          (row.aic.value !== null && row.aic.value === best ? " · best fit after penalty" : ""),
         ...[row.r2, row.adj_r2, row.aic, row.bic, row.oos_r2].map((entry) => fact(facts, entry.fact_id)),
         observations,
       ];
@@ -165,7 +166,6 @@ export function renderRupees(context: Context): HTMLElement {
       ],
     ],
   });
-  varianceChart.classList.add("detail-exhibit");
   varianceChart.append(
     el(
       "p",

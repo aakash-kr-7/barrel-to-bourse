@@ -3,6 +3,7 @@
 // is a labelled track on one shared scale with a zero line; the value and its interval
 // are printed beside the track, so nothing is encoded by position or colour alone.
 import { el, type Child } from "./dom";
+import { checkSource } from "./evidence";
 
 export interface ForestRow {
   label: string;
@@ -75,6 +76,18 @@ export function forest(rows: ForestRow[], axisLabel: string, source: string): HT
   }
   axis.append(el("span"), scale, el("span"));
   figure.append(axis, el("p", "forest__axis-label", axisLabel));
+  figure.append(
+    checkSource({
+      key: "sensitivity",
+      path: source,
+      title: "Same-date equity sensitivities",
+      factIds: [
+        ...new Set(
+          Array.from(figure.querySelectorAll<HTMLElement>("[data-fact-id]"), (node) => node.dataset.factId!),
+        ),
+      ],
+    }),
+  );
   figure.dataset.chartData = source;
   return figure;
 }

@@ -614,8 +614,28 @@ export interface DataAudit {
   }[];
 }
 
+export interface CommitteeSample {
+  first: string;
+  last: string;
+  n: number;
+  pairs: Record<string, { r: number; lo: number; hi: number }>;
+}
+
+export interface CommitteeEvidence {
+  cutoff: string;
+  headline: string;
+  period_note: string;
+  timing_note: string;
+  action: string;
+  volatility_note: string;
+  volatility_method: string;
+  daily: Record<"full" | "recent" | "2024_25" | "2026", CommitteeSample>;
+  volatility: Record<"full" | "recent" | "ex_2020", CommitteeSample>;
+}
+
 /** The object "virtual:crn-data" exports: every file keyed by its contract path. */
 export interface DataBundle {
+  "committee.json"?: CommitteeEvidence | null;
   "facts.json": FactsFile;
   "facts.lock.json": FactsLock | null;
   "meta.json": Meta;

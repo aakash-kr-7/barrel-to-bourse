@@ -51,7 +51,7 @@ const REPLAY_VALUE: Record<string, string> = {
 type HedgeKey = "ann_vol" | "cvar5" | "max_dd" | "cost_drag" | "turnover" | "avg_notional";
 const HEDGE_COLUMNS: [HedgeKey, string][] = [
   ["ann_vol", "Annualised volatility, % a year"],
-  ["cvar5", "Five-day tail loss, % of NAV"],
+  ["cvar5", "Average loss on the worst five-session outcomes (% of portfolio value)"],
   ["max_dd", "Maximum drawdown"],
   ["cost_drag", "Cost drag, % of NAV a year"],
   ["turnover", "Turnover, times a year"],
@@ -266,7 +266,7 @@ export function renderDecisions(context: Context): HTMLElement {
             el(
               "span",
               row.passed === null ? "" : row.passed ? "gate-pass" : "gate-fail",
-              row.passed === null ? "Pending" : row.passed ? "✓ Pass" : "✗ Fail",
+              row.passed === null ? "Pending" : row.passed ? "Pass" : "Fail",
             ),
           ]),
         ),

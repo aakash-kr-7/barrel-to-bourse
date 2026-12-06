@@ -60,7 +60,8 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                   || !['fixed','sticky'].includes(getComputedStyle(legend.parentElement).position))
                 fx.push('Expected exactly one full sticky FX sentence');
               const labels = document.querySelectorAll(
-                'main th, main .metric h3, main .pv-series, main .pv-lag-panel h3, main [role="img"]'
+                'main th, main .metric h3, main .pv-series, ' +
+                'main .pv-lag-panel h3, main [role="img"]'
               );
               for (const label of labels) {
                 if (!label.getClientRects().length) continue;
@@ -104,14 +105,14 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                 },
             )
 
-        page.locator(".pv-heat").wait_for()
+        page.locator("#dashboard h1").wait_for()
         render = inspect()
         for example in page.locator(".question-box__examples button").all():
             example.click()
             answer = inspect()
             for name in ("full", "text"):
                 render[name] += "\n" + answer[name]
-        page.locator("#story-act").scroll_into_view_if_needed()
+        page.locator("#decisions").scroll_into_view_if_needed()
         if not page.locator(".fx-legend").evaluate(
             "n => n.getBoundingClientRect().bottom > 0 && n.getBoundingClientRect().top >= 0"
         ):

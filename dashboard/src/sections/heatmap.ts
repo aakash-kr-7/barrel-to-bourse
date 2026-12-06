@@ -229,12 +229,16 @@ export function renderHeatmap(context: Context): HTMLElement {
       const label = el(
         "span",
         "",
-        [0, 1, 2, 4, 5, 7, 9, 10].includes(i) ? chartValue("correlation", i === 5 ? 0 : edges[i]) : "",
+        el(
+          "small",
+          "",
+          [0, 1, 2, 4, 5, 7, 9, 10].includes(i) ? chartValue("correlation", i === 5 ? 0 : edges[i]) : "",
+        ),
       );
       label.style.setProperty("--swatch", token("div-" + fills[i]));
       legend.append(label);
     }
-    legend.append(el("span", "", "+1"));
+    legend.append(el("span", "", el("small", "", "+1")));
     graph.append(legend);
     if (freq === "annual_fy" && !recompute)
       graph.append(chartData(el("p", "source", "⚠ " + data["meta.json"].annual_caveat), chartSource));

@@ -10,7 +10,11 @@ the report. The signed-off findings remain tied to their published samples.
 
 The private distribution includes the ready-to-open HTML. A source checkout can build
 the same deliverable with the private compiled bundle in `build/dashboard_data/` and
-`npm ci && npm run build` from `dashboard/`.
+`npm ci && npm run build` from `dashboard/`. Both dashboards read
+`build/dashboard_data/committee.json` for the committee headline and matched-date exhibit.
+From the repository root, run `uv run python -m crn.analysis.committee` to reproduce it
+from the compiled daily panel. See the [committee handoff](docs/committee_evidence.md)
+for the results, assignment map and source trail.
 
 ## Optional Live Workbench & AI Analyst
 

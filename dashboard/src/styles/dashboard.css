@@ -341,6 +341,9 @@ p {
   flex: 1;
   min-width: 0;
 }
+.heat-legend small {
+  font: inherit;
+}
 .regime-panel {
   border: 1px solid var(--hairline);
   padding: var(--sp-3);
@@ -481,13 +484,8 @@ summary {
   .level-grid .metric {
     padding: var(--sp-2);
   }
-  .heat-legend span {
-    font-size: 0;
-  }
-  .heat-legend span:first-child,
-  .heat-legend span:nth-child(6),
-  .heat-legend span:last-child {
-    font-size: var(--fs-xs);
+  .heat-legend span:not(:first-child, :nth-child(6), :last-child) small {
+    display: none;
   }
 }
 @page {

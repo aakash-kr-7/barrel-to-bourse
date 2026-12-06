@@ -294,7 +294,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
                 )
             if failures:
                 issues.append({"state": i, "filters": filters, "failures": sorted(set(failures))})
-        page.get_by_role("button", name="Reset to signed-off").click()
+        page.get_by_role("button", name="Reset to study dates").click()
         mismatches, _, _ = fact_mismatches(page, facts)
         reset_ok = (
             page.evaluate("window.__crn.mode() === 'signed-off' && location.hash === ''")
@@ -303,7 +303,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         page.locator('.rail__link[data-target="heatmap"]').click()
         page.locator('#frequency [data-value="annual_fy"]').click()
         fy_ok = (
-            page.locator("#heatmap .detail-exhibit p.source")
+        page.locator("#heatmap p.source")
             .get_by_text(meta["annual_caveat"], exact=False)
             .is_visible()
         )

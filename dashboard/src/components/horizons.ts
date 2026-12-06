@@ -1,5 +1,6 @@
 import { el, fact, factPart, table } from "./dom";
 import { interval } from "./interval";
+import { checkSource } from "./evidence";
 import type { Facts } from "../format/facts";
 import { FX_LABEL } from "../state/selection";
 
@@ -53,6 +54,11 @@ export function horizonChart(facts: Facts, caveat: string) {
       "The daily link was weak. The monthly estimate was larger, but its likely range spans zero. The fiscal-year estimate came from too few years to guide a trade.",
     ),
     plot,
+    checkSource({
+      key: "heatmap",
+      title: "Brent and Nifty 500 at each frequency",
+      factIds: CORRELATIONS.map(([, id]) => id),
+    }),
     el("p", "pv-muted", caveat),
     el(
       "p",

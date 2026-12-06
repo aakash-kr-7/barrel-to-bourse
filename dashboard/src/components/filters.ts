@@ -159,7 +159,7 @@ export function shell(
   resetButton.id = "reset";
   resetButton.type = "button";
   resetButton.addEventListener("click", reset);
-  const resetExplore = el("button", "button-solid", "Reset to signed-off");
+  const resetExplore = el("button", "button-solid", "Reset to study dates");
   resetExplore.type = "button";
   resetExplore.addEventListener("click", reset);
   const notice = el("div", "invalid-hash", "The shared filter view is invalid. Showing the default view.");
@@ -191,7 +191,7 @@ export function shell(
       "p",
       "",
       el("strong", "", "Explore mode: "),
-      "Starts when you change Period, From/To dates, or Return frequency. Charts and tables in Q1–Q5 and Market snapshot recompute for your selection, while the headline, decision tests, and audit views stay fixed on the signed-off study. Click Reset to signed-off anytime to return.",
+      "Charts in the five study answers and Market numbers update as you change the filters. The headline, decision tests and audit use the original study. Choose Reset to study dates to restore those dates.",
     ),
   );
   modeInfo.id = "mode-info-panel";
@@ -217,7 +217,7 @@ export function shell(
       setInfoOpen(false, closeInfo);
     }
   });
-  const modeBadge = el("span", "mode-badge", "Signed-off mode");
+  const modeBadge = el("span", "mode-badge", "Study view");
   modeBadge.dataset.mode = "signed-off";
   const exploreActions = el("div", "explore-bar__actions", infoExplore, resetExplore);
   const explore = el("div", "explore-bar", el("span", "", EXPLORE_LABEL), range, affected, exploreActions);
@@ -232,7 +232,7 @@ export function shell(
   lens.id = "filters";
   lens.setAttribute("role", "region");
   lens.setAttribute("aria-labelledby", "filters-title");
-  const lensTitle = el("h2", "lens__title", "Evidence filters");
+  const lensTitle = el("h2", "lens__title", "Filters");
   lensTitle.id = "filters-title";
   lens.append(
     lensTitle,
@@ -269,7 +269,7 @@ export function shell(
     const currentUpdated = section.inputs === "filters" || (section.inputs === "range" && customRange);
     const statusText =
       section.id === "dashboard"
-        ? "The overview matrix and detailed evidence follow these filters."
+        ? "Filters update marked exhibits in the detailed analysis. The committee finding and trading tests stay fixed."
         : section.inputs === "fixed"
           ? "This page stays fixed on the signed-off study."
           : section.inputs === "index"
@@ -305,7 +305,7 @@ export function shell(
       range.textContent = state.start + " to " + state.end + " · " + frequencyLabels[state.freq];
       lens.dataset.mode = active ? "explore" : "signed-off";
       modeBadge.dataset.mode = active ? "explore" : "signed-off";
-      modeBadge.textContent = active ? "Explore mode" : "Signed-off mode";
+      modeBadge.textContent = active ? "Explore selection" : "Study view";
       explore.hidden = !active;
       notice.hidden = !invalid;
       syncSectionNote(section);

@@ -1,0 +1,121 @@
+{
+  "committee": {
+    "title": "Daily rupee and equity returns by period",
+    "series": ["brent_usd", "usdinr", "n50", "n500"],
+    "method": "Pearson correlation on the same complete trading dates for all four series. The 95% ranges resample blocks of adjacent trading days.",
+    "limits": "The exchange-rate fixing, Nifty close and Brent assessment occur at different times. The range for the change from 2024–25 to 2026 includes zero. The comparison cannot establish a lead or a cause.",
+    "record": "committee.json#daily"
+  },
+  "volatility": {
+    "title": "Did oil and equity volatility rise together?",
+    "series": ["brent_usd", "n50", "n500"],
+    "method": "Correlate the standard deviations of the last 20 aligned daily returns. Resample blocks of rolling values to account for overlapping windows.",
+    "limits": "Exploratory. The full-study estimate falls substantially when every window touching 2020 is removed, including windows ending in early 2021.",
+    "record": "committee.json#volatility"
+  },
+  "metrics": {
+    "title": "Latest levels and returns this year",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "One latest published level for each series. Year-to-date change compares this level with the last level of the previous calendar or financial year. The two Nifty level cards use price indices.",
+    "limits": "Publishers release data at different times. Some latest levels extend beyond the common date used to compare returns.",
+    "record": "facts.json#kpi.level.native"
+  },
+  "sensitivity": {
+    "title": "Equity sensitivity to oil and the rupee",
+    "series": ["brent_usd", "usdinr", "n50", "n500"],
+    "method": "Estimate the change in equity return associated with a 1% oil or currency move while holding the other input fixed.",
+    "limits": "Historical same-date sensitivity. Filtered estimates use the selected dates and frequency.",
+    "record": "results/q5_models.json#models"
+  },
+  "heatmap": {
+    "title": "Return correlations by frequency",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Pearson correlation of aligned log returns. Weekly, monthly and annual returns use the last common date in each period. The exhibit includes the number of returns used per pair.",
+    "limits": "Financial-year estimates use few years. A high correlation can reflect shared news or market conditions.",
+    "record": "results/q1_corr.json"
+  },
+  "rolling": {
+    "title": "How correlations changed",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Calculate the correlation repeatedly over trailing windows. The daily analysis provides 60- and 180-session windows. Event dates and descriptions were checked against the cited sources.",
+    "limits": "Adjacent windows overlap. Event markers show what was happening around an unusual period. They cannot establish what caused the change.",
+    "record": "results/q2_rolling.json and events.json"
+  },
+  "leadlag": {
+    "title": "Which market moved first?",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Shift one return series against the other. Zero is the same observation date. Positive values put the oil or currency observation first. Negative values put the equity observation first. Each shift uses its available matched pairs.",
+    "limits": "The currency fixing is around midday in India, Nifty closes at 15:30 IST, and Brent is assessed later in the European trading day. The exact Brent assessment and public release times are unverified.",
+    "record": "results/q3_leadlag.json and results/q3_tz_split.json"
+  },
+  "spread": {
+    "title": "Nifty 50 and Nifty 500 on the same dates",
+    "series": ["brent_usd", "usdinr", "n50", "n500"],
+    "method": "Compare equity sensitivities on identical dates and resample the two indices together for the interval on their difference.",
+    "limits": "The daily difference ranges include zero. Sector weights are a dated snapshot for context.",
+    "record": "results/q4_spread.json"
+  },
+  "rupees": {
+    "title": "Dollar Brent and rupee-priced Brent",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Multiply dollar Brent by USD/INR for the INR price. Compare models on the same dates using oil in dollars, oil in rupees, currency alone, or oil and currency separately.",
+    "limits": "The main comparison is about same-day fit. A better fit provides limited evidence about a trade after the prices become known.",
+    "record": "results/q5_models.json and results/q5_variance.json"
+  },
+  "regimes": {
+    "title": "Returns under different market conditions",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Group observations by recent oil and currency trends and by equity volatility. Compare estimates across groups.",
+    "limits": "Group sizes vary. The oil and VIX labels use a later US close and describe conditions after the fact.",
+    "record": "results/regimes.json"
+  },
+  "decisions": {
+    "title": "The three trading tests",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Freeze the rules on data through 2023, then test a crude shock, a switched equity hedge and a downside forecast on later observations.",
+    "limits": "Few independent shock episodes. The hedge uses an index proxy with assumed costs. A live hedge would face basis, carry and execution constraints.",
+    "record": "results/decision_shock.json, results/decision_hedge.json and results/decision_model.json"
+  },
+  "shock": {
+    "title": "Crude shock and next-week losses",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n500"],
+    "method": "Compare the share of next-week losses after the preset rupee-priced Brent shock with the share on ordinary days. Measure the outcome from the next NSE open.",
+    "limits": "Trigger dates can overlap into one episode. Public release timing for the Brent price is unavailable.",
+    "record": "results/decision_shock.json"
+  },
+  "hedge": {
+    "title": "Switched hedge versus a fixed hedge",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Compare the average loss on the worst five-session outcomes (CVaR, using the worst twentieth) after costs. Match the fixed hedge to the average size of the switched hedge before the test period.",
+    "limits": "The Nifty 50 price index stands in for futures. Costs, basis and carry can differ for a live trade.",
+    "record": "results/decision_hedge.json"
+  },
+  "model": {
+    "title": "Next-week downside forecast",
+    "series": ["brent_usd", "usdinr", "n500"],
+    "method": "Compare a model with oil and currency inputs against one using recent Nifty volatility alone on the frozen test period.",
+    "limits": "This assesses forecast performance in this test period. It cannot show that the model will work after the cutoff.",
+    "record": "results/decision_model.json"
+  },
+  "events": {
+    "title": "Checked timeline events",
+    "series": [],
+    "method": "Review the recorded date and description against the cited event reference.",
+    "limits": "The event supplies historical context. A nearby change in correlation does not establish its cause.",
+    "record": "events.json#events"
+  },
+  "audit": {
+    "title": "Sources, dates and alignment",
+    "series": ["brent_usd", "brent_inr", "usdinr", "n50", "n500"],
+    "method": "Align all four input series on common trading dates, then calculate returns without filling missing sessions.",
+    "limits": "The study ends at the last common date. Publisher access and redistribution terms differ by series.",
+    "record": "meta.json#sources and results/data_audit.json"
+  },
+  "ai": {
+    "title": "How AI-assisted material was checked",
+    "series": [],
+    "method": "Review AI-suggested events against publisher records and check commentary against the registered analysis and decision rules.",
+    "limits": "AI suggestions are draft material. They do not supply a price series or a trading result.",
+    "record": "narrative.json#ai_usage and events.json"
+  }
+}

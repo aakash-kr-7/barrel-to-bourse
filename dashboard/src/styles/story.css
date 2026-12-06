@@ -3,6 +3,212 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+.pv > .pv-article {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 20px clamp(14px, 4vw, 44px) 0;
+  gap: 12px;
+}
+
+.committee-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(14rem, 1fr);
+  gap: clamp(18px, 4vw, 48px);
+  align-items: start;
+}
+
+.committee-summary {
+  display: grid;
+  gap: 12px;
+}
+
+.committee-lead .committee-summary h1 {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.committee-action strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.committee-links,
+.chart-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.committee-comparison {
+  background: var(--surface-2, var(--accent-wash));
+  border: 1px solid var(--hairline);
+  padding: 14px 16px;
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+}
+
+.committee-comparison dl {
+  margin: 7px 0;
+}
+
+.committee-comparison dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.committee-comparison dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.committee-comparison .committee-number {
+  color: var(--accent);
+  font-size: 2rem;
+}
+
+.check-source {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 5px 10px;
+  min-height: 32px;
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check-source:hover {
+  border-color: var(--ink-2);
+}
+
+.check-source:focus-visible,
+.study-questions a:focus-visible,
+.source-dialog a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.claim-evidence,
+.chart-evidence,
+.committee-comparison > .check-source {
+  margin: 8px 0;
+}
+
+.scope-label,
+.chart-reading {
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.study-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  width: min(100% - 32px, 1120px);
+  margin: 0 auto 12px;
+  padding: 4px 0;
+}
+
+.study-questions a {
+  color: var(--ink);
+  padding: 5px 0;
+  text-underline-offset: 4px;
+}
+
+.source-dialog {
+  width: min(48rem, 100% - 24px);
+  max-height: 90dvh;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.source-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.source-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.source-header h2,
+.source-body h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.source-body {
+  padding: 8px 16px 16px;
+}
+
+.source-body p,
+.source-body .table-scroll {
+  margin: 6px 0 12px;
+}
+
+.source-body dt {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.source-body dd {
+  margin-inline-start: 0;
+}
+
+.source-publishers {
+  padding-inline-start: 18px;
+}
+
+.source-periods .data-table {
+  table-layout: auto;
+}
+
+.source-period-dates {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.source-periods :is(th, td):not(:first-child) {
+  text-align: end;
+}
+
+.source-body code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .committee-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .source-dialog {
+    max-height: 92dvh;
+  }
+}
 .pv-layout {
   display: grid;
   grid-template-columns: 174px minmax(0, 1fr);
@@ -566,7 +772,10 @@
 }
 #dashboard,
 .pv-chapter {
-  scroll-margin-top: calc(var(--header-h, var(--appbar-h)) + var(--sp-3));
+  scroll-margin-top: calc(var(--brand-h, var(--appbar-h)) + var(--sp-3));
+}
+#filters {
+  scroll-margin-top: calc(var(--brand-h, var(--appbar-h)) + var(--sp-3));
 }
 #analysis,
 .report-detail .section,
@@ -589,6 +798,8 @@
   .report-jumps,
   .report-callout,
   .report-analysis-title,
+  .study-questions,
+  .check-source,
   [data-slot="dictionary"] {
     display: none !important;
   }

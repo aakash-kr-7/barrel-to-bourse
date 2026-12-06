@@ -84,8 +84,8 @@ export function renderSpread(context: Context): HTMLElement {
     );
   }
   const rows = file.spread_corr.filter((row) => row.freq !== "annual_cy");
+  lead.append(paired);
   view.body.append(
-    paired,
     el(
       "div",
       "table-scroll",

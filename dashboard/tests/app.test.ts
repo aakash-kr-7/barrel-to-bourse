@@ -42,15 +42,15 @@ test("keeps the overview and every chapter mounted while navigating", () => {
     );
   const sections = visible();
   expect(sections).toEqual([
-    "headline",
-    "decisions",
-    "commentary",
-    "metrics",
     "heatmap",
     "rolling",
     "leadlag",
     "spread",
     "rupees",
+    "metrics",
+    "headline",
+    "decisions",
+    "commentary",
     "regimes",
     "compile",
     "ai",
@@ -126,9 +126,7 @@ test("mode and hash reset while the headline and commentary remain frozen", asyn
 
   document.querySelector<HTMLAnchorElement>('.explore-bar__jump[href*="heatmap"]')!.click();
   expect(document.querySelector(".explore-bar__status")?.textContent).toContain("updated below");
-  expect(document.querySelector("#heatmap .detail-answer")?.textContent).toContain(
-    "Signed-off full-sample answer",
-  );
+  expect(document.querySelector("#heatmap .detail-answer")?.textContent).toContain("Full-study answer");
   expect(document.querySelector("#heatmap-frequency")).toBeNull();
   expect(document.querySelector("#heatmap-crude")).toBeNull();
 
@@ -222,8 +220,9 @@ test("overview and detail share filter changes and retain registered findings", 
   const data = fixture();
   const app = mountApp(host(), data);
   const view = document.querySelector<HTMLElement>(".pv")!;
-  const matrix = () => view.querySelector(".pv-heat")!;
+  const matrix = () => document.querySelector("#heatmap-chart")!;
   const initialMatrix = matrix();
+  const initialHeadline = app.headlineText();
   const initialDetail = document.querySelector("#heatmap");
   const question = document.querySelector<HTMLInputElement>("#reviewer-question")!;
   question.value = "Which AI mistakes were caught?";
@@ -253,11 +252,12 @@ test("overview and detail share filter changes and retain registered findings", 
   expect(app.mode()).toBe("explore");
   expect(location.hash).toContain("&v=dashboard");
   expect(matrix()).not.toBe(initialMatrix);
-  expect(view.querySelector(".pv-heat-scroll")?.parentElement?.textContent).toContain(EXPLORE_LABEL);
+  expect(matrix().textContent).toContain("Updated by filters");
+  expect(app.headlineText()).toBe(initialHeadline);
   expect(document.querySelector("#heatmap")).not.toBe(initialDetail);
   await app.setFilters({ crude: "inr", index: "n50" });
-  expect(matrix().textContent).toContain("Oil INR");
-  expect(matrix().textContent).not.toContain("Nifty 500");
+  expect(matrix().textContent).toContain("Brent");
+  expect(matrix().querySelector(".check-source")).not.toBeNull();
   document.querySelector<HTMLAnchorElement>('.report-jumps a[href*="analysis"]')!.click();
   expect(location.hash).toContain("&v=analysis");
   expect(document.activeElement?.id).toBe("analysis");

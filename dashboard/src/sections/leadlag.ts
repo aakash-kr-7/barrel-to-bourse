@@ -11,7 +11,7 @@ import type { FactorId, IndexId, PairId } from "../types/contract";
 import { source, type Context } from "./context";
 
 const THREE_CLOCKS =
-  "Nifty closes at 15:30 IST, Brent is assessed at the London close, and FBIL fixes USD/INR around midday IST. The lag uses observation dates. Trading on the next NSE open would require knowing when the public Brent price reached Indian traders. The study lacked that timestamp.";
+  "USD/INR is fixed around midday in India. Nifty normally closes at 15:30 IST. Brent is assessed later in the European trading day. The study uses observation dates and the exact time the Brent price became available is unknown.";
 const returns = { close_to_close: "Close to close", open_to_close: "Open to close" } as const;
 
 export function renderLeadLag(context: Context): HTMLElement {
@@ -53,7 +53,18 @@ export function renderLeadLag(context: Context): HTMLElement {
   );
   v.input.disabled = filters.freq !== "daily";
   view.body.append(
-    el("div", "detail-exhibit", el("div", "local-controls", a.label, b.label, v.label), output),
+    el(
+      "div",
+      "detail-exhibit",
+      el(
+        "p",
+        "chart-reading",
+        "Left: Nifty moves first. Zero: same observation date. Right: crude or the rupee moves first.",
+      ),
+      el("p", "chart-reading", THREE_CLOCKS),
+      el("div", "local-controls", a.label, b.label, v.label),
+      output,
+    ),
     depth,
   );
   function draw() {
@@ -107,9 +118,12 @@ export function renderLeadLag(context: Context): HTMLElement {
       ...(lags.length
         ? {
             options: {
-              grid: { left: 62, right: 24, top: 30, bottom: 36 },
+              grid: { left: 62, right: 24, top: 30, bottom: 60 },
               xAxis: {
                 type: "category",
+                name: "Timing difference (" + lagUnit + ")",
+                nameLocation: "middle",
+                nameGap: 32,
                 data: lags.map((row) => chartValue("lag", row.k)),
                 axisLabel: { hideOverlap: true, interval: (index: number) => lags[index]!.k % 5 === 0 },
               },

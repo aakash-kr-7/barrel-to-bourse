@@ -22,6 +22,7 @@ import type { DataBundle } from "../types/contract";
 import { renderBanners } from "./banners";
 import { decorate } from "./chapters";
 import { el, errorBox } from "./dom";
+import { evidenceDialog } from "./evidence";
 import { shell } from "./filters";
 import { chapterNav } from "./nav";
 
@@ -50,6 +51,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   const destinations = new Set([
     "dashboard",
     "analysis",
+    "filters",
     ...sections.map(({ id }) => id),
     ...verdicts(data).map(({ anchor }) => anchor),
   ]);
@@ -109,36 +111,54 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
   jumps.setAttribute("aria-label", "Jump to report area");
   for (const [id, label] of [
     ["dashboard", "Overview"],
-    ["analysis", "Detailed Analysis"],
-    ["audit", "Audit & Data"],
+    ["analysis", "Five study questions"],
+    ["metrics", "Market numbers"],
+    ["filters", "Filters"],
+    ["audit", "Data and sources"],
   ] as const) {
     const link = el("a", "", label);
     link.href = "#" + id;
     jumps.append(link);
   }
-  const analysisTitle = el("h2", "report-analysis-title", "Detailed Analysis");
+  const analysisTitle = el("h2", "report-analysis-title", "Five study questions");
   analysisTitle.id = "analysis";
-  const callout = el(
-    "aside",
-    "report-callout",
-    el("strong", "", "Offline report"),
-    el(
-      "p",
-      "",
-      "Open this file directly in your browser. For live filters and AI Analyst, run ",
-      el("code", "", "uv run streamlit run app.py"),
-      " locally.",
-    ),
+  const questionLinks = el(
+    "nav",
+    "study-questions",
+    ...(
+      [
+        ["heatmap", "How closely did returns move?"],
+        ["rolling", "How did the link change?"],
+        ["leadlag", "Which market moved first?"],
+        ["spread", "Did the two Nifty indices differ?"],
+        ["rupees", "Did pricing Brent in rupees help?"],
+      ] as const
+    ).map(([id, label]) => {
+      const link = el("a", "", label);
+      link.href = "#" + id;
+      return link;
+    }),
   );
+  questionLinks.setAttribute("aria-label", "Five assignment questions");
   const nodes = sections.map(({ id }) => {
     const slot = el("div", "section-slot");
     slot.dataset.slot = id;
     return slot;
   });
-  const detail = el("div", "report-detail", ...nodes);
-  main.append(storyView.node, jumps, callout, analysisTitle, el("div", "layout", nav.node, detail));
+  const byId = new Map(sections.map((section, i) => [section.id, nodes[i]!]));
+  const first = ["heatmap", "rolling", "leadlag", "spread", "rupees", "metrics"] as const;
+  const detail = el("div", "report-detail", ...new Set([...first.map((id) => byId.get(id)!), ...nodes]));
+  main.append(
+    storyView.node,
+    bar.evidenceBar,
+    jumps,
+    analysisTitle,
+    questionLinks,
+    el("div", "layout", nav.node, detail),
+  );
   bar.node.append(el("p", "fx-legend", meta.fx_sign_phrase));
-  root.append(bar.node, bar.evidenceBar, notice, main);
+  root.append(bar.node, notice, main);
+  evidenceDialog(root, context);
   const motion = () =>
     typeof matchMedia !== "function" || !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -163,7 +183,9 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
       for (let parent = target.parentElement; parent && parent !== main; parent = parent.parentElement)
         if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
-    const heading = target?.querySelector<HTMLElement>(".section-heading > h2, h1, h3");
+    const heading = target?.querySelector<HTMLElement>(
+      id === "filters" ? "#preset" : ".section-heading > h2, h1, h3",
+    );
     (target ?? main).scrollIntoView?.({ block: "start" });
     const focus = heading ?? target ?? main;
     focus.tabIndex = -1;
@@ -182,7 +204,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
 
   function show(id: string, focus = false) {
     activeId = id;
-    const current = sectionFor(id) ?? ({ id: "dashboard", inputs: "filters" } as const);
+    const current = sectionFor(id) ?? ({ id: "dashboard", inputs: "fixed" } as const);
     bar.syncSection(current);
     syncLinks(bar.evidenceBar);
     nav.mark(current.id, (key) => viewHash(key, true), updatedSections());
@@ -253,7 +275,6 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     const changed = rangeChanged || freqChanged || indexChanged || crudeChanged;
     if (changed) {
       selection = createSelection(data, filters);
-      storyView.sync(context());
     }
     bar.sync(filters, preset, invalid);
     show(activeId);
@@ -371,7 +392,7 @@ export function mountApp(root: HTMLElement, data: DataBundle, initialHash = loca
     setFilters: async (next: Partial<Filters>) => {
       apply({ ...filters, ...next });
     },
-    headlineText: () => document.getElementById("headline")?.textContent ?? "",
+    headlineText: () => document.querySelector("#dashboard h1")?.textContent ?? "",
     exploreSample: () => selection.sample(),
     prepare,
     measureFullDailyExplore: () => {

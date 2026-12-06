@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from html import escape
 from itertools import combinations
 from statistics import fmean
@@ -9,6 +10,7 @@ from statistics import fmean
 import plotly.graph_objects as go
 import streamlit as st
 
+from crn.analysis.committee import EXHIBIT_PATH
 from crn.interactive.ui.common import (
     FREQUENCIES,
     NAN,
@@ -21,7 +23,7 @@ from crn.interactive.ui.common import (
 )
 
 
-def _headline(filters: Filters, models: list[dict]) -> None:
+def _sensitivity(filters: Filters, models: list[dict]) -> None:
     sensitivities = [
         model.get("stats", {}).get("model", {}).get("betas", {}).get("r_usdinr", {})
         for model in models
@@ -53,7 +55,7 @@ def _headline(filters: Filters, models: list[dict]) -> None:
             f"(95% likely range {interval(other, suffix='%')} · n = {other['n']:,}).</p>"
         )
     st.html(
-        f'<section class="ic-answer" aria-label="Committee answer">'
+        f'<section class="ic-answer" aria-label="Selected sensitivity">'
         f"<h2>{escape(equity)} sensitivity to a weaker rupee</h2>"
         f'<div class="ic-estimate">{number(value, signed=True)}%</div>'
         f"<p>Estimated {escape(equity)} return per 1% rupee weakening, holding "
@@ -203,7 +205,88 @@ def _heatmap(filters: Filters) -> None:
         )
 
 
+def _committee_answer() -> bool:
+    if not EXHIBIT_PATH.exists():
+        return False
+    evidence = json.loads(EXHIBIT_PATH.read_text(encoding="utf-8"))
+    st.subheader("Nifty 500 tended to fall when the rupee weakened")
+    st.write("Should sharp moves in Brent or the rupee change the Indian equity allocation?")
+    current = evidence["daily"]["2026"]
+    earlier = evidence["daily"]["2024_25"]
+    st.write(
+        f"**{number(current['pairs']['fx_n500']['r'])}** in 2026 through 27 November "
+        f"({current['n']} sessions) and **{number(earlier['pairs']['fx_n500']['r'])}** "
+        f"in 2024–2025 ({earlier['n']} sessions). These are same-date daily correlations."
+    )
+    st.write(
+        "**Keep the allocation. Monitor the rupee.** "
+        "Review exposure at the next meeting if an existing alert fires."
+    )
+    st.caption("The range for the change includes zero. A lasting shift is uncertain.")
+    st.markdown(
+        "[Five study answers and sources]"
+        "(https://aakash-kr-7.github.io/barrel-to-bourse/#answers)"
+    )
+
+    def exhibit(samples: dict, periods: dict, labels: dict) -> None:
+        rows = []
+        for key, label in periods.items():
+            sample = samples[key]
+            row = {
+                "Period": label,
+                "First usable date": sample["first"],
+                "Last usable date": sample["last"],
+                "n": sample["n"],
+            }
+            for pair, title in labels.items():
+                estimate = sample["pairs"][pair]
+                row[title] = (
+                    f"{number(estimate['r'])} ({number(estimate['lo'])} to "
+                    f"{number(estimate['hi'])})"
+                )
+            rows.append(row)
+        st.dataframe(rows, hide_index=True, width="stretch")
+
+    labels = {
+        "oil_n500": "Brent USD and Nifty 500",
+        "oil_n50": "Brent USD and Nifty 50",
+    }
+    st.caption("Same-date daily return correlations and 95% confidence intervals")
+    exhibit(
+        evidence["daily"],
+        {
+            "full": "Full study",
+            "recent": "2024–26 through cutoff",
+            "2024_25": "2024–25",
+            "2026": "2026 through cutoff",
+        },
+        {
+            "oil_fx": "Brent USD and USD/INR",
+            "oil_n500": labels["oil_n500"],
+            "fx_n500": "USD/INR and Nifty 500",
+            "oil_n50": labels["oil_n50"],
+            "fx_n50": "USD/INR and Nifty 50",
+        },
+    )
+    st.caption(evidence["timing_note"])
+    with st.expander("Explore Brent and equity volatility"):
+        st.caption(evidence["volatility_note"])
+        st.caption("Correlation of recent return volatility and 95% confidence intervals")
+        exhibit(
+            evidence["volatility"],
+            {
+                "full": "Full study",
+                "recent": "2024–26 through cutoff",
+                "ex_2020": "Excluding all windows touching 2020",
+            },
+            labels,
+        )
+        st.caption(evidence["volatility_method"])
+    return True
+
+
 def render(filters: Filters) -> None:
+    has_committee_answer = _committee_answer()
     with st.spinner("Calculating the committee answer…"):
         models = [
             call(
@@ -215,6 +298,10 @@ def render(filters: Filters) -> None:
             )
             for oil in filters.oils
         ]
-        _headline(filters, models)
+        if has_committee_answer:
+            with st.expander("Sensitivity for the selected filters"):
+                _sensitivity(filters, models)
+        else:
+            _sensitivity(filters, models)
         _metrics(filters, models)
         _heatmap(filters)

@@ -13,6 +13,7 @@ import {
 import { SVGRenderer } from "echarts/renderers";
 import { chartData, disclosure, el, errorBox, insufficient, table, type Child } from "../components/dom";
 import { chartTheme } from "./theme";
+import { checkSource } from "../components/evidence";
 
 use([
   BarChart,
@@ -52,6 +53,7 @@ export interface ChartSpec {
   headers?: string[];
   rows?: () => Child[][];
   explore?: boolean;
+  sample?: string;
   compact?: boolean;
   /** Plot height in px when the default is too short for the rows (P12 QA, FIX-LOOP-004). */
   height?: number;
@@ -76,6 +78,27 @@ export function renderChart(parent: HTMLElement, spec: ChartSpec): HTMLElement {
   icon.setAttribute("aria-label", icon.title);
   block.append(
     el("h3", "", icon, title, spec.titleValue ? el("span", "", " (", spec.titleValue, ")") : null),
+    el(
+      "div",
+      "chart-evidence",
+      el(
+        "span",
+        "scope-label",
+        spec.explore
+          ? "Updated by filters"
+          : followedBy
+            ? "Study view · filters available"
+            : "Fixed study result",
+      ),
+      checkSource({
+        path: spec.source,
+        title,
+        filtered: spec.explore,
+        headers: spec.headers,
+        rows: spec.rows,
+        sample: spec.sample,
+      }),
+    ),
   );
   if (spec.message) block.append(chartData(insufficient(spec.message), spec.source, spec.explore));
   if (spec.options) {

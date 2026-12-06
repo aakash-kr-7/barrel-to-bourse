@@ -37,14 +37,18 @@ export function committeeRecommendation(facts: Facts, className = "") {
   );
 }
 
-export function committeeHeadline(headline: Narrative["headline"], facts: Facts): HTMLElement | null {
+export function committeeHeadline(
+  headline: Narrative["headline"],
+  facts: Facts,
+  tag: "h1" | "p" = "h1",
+): HTMLElement | null {
   if (
     headline.key_fact_id !== COMMITTEE_BETA ||
     (headline.action !== "NO-ACTION" && headline.action !== "MONITOR")
   )
     return null;
   return el(
-    "h1",
+    tag,
     "",
     "For every 1% the rupee weakened, the Nifty 500 moved ",
     el("strong", "pv-key", fact(facts, COMMITTEE_BETA), "%"),
@@ -159,11 +163,11 @@ export function renderHeadline(context: Context): HTMLElement {
   // The help text names the 5% level, a fixed method label rather than a result.
   chartData(view.help, "narrative.json#headline");
   const pending = n._meta.placeholder || n.headline.action === "PENDING";
-  const committee = pending ? null : committeeHeadline(n.headline, facts);
+  const committee = pending ? null : committeeHeadline(n.headline, facts, "p");
   const heading =
     committee ??
     prose(
-      "h1",
+      "p",
       pending
         ? "Headline pending: it is chosen by the pre-registered rule at sign-off (H3)"
         : n.headline.sentence,

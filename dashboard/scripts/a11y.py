@@ -36,6 +36,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
             page.locator(f'.rail__link[data-target="{chapter}"]').click()
 
         scan("dashboard_overview")
+        page.locator(".committee-tests > summary").click()
         question = page.get_by_role("searchbox", name="Your question")
         question.fill("What mistakes did AI make?")
         question.press("Enter")
@@ -52,7 +53,7 @@ def check(html: Path, out: Path, fixture: bool) -> int:
         scan("dark_dashboard_overview")
         page.get_by_role("button", name="Dark mode").click()
         navigate("headline")
-        page.locator("#headline a[href='#decision-shock']:visible").first.click()
+        page.get_by_role("link", name="Review the shock test").click()
         if not page.locator("#decision-shock").is_visible() or not page.url.endswith(
             "#decision-shock"
         ):

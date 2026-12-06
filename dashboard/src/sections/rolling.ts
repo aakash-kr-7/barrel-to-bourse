@@ -3,6 +3,7 @@ import { disposeCharts, renderChart, updateChart } from "../charts/base";
 import { lineHeaders, lineOptions, lineRows, type Curve } from "../charts/options";
 import { seriesColour, token } from "../charts/theme";
 import { chartData, disclosure, el, fact, insufficient, table } from "../components/dom";
+import { checkSource } from "../components/evidence";
 import { choose } from "../components/filters";
 import { section } from "../components/section";
 import { chartValue } from "../format/chart";
@@ -81,8 +82,9 @@ export function renderRolling(context: Context): HTMLElement {
     ),
   );
   if (explore) exhibit.append(el("p", "source", SHOCK_NOTE));
-  exhibit.append(output);
-  view.body.append(exhibit, depth);
+  const events = disclosure("Checked events and additional results", depth);
+  exhibit.append(output, events);
+  view.body.append(exhibit);
   function draw() {
     disposeCharts(output);
     output.replaceChildren();
@@ -268,6 +270,9 @@ export function renderRolling(context: Context): HTMLElement {
       source: path,
       caption: source(context, path, true, Boolean(holdout)),
       explore,
+      sample: curves.length
+        ? window + " returns per complete rolling window. Windows share observations."
+        : "No estimate for this selection.",
       ...(message || !curves.length ? { message: message ?? UNAVAILABLE } : {}),
       ...(options ? { options } : {}),
       headers: lineHeaders("Date", curves),
@@ -349,6 +354,15 @@ export function renderRolling(context: Context): HTMLElement {
           ),
           el("p", "event-detail__title", event.label, el("span", "event-detail__date", " " + event.date)),
           el("p", "source", noteFor(i)),
+          checkSource({
+            key: "events",
+            title: event.label,
+            event: {
+              title: event.label,
+              date: event.date,
+              url: event.source_url,
+            },
+          }),
         );
         if (!inRange) detail.append(el("p", "source", "This event falls outside the selected period."));
         if (motion) {

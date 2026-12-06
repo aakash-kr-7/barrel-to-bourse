@@ -3,6 +3,7 @@ import { FactLookupError, type Facts } from "../format/facts";
 import { publishers } from "../story/market";
 import type { Context } from "../sections/context";
 import { disclosure, el, fact, factPart } from "./dom";
+import { checkSource } from "./evidence";
 
 interface Chapter {
   id: string;
@@ -31,9 +32,8 @@ const SHOCK = "decision.holdout.shock_rd.n500.primary";
 export const CHAPTERS: readonly Chapter[] = [
   {
     id: "headline",
-    nav: "Answer and recommendation",
-    question:
-      "How do crude, the rupee and Indian equities move together, and is the relationship stable enough to act on?",
+    nav: "Full-study sensitivity",
+    question: "How much did Nifty move with oil and the rupee?",
     answer: "",
     meaning:
       "The rupee relationship is useful for reviewing exposure. The tests on 2024–26 data we had not looked at support keeping the equity allocation in place.",
@@ -45,7 +45,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "heatmap",
-    nav: "Q1 Correlation by frequency",
+    nav: "Return correlations",
     question:
       "How strongly are the returns of Brent crude, USD/INR, the Nifty 50 and the Nifty 500 correlated, at daily, weekly, monthly and annual frequency?",
     answer:
@@ -64,7 +64,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "rolling",
-    nav: "Q2 Change over time and anomalies",
+    nav: "Changes and unusual periods",
     question: "Has the relationship changed over time, and were there anomalies?",
     answer:
       "The latest 60-day oil correlation with the Nifty 500 was {" +
@@ -80,7 +80,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "leadlag",
-    nav: "Q3 Lead-lag",
+    nav: "Which market moved first?",
     question:
       "Do moves in crude or the rupee lead equity moves by days or weeks, or only happen at the same time?",
     answer:
@@ -98,7 +98,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "spread",
-    nav: "Q4 Nifty 500 vs Nifty 50",
+    nav: "Nifty 500 vs Nifty 50",
     question: "Does the broader market (Nifty 500) react differently from large caps (Nifty 50)?",
     answer:
       "The broader market reacted similarly: its daily currency sensitivity was {" +
@@ -115,7 +115,7 @@ export const CHAPTERS: readonly Chapter[] = [
   },
   {
     id: "rupees",
-    nav: "Q5 Crude in rupees vs dollars",
+    nav: "Brent in rupees vs dollars",
     question: "Is crude priced in rupees a better signal for Indian equities than crude priced in dollars?",
     answer:
       "Rupee-priced crude added little as a signal; dollar oil accounted for {q5.var.daily.brent_inr.share_oil} of its daily variation.",
@@ -285,18 +285,58 @@ export function decorate(node: HTMLElement, context: Context): void {
   heading.textContent = entry.question;
   const subtitle = node.querySelector(":scope > .subtitle");
   const help = node.querySelector<HTMLElement>(":scope > .read-panel");
-  const deep = disclosure("Go deeper");
+  const deep = disclosure("More results");
   deep.classList.add("detail-fold");
   const method = disclosure("Method and source");
   method.classList.add("detail-fold");
   const headline = node.querySelector<HTMLElement>(".headline__sentence");
   const answer = headline ?? answerText(facts, entry);
   answer.classList.add("detail-answer");
-  if (context.explore) answer.prepend(el("span", "", "Signed-off full-sample answer: "));
+  if (context.explore) answer.prepend(el("span", "", "Full-study answer. "));
   if (headline) {
     const recommendation = body.querySelector(".action-card__chip");
     if (recommendation) answer.after(recommendation);
   } else heading.parentElement?.after(answer);
+  const key =
+    entry.id === "headline"
+      ? "sensitivity"
+      : entry.id === "commentary"
+        ? "decisions"
+        : entry.id === "compile" || entry.id === "dictionary"
+          ? "audit"
+          : undefined;
+  const claim = checkSource({
+    key,
+    title: entry.nav,
+    path: entry.source,
+    factIds: [
+      ...new Set([
+        ...(entry.facts ?? []),
+        ...Array.from(answer.querySelectorAll<HTMLElement>("[data-fact-id]"), (span) => span.dataset.factId!),
+      ]),
+    ],
+  });
+  answer.after(el("div", "claim-evidence", claim));
+  for (const exhibitTable of body.querySelectorAll<HTMLTableElement>("table")) {
+    if (exhibitTable.closest(".chart")) continue;
+    const title = exhibitTable.caption?.textContent ?? entry.nav;
+    const path = exhibitTable.closest<HTMLElement>("[data-chart-data]")?.dataset.chartData ?? entry.source;
+    const rows = () =>
+      [...exhibitTable.tBodies]
+        .flatMap((part) => [...part.rows])
+        .map((row) => [...row.cells].map((cell) => cell.textContent ?? ""));
+    const headers = [...(exhibitTable.tHead?.rows[0]?.cells ?? [])].map((cell) => cell.textContent ?? "");
+    exhibitTable.parentElement?.before(
+      checkSource({
+        key,
+        path,
+        title,
+        headers,
+        rows,
+        filtered: Boolean(exhibitTable.closest('[data-explore="true"]')),
+      }),
+    );
+  }
   const primary = body.querySelector<HTMLElement>(
     ":scope > .detail-exhibit, :scope > .answer-grid > .answer-chart",
   );
